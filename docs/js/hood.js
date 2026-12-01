@@ -1,4 +1,4 @@
-// 10 · Under the hood: the page checks itself. From figures/manifest.json (scripts/covers/page_manifest.py):
+// 11 · Under the hood: the page checks itself. From figures/manifest.json (scripts/covers/page_manifest.py):
 // - the graph from downloaded sources through the pipeline to the files this page loads and the modules that
 //   read them, laid out in layers (longest path) with barycentric ordering to cut crossings; hover traces a node
 // - every file re-hashed here with crypto.subtle and checked against the manifest, with its load time

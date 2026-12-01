@@ -402,11 +402,27 @@
     <div class="dp-tiles" id="dp-tiles" role="group" aria-label="Water on an adult at each landmark; pick one for the scene above"></div>
   </section>
 
+  <section class="cut" aria-labelledby="cut-title" id="cut" hidden>
+    <div class="compare-head">
+      <span class="num">10 · Section</span>
+      <h2 id="cut-title">Cut through the town: <em>where the water stands</em></h2>
+      <p class="note">An east–west section, as a landscape architect would draw it: real ground from USGS 3DEP lidar, today's high tide from the NOAA tide gauge in the Matanzas River, and the water at each level coloured the way NOAA's flood layers classify it.</p>
+    </div>
+    <div class="cut-tools">
+      <div class="levels" role="group" aria-label="Which section" id="cut-pick"></div>
+      <input type="range" id="cut-level" min="0" max="9" step="1" value="3" aria-label="Sea-level rise on the section">
+      <output id="cut-out" for="cut-level">+3 ft</output>
+    </div>
+    <div class="cut-chart" id="cut-chart"></div>
+    <p class="storm-info" id="cut-info" aria-live="polite"></p>
+    <p class="note" id="cut-note"></p>
+  </section>
+
   <section class="hood" id="hood" aria-labelledby="hood-title">
     <div class="hood-in">
       <div class="hood-top">
         <div class="rec-head">
-          <span class="num">10 · Under the hood</span>
+          <span class="num">11 · Under the hood</span>
           <h2 id="hood-title">Every number here is traced, <em>and checked in your browser.</em></h2>
           <p class="note">One manifest (<code>scripts/covers/page_manifest.py</code>) records where each file this page loads came from and its SHA-256. Below, the graph is drawn from it, your browser re-hashes every file it was sent, and the latest CI run is read live from GitHub.</p>
         </div>
@@ -441,159 +457,9 @@
     </div>
   </section>
 
-  <section class="story" aria-labelledby="story-title" id="story" hidden>
-    <div class="compare-head">
-      <span class="num">10 · Rising</span>
-      <h2 id="story-title">Raise the water, <em>one step at a time</em></h2>
-      <p class="note">Press <b>Raise</b>, tap the picture, or use the arrow keys: six steps from today to +9 ft. Each card says how much of the city goes under and which landmarks the water reaches, from the same tables as the rest of the page.</p>
-    </div>
-    <div class="story-grid">
-      <figure class="story-fig">
-        <div class="story-frame">
-          <div class="stills" id="story-stills"></div>
-          <div class="staff" aria-hidden="true"><i id="story-fill"></i><b id="story-mark">0 ft</b></div>
-        </div>
-      </figure>
-      <div class="story-side">
-        <span class="story-count" id="story-count">Step 1 of 6</span>
-        <div class="step" id="story-card" aria-live="polite"></div>
-        <div class="story-nav">
-          <button type="button" id="story-prev" aria-label="Back one step">←</button>
-          <button type="button" class="play" id="story-next"><span>Raise to +1 ft</span><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 0l9 5-9 5z"/></svg></button>
-        </div>
-        <div class="story-dots" id="story-dots" role="group" aria-label="Jump to a level"></div>
-      </div>
-    </div>
-    <div class="pearl-line" id="pearl-line" hidden>
-      <h3>The string of pearls: when the water reaches each landmark</h3>
-      <p class="note">Hollow pearl: low-lying ground there floods while still cut off from the sea. Solid pearl: the sea itself arrives. Tap a pearl to see that level.</p>
-    </div>
-  </section>
-
-  <section class="cut" aria-labelledby="cut-title" id="cut" hidden>
-    <div class="compare-head">
-      <span class="num">11 · Section</span>
-      <h2 id="cut-title">Cut through the town: <em>where the water stands</em></h2>
-      <p class="note">An east–west section, as a landscape architect would draw it: real ground from USGS 3DEP lidar, today's high tide from the NOAA tide gauge in the Matanzas River, and the water at each level coloured the way NOAA's flood layers classify it.</p>
-    </div>
-    <div class="cut-tools">
-      <div class="levels" role="group" aria-label="Which section" id="cut-pick"></div>
-      <input type="range" id="cut-level" min="0" max="9" step="1" value="3" aria-label="Sea-level rise on the section">
-      <output id="cut-out" for="cut-level">+3 ft</output>
-    </div>
-    <div class="cut-chart" id="cut-chart"></div>
-    <p class="storm-info" id="cut-info" aria-live="polite"></p>
-    <p class="note" id="cut-note"></p>
-  </section>
-
-  <section class="spot" aria-labelledby="spot-title" id="spot" hidden>
-    <div class="compare-head">
-      <span class="num">12 · Your spot</span>
-      <h2 id="spot-title">Tap anywhere: <em>when does it go under?</em></h2>
-      <p class="note">Every patch of city land, coloured by the first level from 1 to 9 ft that floods it. Tap a street you know, or a red landmark ring. The map is 10 m per pixel, so treat a single building as approximate.</p>
-    </div>
-    <div class="spot-grid">
-      <figure class="spot-map" id="spot-map">
-        <img src="figures/floodmap.png" alt="Map of St. Augustine coloured by the level at which each area first floods, deep teal at 1 ft to pale aqua at 9 ft" id="spot-img" draggable="false">
-      </figure>
-      <div class="spot-side">
-        <div class="spot-card" id="spot-card" aria-live="polite">
-          <span class="lv">Tap the map</span>
-          <span class="why">The card tells you the first level that floods that spot, and whether the sea itself reaches it or low-lying ground floods first.</span>
-        </div>
-        <div class="spot-tools">
-          <div class="levels" role="group" aria-label="What the map shows">
-            <button type="button" id="spot-mode-when" aria-pressed="true">When it floods</button>
-            <button type="button" id="spot-mode-water" aria-pressed="false">Water at a level</button>
-          </div>
-          <div class="row2" id="spot-water-row" hidden>
-            <input type="range" id="spot-water" min="0" max="9" step="1" value="3" aria-label="Sea-level rise shown on the map">
-            <output id="spot-water-out" for="spot-water">+3 ft</output>
-            <button type="button" class="play" id="spot-water-play" aria-label="Play 0 to 9 ft"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 0l9 5-9 5z"/></svg></button>
-          </div>
-          <span class="sub" id="spot-water-sub" hidden></span>
-        </div>
-        <div class="legend" aria-hidden="true">
-          <span>First flooded at</span>
-          <div class="ramp" id="spot-ramp"></div>
-          <div class="ramp-labels"><span>+1 ft</span><span>+5 ft</span><span>+9 ft</span></div>
-          <div class="keys" id="spot-keys"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="gauge" aria-labelledby="gauge-title">
-    <div class="gauge-head">
-      <span class="num">13 · Land</span>
-      <h2 id="gauge-title">New inundation by <em>sea-level rise</em></h2>
-      <p class="note">Share of the city's 24.63 km² of land that floods at each level, not counting the 5.68 km² (mostly tidal marsh) already below today's mean higher high water. Click a level to see it in the comparison.</p>
-    </div>
-    <div class="guess" id="guess" hidden>
-      <p class="guess-q">Before you look: at <b>+3 ft</b>, how much of the city's land goes under?</p>
-      <div class="guess-row">
-        <input type="range" id="guess-range" min="0" max="100" step="1" value="10" aria-label="Your guess, percent of the city's land">
-        <output id="guess-out" for="guess-range">10%</output>
-        <button type="button" class="play" id="guess-go">Reveal</button>
-      </div>
-      <p class="guess-result" id="guess-result" aria-live="polite"></p>
-      <button type="button" class="skip" id="guess-skip">Skip, just show me</button>
-    </div>
-    <div class="rows" role="table" aria-label="Newly inundated share of city land by sea-level rise">
-      <div class="row" role="row"><span class="lvl" role="rowheader">1 ft</span><div class="track" role="cell" aria-label="7.4% ocean-connected, 0.5% low-lying"><span class="seg-slr" style="width:7.43%"></span><span class="seg-low" style="width:0.55%"></span></div><span class="pct" role="cell">8.0%</span></div>
-      <div class="row" role="row"><span class="lvl" role="rowheader">3 ft</span><div class="track" role="cell" aria-label="19.4% ocean-connected, 2.1% low-lying"><span class="seg-slr" style="width:19.41%"></span><span class="seg-low" style="width:2.13%"></span></div><span class="pct" role="cell">21.5%</span></div>
-      <div class="row" role="row"><span class="lvl" role="rowheader">5 ft</span><div class="track" role="cell" aria-label="41.0% ocean-connected, 2.3% low-lying"><span class="seg-slr" style="width:41.03%"></span><span class="seg-low" style="width:2.30%"></span></div><span class="pct" role="cell">43.3%</span></div>
-      <div class="row" role="row"><span class="lvl" role="rowheader">7 ft</span><div class="track" role="cell" aria-label="61.1% ocean-connected, 0.7% low-lying"><span class="seg-slr" style="width:61.14%"></span><span class="seg-low" style="width:0.67%"></span></div><span class="pct" role="cell">61.8%</span></div>
-      <div class="row" role="row"><span class="lvl" role="rowheader">9 ft</span><div class="track" role="cell" aria-label="69.4% ocean-connected, 0% low-lying"><span class="seg-slr" style="width:69.39%"></span><span class="seg-low" style="width:0%"></span></div><span class="pct" role="cell">69.4%</span></div>
-      <div class="scale" aria-hidden="true"><span></span><div class="ticks"><span style="left:0">0%</span><span style="left:25%">25%</span><span style="left:50%">50%</span><span style="left:75%">75%</span><span style="left:100%">100%</span></div><span></span></div>
-    </div>
-    <div class="key">
-      <span><i style="background:var(--slr)"></i>Ocean-connected (<code>slr</code>)</span>
-      <span><i style="background:var(--low)"></i>Low-lying, not connected to the ocean (<code>low</code>)</span>
-    </div>
-  </section>
-
-  <section class="facts" aria-label="Sites at 3 ft">
-    <div class="fact"><b>7 of 70</b><span>OSM historic sites touch inundated land at 3 ft</span></div>
-    <div class="fact"><b>22 of 31</b><span>parks touch inundated land at 3 ft</span></div>
-    <div class="fact"><b>0.14%</b><span>gap between computed city land and the Census <code>ALAND</code> figure</span></div>
-  </section>
-
-  <section class="when" aria-labelledby="when-title" id="when" hidden>
-    <div class="compare-head">
-      <span class="num">14 · When</span>
-      <h2 id="when-title">When could the water <em>get this high?</em></h2>
-      <p class="note">NOAA's 2022 sea-level-rise scenarios for the one-degree cell over St. Augustine. Pick a scenario: each dot marks the year a level is reached (median), the band is the 17th–83rd percentile range. Click a level to see it in the comparison.</p>
-    </div>
-    <div class="levels" role="group" aria-label="NOAA scenario" id="when-scen"></div>
-    <div class="storm-chart" id="when-chart"></div>
-    <p class="storm-info" id="when-info" aria-live="polite"></p>
-    <div class="age">
-      <label for="age-year">Born in</label>
-      <input id="age-year" type="number" inputmode="numeric" min="1900" placeholder="year">
-      <p id="age-out">Type a year to see how old you would be as each foot arrives.</p>
-    </div>
-    <p class="note" id="when-note"></p>
-  </section>
-
-  <section class="storms" aria-labelledby="storms-title" id="storms" hidden>
-    <div class="compare-head">
-      <span class="num">15 · Storms</span>
-      <h2 id="storms-title">Storms that have <em>already come close</em></h2>
-      <p class="note" id="storms-note"></p>
-    </div>
-    <div class="storm-bar levels" role="group" aria-label="Which storms to show">
-      <button type="button" id="storm-all" aria-pressed="true">All storms</button>
-      <button type="button" id="storm-hu" aria-pressed="false">Hurricanes only</button>
-    </div>
-    <div class="storm-chart" id="storm-chart"></div>
-    <p class="storm-info" id="storm-info" aria-live="polite">Tap a dot for the storm.</p>
-    <p class="note">Tracks and winds from NOAA's HURDAT2 best-track record. Higher on the chart means closer to the city; larger and redder means stronger winds while within range. The flood maps above are still water at a fixed height: storm surge would come on top of them, and this project does not model it.</p>
-  </section>
-
   <section class="plates" aria-labelledby="plates-title">
     <div class="compare-head">
-      <span class="num">16 · Figures</span>
+      <span class="num">12 · Figures</span>
       <h2 id="plates-title">Maps and charts, <em>in vector</em></h2>
     </div>
     <article class="plate" data-pdf="pdf/fig1_inundation_small_multiples.pdf">
@@ -668,6 +534,7 @@
 <script src="js/roads.js"></script>
 <script src="js/human.js"></script>
 <script src="js/hood.js"></script>
+<script src="js/nav.js"></script>
 <script src="js/explore.js"></script>
 </body>
 </html>

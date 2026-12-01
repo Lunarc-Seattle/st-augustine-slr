@@ -13,7 +13,6 @@
   var levels = [], landmarks = [], current = null, todayKm2 = null, version = "", stageAt = {};
 
   function src(name) { return "figures/compare/" + name + (version ? "?v=" + version : ""); }
-  function file(ft) { return src(ft === 0 ? "today.jpg" : ft + "ft.jpg"); }
   // the comparison uses the stage renders (persp.py make_stage): no paper and no sea, so the page's sea shows
   function cut(ft) { return src("stage/" + (ft === 0 ? "today" : ft + "ft") + ".webp"); }
   function byFt(ft) { return levels.filter(function (l) { return l.ft === ft; })[0]; }
@@ -72,8 +71,6 @@
   range.addEventListener("input", move);
   box.style.setProperty("--pos", range.value + "%");
 
-  var rows = Array.prototype.slice.call(document.querySelectorAll(".gauge .row"));
-
   function show(level) {
     fadeTo(stills, cut(level.ft), altFor(level.ft));
     if (window.slrScene) window.slrScene.setRight(level.ft);
@@ -85,7 +82,6 @@
     group.querySelectorAll("button").forEach(function (b) {
       b.setAttribute("aria-pressed", String(Number(b.dataset.ft) === level.ft));
     });
-    rows.forEach(function (r) { r.classList.toggle("on", Number(r.dataset.ft) === level.ft); });
   }
 
   // ---- play: the water rises a foot at a time on the right of the divider ----
@@ -175,7 +171,7 @@
     }
   };
 
-  // other sections (gauge, years, map, landmark cards) open a level here
+  // other sections (landmark cards, the explorers) open a level here
   window.slrShow = function (ft) {
     var level = byFt(ft);
     if (!level) return;
@@ -208,129 +204,6 @@
     box.append(layer);
   }
 
-  // ---- the gauge rows open their level in the comparison ----
-  rows.forEach(function (row) {
-    var cell = row.querySelector(".lvl");
-    var ft = parseInt(cell.textContent, 10);
-    row.dataset.ft = ft;
-    var b = document.createElement("button");
-    b.type = "button";
-    b.id = "gauge-level-" + ft;
-    b.textContent = cell.textContent;
-    b.setAttribute("aria-label", "Show +" + ft + " ft in the comparison");
-    cell.textContent = "";
-    cell.append(b);
-    row.addEventListener("click", function () { window.slrShow(ft); });
-  });
-
-  // ---- step through the rise: Next / Back, the level timeline, arrow keys or a swipe ----
-  function buildStory() {
-    var section = document.getElementById("story");
-    var holder = document.getElementById("story-stills");
-    var fill = document.getElementById("story-fill");
-    var mark = document.getElementById("story-mark");
-    var card = document.getElementById("story-card");
-    var count = document.getElementById("story-count");
-    var prevBtn = document.getElementById("story-prev");
-    var nextBtn = document.getElementById("story-next");
-    var dots = document.getElementById("story-dots");
-    var frame = section.querySelector(".story-frame");
-    if (!levels.length) return;
-    var top = levels[levels.length - 1].ft;
-    var steps = [0].concat(levels.filter(function (l) { return l.ft % 2 === 1; }).map(function (l) { return l.ft; }));
-
-    function em(m) { return "<em>" + esc(m.name) + "</em>"; }
-    function since(level, ft) { return level < ft ? " (from +" + level + " ft)" : ""; }
-    function joined(list) {
-      return list.length < 2 ? list.join("") : list.slice(0, -1).join(", ") + " and " + list[list.length - 1];
-    }
-
-    // what changes between the previous step and this one: the sea reaching a landmark, or
-    // low-lying ground there flooding while it is still cut off from the sea (NOAA's low class)
-    function events(prev, ft) {
-      var out = [];
-      var sea = landmarks.filter(function (m) { return m.sea_at != null && m.sea_at > prev && m.sea_at <= ft; });
-      var low = landmarks.filter(function (m) {
-        return m.floods_at != null && m.floods_at > prev && m.floods_at <= ft && (m.sea_at == null || m.sea_at > ft);
-      });
-      if (sea.length) out.push("The sea reaches " + joined(sea.map(function (m) { return em(m) + since(m.sea_at, ft); })) + ".");
-      if (low.length) {
-        out.push("Low-lying ground at " + joined(low.map(function (m) { return em(m) + since(m.floods_at, ft); })) +
-          " is under water, not yet connected to the sea.");
-      }
-      return out;
-    }
-
-    var cards = steps.map(function (ft, i) {
-      var lv = ft === 0 ? "Today" : "+" + ft + " ft";
-      var big = ft === 0
-        ? "<b>" + (todayKm2 == null ? "" : todayKm2.toFixed(2) + " km²") + "</b> of city land, mostly tidal marsh, already under water at mean higher high water"
-        : "<b>" + byFt(ft).pct.toFixed(1) + "%</b> of the city's land newly under water";
-      var ev = ft === 0 ? [] : events(steps[i - 1], ft);
-      if (!ev.length) ev.push(ft === 0 ? "None of the landmarks in view is wet yet." : "No new landmark in view is reached.");
-      if (i === steps.length - 1) {
-        var dry = landmarks.filter(function (m) { return m.floods_at == null; });
-        if (dry.length) ev.push("Still dry at +" + ft + " ft: " + joined(dry.map(em)) + ".");
-      }
-      return '<span class="lv">' + lv + '</span><span class="big">' + big + "</span>" +
-        ev.map(function (t) { return '<span class="reach">' + t + "</span>"; }).join("");
-    });
-
-    steps.forEach(function (ft, i) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.id = "story-dot-" + ft;
-      b.textContent = ft === 0 ? "Today" : "+" + ft;
-      b.setAttribute("aria-label", ft === 0 ? "Today" : "+" + ft + " ft");
-      b.addEventListener("click", function () { go(i); });
-      dots.append(b);
-    });
-
-    var at = 0;
-    function go(i) {
-      at = Math.max(0, Math.min(steps.length - 1, i));
-      var ft = steps[at];
-      card.innerHTML = cards[at];
-      card.classList.remove("in");
-      card.getBoundingClientRect();  // restart the card's entrance
-      card.classList.add("in");
-      fadeTo(holder, file(ft), altFor(ft));
-      var h = (ft / top) * 100 + "%";
-      fill.style.height = h;
-      mark.style.bottom = h;
-      mark.textContent = ft === 0 ? "Today" : "+" + ft + " ft";
-      count.textContent = "Step " + (at + 1) + " of " + steps.length;
-      prevBtn.disabled = at === 0;
-      var next = steps[at + 1];
-      nextBtn.querySelector("span").textContent = next == null ? "Start again" : "Raise to +" + next + " ft";
-      dots.querySelectorAll("button").forEach(function (b, k) {
-        b.classList.toggle("done", k < at);
-        b.setAttribute("aria-current", k === at ? "step" : "false");
-      });
-      dots.style.setProperty("--done", (at / (steps.length - 1)) * 100 + "%");
-      if (next != null) new Image().src = file(next);
-    }
-
-    nextBtn.addEventListener("click", function () { go(at === steps.length - 1 ? 0 : at + 1); });
-    prevBtn.addEventListener("click", function () { go(at - 1); });
-    section.addEventListener("keydown", function (e) {
-      if (e.target.closest && e.target.closest("input, textarea")) return;
-      if (e.key === "ArrowRight") { go(at + 1); e.preventDefault(); }
-      if (e.key === "ArrowLeft") { go(at - 1); e.preventDefault(); }
-    });
-    var x0 = null;
-    frame.addEventListener("pointerdown", function (e) { x0 = e.clientX; });
-    frame.addEventListener("pointerup", function (e) {
-      if (x0 == null) return;
-      var dx = e.clientX - x0;
-      x0 = null;
-      if (Math.abs(dx) > 40) go(at + (dx < 0 ? 1 : -1));
-      else go(at === steps.length - 1 ? 0 : at + 1);  // a tap on the picture moves on too
-    });
-    section.hidden = false;
-    go(0);
-  }
-
   // numbers come from levels.json (written by make covers from scripts/covers/every_foot.py,
   // whose odd levels equal outputs/land_loss.csv)
   function json(url) { return fetch(url, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
@@ -345,7 +218,6 @@
       box.querySelector(".before").src = cut(0);
       build();
       hotspots();
-      buildStory();
     })
     .catch(function () {
       levels = [1, 3, 5, 7, 9].map(function (ft) { return { ft: ft, pct: null }; });

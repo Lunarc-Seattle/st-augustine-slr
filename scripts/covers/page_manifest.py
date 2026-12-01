@@ -108,7 +108,6 @@ STEPS = {
         "writes": ["figures/compare/levels.json", "figures/compare/stage/stage.json"],
     },
     "years": {"run": "scripts/covers/years.py", "reads": ["noaa_2022", "tiger"], "writes": ["figures/years.json"]},
-    "storms": {"run": "scripts/covers/storms.py", "reads": ["hurdat2", "tiger"], "writes": ["figures/storms.json"]},
     "section": {
         "run": "scripts/covers/section.py",
         "reads": ["every_foot", "usgs"],

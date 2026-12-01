@@ -73,19 +73,15 @@ a:focus-visible, button:focus-visible, a.button:focus-visible { outline: 2px sol
 
 /* Tide gauge: each row is a level, the bar is newly inundated share of city land on a 0-100% scale. */
 .gauge { display: grid; gap: 1rem; }
-.gauge-head { display: grid; gap: 0.4rem; }
+
 .rows { display: grid; gap: 0.55rem; font-variant-numeric: tabular-nums; }
 .row { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) 4rem; gap: 0.75rem; align-items: center; }
 .lvl { font-family: var(--font-mono); font-size: 0.95rem; text-align: right; }
 .track { height: 1.4rem; background: var(--track); border-radius: 999px; display: flex; overflow: hidden; }
-.seg-slr { background: var(--slr); }
-.seg-low { background: var(--low); }
+
 .pct { font-family: var(--font-mono); font-weight: 500; }
 .scale { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) 4rem; gap: 0.75rem; }
-.ticks { position: relative; height: 1.2rem; font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); }
-.ticks span { position: absolute; transform: translateX(-50%); }
-.ticks span:first-child { transform: none; }
-.ticks span:last-child { transform: translateX(-100%); }
+
 .key { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.85rem; color: var(--muted); }
 .key i { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 2px; margin-right: 0.4rem; vertical-align: -0.1rem; }
 .note { font-size: 0.9rem; color: var(--muted); }
@@ -146,13 +142,7 @@ code { font-family: var(--font-mono); font-size: 0.9em; }
 
 /* Rising story: step through the levels with Next, the timeline, arrow keys or a swipe */
 .story { display: grid; gap: 1rem; }
-.story-grid { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(16rem, 1fr); gap: 1.5rem; align-items: center; }
-.story-fig { margin: 0; }
-.story-frame {
-  position: relative; aspect-ratio: 12 / 7; overflow: hidden; background: #ffffff; cursor: pointer; touch-action: pan-y;
-  border: 1px solid var(--rule); border-radius: 8px; box-shadow: var(--shadow);
-}
-.story-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+
 /* tide staff in the frame: fills from 0 to 9 ft */
 .staff {
   position: absolute; right: 16px; top: 12%; bottom: 12%; width: 8px; border-radius: 999px;
@@ -163,8 +153,7 @@ code { font-family: var(--font-mono); font-size: 0.9em; }
   position: absolute; right: 14px; transform: translateY(50%); bottom: 0; white-space: nowrap;
   font: 600 0.78rem/1 var(--font-mono); color: #ffffff; background: #0f6e7a; padding: 0.3rem 0.45rem; border-radius: 4px;
 }
-.story-side { display: grid; gap: 0.9rem; min-width: 0; }
-.story-count { font: 0.75rem/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
 .step {
   background: var(--surface); border: 1px solid var(--accent); border-radius: 8px; padding: 1.1rem 1.2rem;
   display: grid; gap: 0.4rem; min-height: 13rem; align-content: start;
@@ -174,40 +163,21 @@ code { font-family: var(--font-mono); font-size: 0.9em; }
 .step .big b { font-size: 1.5rem; font-weight: 400; color: var(--accent); font-variant-numeric: tabular-nums; }
 .step .reach { font-size: 0.92rem; color: var(--muted); }
 .step .reach em { font-family: var(--font-display); color: var(--ink); }
-.story-nav { display: flex; gap: 0.5rem; }
-.story-nav .play { flex: 1; justify-content: center; padding-block: 0.8rem; }
-/* level timeline: a line that fills as the water rises, one stop per step */
-.story-dots {
-  --done: 0%;
-  position: relative; display: flex; justify-content: space-between; gap: 0.25rem; padding-top: 0.2rem;
-}
-.story-dots::before, .story-dots::after {
-  content: ""; position: absolute; left: 1rem; right: 1rem; top: calc(0.2rem + 0.95rem); height: 2px; background: var(--rule);
-}
-.story-dots::after { right: auto; width: calc((100% - 2rem) * var(--done) / 100%); background: var(--flood); }
-.story-dots button {
-  position: relative; z-index: 1; font: 500 0.78rem/1 var(--font-mono); padding: 0.55rem 0.45rem; min-width: 2.2rem;
-  border-radius: 999px; background: var(--surface);
-}
-.story-dots button.done { background: var(--flood); border-color: var(--flood); color: #ffffff; }
-.story-dots button[aria-current="step"] { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+
 @media (prefers-reduced-motion: no-preference) {
   .staff i, .staff b { transition: height 0.6s ease, bottom 0.6s ease; }
-  .story-dots::after { transition: width 0.6s ease; }
+
   .step.in { animation: card-in 0.35s ease; }
   @keyframes card-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 }
 @media (max-width: 760px) {
-  .story-grid { grid-template-columns: minmax(0, 1fr); }
+
   .step { min-height: 0; }
 }
 
 @media (max-width: 480px) {
   .row, .scale { grid-template-columns: 2.8rem minmax(0, 1fr) 3.4rem; gap: 0.5rem; }
   .levels button { padding: 0.5rem 0.62rem; font-size: 0.82rem; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .seg-slr, .seg-low { transition: width 0.6s ease; }
 }
 
 /* Drag to compare, in the deep sea. The stills are stage renders (persp.py make_stage): no paper and no sea
@@ -320,61 +290,22 @@ code { font-family: var(--font-mono); font-size: 0.9em; }
 
 /* Your spot: tap the map, read the first level that floods it */
 .spot { display: grid; gap: 1rem; position: relative; }
-.spot-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 1fr); gap: 1.5rem; align-items: start; }
-.spot-map {
-  position: relative; margin: 0; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden;
-  background: #fbfaf7; box-shadow: var(--shadow); cursor: crosshair; touch-action: manipulation;
-}
-.spot-map { justify-self: center; max-width: calc(82vh * 820 / 1147); width: 100%; }
-.spot-map img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
-.spot-pin {
-  position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%;
-  background: var(--accent); border: 3px solid #ffffff; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35); pointer-events: none;
-}
+
 .spot-mark {
   position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; padding: 0;
   background: #ffffff; border: 3px solid var(--accent); cursor: pointer;
 }
 .spot-mark:hover { transform: scale(1.25); }
-.spot-side { display: grid; gap: 0.9rem; min-width: 0; position: sticky; top: 1rem; }
-.spot-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1.1rem 1.2rem; display: grid; gap: 0.4rem; min-height: 10rem; align-content: start; }
-.spot-card .lv { font: 400 2.2rem/1 var(--font-display); color: var(--teal); }
-.spot-card .what { font-family: var(--font-display); font-size: 1.05rem; }
-.spot-card .why { font-size: 0.9rem; color: var(--muted); }
-.legend { display: grid; gap: 0.35rem; font-size: 0.82rem; color: var(--muted); }
-.legend .ramp { display: grid; grid-template-columns: repeat(9, 1fr); border-radius: 4px; overflow: hidden; height: 0.9rem; }
-.legend .ramp-labels { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.72rem; }
-.legend .keys { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; }
-.legend i { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 2px; margin-right: 0.35rem; vertical-align: -0.1rem; border: 1px solid var(--rule); }
 
-/* Guess first: the gauge stays veiled until the reader commits to a number */
-.guess { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.2rem; display: grid; gap: 0.7rem; }
-.guess-q { font-family: var(--font-display); font-size: 1.15rem; }
-.guess-q b { color: var(--accent); font-weight: 400; }
-.guess-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
-.guess-row input { flex: 1 1 12rem; accent-color: var(--accent); }
-.guess-row output { font: 400 1.6rem/1 var(--font-display); min-width: 3.5ch; color: var(--teal); font-variant-numeric: tabular-nums; }
-.guess-result { font-family: var(--font-display); font-size: 1.05rem; }
-.guess-result b { color: var(--accent); font-weight: 400; font-size: 1.4rem; }
-.guess .skip { font-size: 0.85rem; color: var(--muted); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; justify-self: start; }
 .gauge.veiled .rows, .gauge.veiled .key { filter: blur(7px); opacity: 0.6; pointer-events: none; user-select: none; }
 @media (prefers-reduced-motion: no-preference) { .gauge .rows, .gauge .key { transition: filter 0.6s ease, opacity 0.6s ease; } }
 .track { position: relative; }
-.guess-tick { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; background: var(--ink); border-radius: 2px; }
 
 /* Storms: every track that passed within the radius, by year and closest approach */
 .storms { display: grid; gap: 1rem; }
-.storm-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
-.storm-chart { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 0.5rem 0.5rem 0.25rem; }
-.storm-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
-.storm-chart .axis { font: 11px var(--font-mono); fill: var(--muted); }
-.storm-chart .grid { stroke: var(--rule); }
-.storm-chart .dot { cursor: pointer; stroke: var(--surface); stroke-width: 1; }
-.storm-chart .dot.on { stroke: var(--ink); stroke-width: 2; }
-.storm-chart .lbl { font: italic 12px var(--font-display); fill: var(--ink); pointer-events: none; }
+
 .storm-info { font-family: var(--font-display); font-size: 1.05rem; min-height: 1.7em; }
 .storm-info b { color: var(--accent); font-weight: 400; }
-@media (max-width: 760px) { .spot-grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* landmark rings on the comparison, and the card they open */
 .cmp .hotspots { position: absolute; inset: 0; pointer-events: none; }
@@ -525,25 +456,6 @@ body { overflow-x: clip; }
   .staff i:nth-child(n+4) { display: none; }
 }
 
-/* the string of pearls: each landmark on a 0-9 ft line, hollow where low-lying ground floods, solid where the sea arrives */
-.pearl-line { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 0.8rem 0.9rem 0.4rem; }
-.pearl-line h3 { font-size: 1.1rem; margin-bottom: 0.2rem; }
-.pearl-line svg { display: block; width: 100%; height: auto; overflow: visible; }
-.pearl-line .axis { font: 11px var(--font-mono); fill: var(--muted); }
-.pearl-line .grid { stroke: var(--rule); }
-.pearl-line .name { font: italic 14px var(--font-display); fill: var(--ink); }
-.pearl-line .thread { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round; }
-.pearl-line .pearl { cursor: pointer; }
-.pearl-line .pearl:focus-visible { outline: none; stroke: var(--focus); stroke-width: 3; }
-
-/* plan view: water at a chosen level, painted from the data image */
-.spot-map canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.spot-tools { display: grid; gap: 0.6rem; }
-.spot-tools .row2 { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
-.spot-tools input[type="range"] { flex: 1 1 10rem; accent-color: var(--flood); }
-.spot-tools output { font: 400 1.4rem/1 var(--font-display); color: var(--teal); min-width: 4ch; font-variant-numeric: tabular-nums; }
-.spot-tools .sub { font-size: 0.88rem; color: var(--muted); }
-
 /* cross-section */
 .cut { display: grid; gap: 1rem; }
 .cut-chart { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 0.5rem; }
@@ -554,13 +466,6 @@ body { overflow-x: clip; }
 .cut-tools { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; }
 .cut-tools input[type="range"] { flex: 1 1 12rem; accent-color: var(--flood); }
 .cut-tools output { font: 400 1.6rem/1 var(--font-display); color: var(--teal); min-width: 4ch; font-variant-numeric: tabular-nums; }
-
-/* birth year */
-.age { display: flex; flex-wrap: wrap; gap: 0.6rem 0.9rem; align-items: center; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 0.9rem 1.1rem; }
-.age label { font-family: var(--font-display); font-size: 1.1rem; }
-.age input { font: 400 1.3rem/1 var(--font-display); width: 6ch; padding: 0.35rem 0.5rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--ink); }
-.age p { flex: 1 1 18rem; font-family: var(--font-display); font-size: 1.05rem; }
-.age p b { color: var(--accent); font-weight: 400; font-size: 1.3rem; }
 
 .copied { font-size: 0.82rem; color: var(--teal); }
 @media (max-width: 480px) {
@@ -800,7 +705,6 @@ body { overflow-x: clip; }
 .sv-legend em { width: 9px; height: 9px; border-radius: 2px; background: var(--c); margin-left: 0.7rem; }
 .sv-vp .pin { width: 12px; height: 12px; margin: -6px 0 0 -6px; padding: 0; cursor: pointer; }
 .sv-vp .pin:hover, .sv-vp .pin:focus-visible { transform: scale(1.35); border-color: var(--b-cyan); }
-
 
 .sv-side .pn-h + * { margin-bottom: 1rem; }
 .sv-chart { display: block; width: 100%; height: auto; overflow: visible; }
@@ -1276,3 +1180,32 @@ body { overflow-x: clip; }
   .rk { grid-template-columns: 7.5rem minmax(0, 1fr) 4.6rem; }
 }
 @media (prefers-reduced-motion: reduce) { .ch-card { transition: none; } }
+
+/* the table of contents (js/nav.js): glass so it reads over the dark and the paper bands alike */
+.toc { --t-ink: #eef3f5; --t-muted: #9fb0b8; --t-on: #5ee7f0;
+  position: fixed; z-index: 60; right: 14px; top: 50%; transform: translateY(-50%); transition: opacity 0.3s, transform 0.3s; font-family: var(--font-mono); }
+.toc.away { opacity: 0; pointer-events: none; transform: translate(12px, -50%); }
+.toc ol { list-style: none; margin: 0; padding: 0.5rem; display: grid; gap: 1px; border-radius: 14px; background: rgba(8, 16, 20, 0.5);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25); }
+.toc a { display: flex; justify-content: flex-end; align-items: center; gap: 0.6rem; padding: 0.28rem 0.4rem; border-radius: 8px; text-decoration: none; color: var(--t-muted); }
+.toc a b { font: 500 0.68rem/1 var(--font-mono); letter-spacing: 0.04em; min-width: 1.3rem; text-align: right; }
+.toc a span { font: 0.72rem/1 var(--font-body); color: var(--t-ink); white-space: nowrap; max-width: 0; overflow: hidden; opacity: 0; transition: max-width 0.25s ease, opacity 0.2s; }
+.toc:hover a span, .toc:focus-within a span { max-width: 10rem; opacity: 1; }
+.toc a:hover { background: rgba(255, 255, 255, 0.08); }
+.toc a[aria-current] b { color: var(--t-on); }
+.toc a[aria-current] b::after { content: ""; display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: var(--t-on); margin-left: 4px; vertical-align: middle; box-shadow: 0 0 6px var(--t-on); }
+.toc a:focus-visible { outline: 2px solid var(--t-on); outline-offset: 1px; }
+.toc-pill { display: none; }
+@media (max-width: 900px) {
+  .toc { right: auto; left: max(12px, env(safe-area-inset-left, 0px)); top: auto; bottom: max(12px, env(safe-area-inset-bottom, 0px)); transform: none; }
+  .toc.away { transform: translateY(12px); }
+  .toc-pill { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.9rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(8, 16, 20, 0.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: var(--t-ink); font: 0.78rem/1 var(--font-body); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); }
+  .toc-pill b { font: 500 0.72rem var(--font-mono); color: var(--t-on); }
+  .toc ol { display: none; position: absolute; left: 0; bottom: calc(100% + 8px); min-width: 14rem; background: rgba(8, 16, 20, 0.92); }
+  .toc.open ol { display: grid; }
+  .toc a { justify-content: flex-start; padding: 0.55rem 0.6rem; }
+  .toc a b { text-align: left; }
+  .toc a span { max-width: none; opacity: 1; font-size: 0.85rem; }
+}
+@media (prefers-reduced-motion: reduce) { .toc, .toc a span { transition: none; } }

@@ -1,6 +1,6 @@
 {
- "built_utc": "2026-12-01T23:38:40+00:00",
- "commit": "dc7e2262f9665213439488636ecd16666ea9e662",
+ "built_utc": "2026-12-01T23:40:05+00:00",
+ "commit": "b1065d7956ce15ad2cb30f059a1aaf16fae44e24",
  "repo": "Lunarc-Seattle/st-augustine-slr",
  "sources": [
   {
@@ -233,14 +233,6 @@
    ]
   },
   {
-   "id": "storms",
-   "run": "scripts/covers/storms.py",
-   "reads": [
-    "hurdat2",
-    "tiger"
-   ]
-  },
-  {
    "id": "section",
    "run": "scripts/covers/section.py",
    "reads": [
@@ -331,8 +323,7 @@
    "sha256": "fca551c2083cb88d597dca5ad9632192b52c72332f8018e662c303fddb37d656",
    "step": "flood_map",
    "used_by": [
-    "js/dots.js",
-    "js/explore.js"
+    "js/dots.js"
    ]
   },
   {
@@ -341,8 +332,7 @@
    "sha256": "0f0562f5f8ddbd1ba7c2c06551c56c1b84d43da770cae624857c1058891fce61",
    "step": "flood_map",
    "used_by": [
-    "js/dots.js",
-    "js/explore.js"
+    "js/dots.js"
    ]
   },
   {
@@ -375,15 +365,6 @@
     "js/dots.js",
     "js/explore.js",
     "js/futures.js"
-   ]
-  },
-  {
-   "path": "figures/storms.json",
-   "bytes": 15776,
-   "sha256": "2f77445d8db5cf6b05685876cdd9dca51b044b55773d5275955844fd2950fe74",
-   "step": "storms",
-   "used_by": [
-    "js/explore.js"
    ]
   },
   {
@@ -515,7 +496,7 @@
   },
   {
    "path": "js/compare.js",
-   "bytes": 15350
+   "bytes": 9197
   },
   {
    "path": "js/dots.js",
@@ -523,7 +504,7 @@
   },
   {
    "path": "js/explore.js",
-   "bytes": 35990
+   "bytes": 11464
   },
   {
    "path": "js/futures.js",
