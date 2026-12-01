@@ -228,9 +228,64 @@
     </div>
   </section>
 
+  <section class="rec" id="measured" aria-labelledby="measured-title">
+    <div class="rec-head">
+      <span class="num">04 · Measured</span>
+      <h2 id="measured-title">The water is already rising. <em>Here is the record.</em></h2>
+      <p class="note">Everything above is a scenario. This is what NOAA's tide gauges have measured at the two long records nearest the city: Fernandina Beach (since 1897, 90 km north) and Mayport (55 km north). St. Augustine's own gauge ran only 1992–2002. Heights are above mean higher high water, the same datum as every map on this page.</p>
+    </div>
+    <div class="facts rec-facts" id="rec-facts"></div>
+    <figure class="rc">
+      <figcaption><h3>Annual mean sea level</h3><span class="rc-key"><span><i class="sw s1"></i>Fernandina Beach</span><span><i class="sw s2"></i>Mayport, set on Fernandina's 2001–2025 average</span><span><i class="sw ln"></i>trend</span></span></figcaption>
+      <div class="rc-box" id="rec-msl"></div>
+      <p class="rc-note">Inches against the 1983–2001 average (NOAA's tidal epoch). Gaps are years with fewer than ten monthly means. The trend is the straight line through the monthly means once the average seasonal cycle is taken out, with its error widened for month-to-month autocorrelation, as NOAA fits it.</p>
+    </figure>
+    <div class="rc-two">
+      <figure class="rc">
+        <figcaption><h3>High-tide flood days a year</h3><span class="rc-key"><span><i class="sw b-minor"></i>minor</span><span><i class="sw b-mod"></i>moderate</span></span></figcaption>
+        <div class="rc-box" id="rec-days"></div>
+        <p class="rc-note">Fernandina Beach; days when the water passed NOAA's flood thresholds. Years with more than a month missing are left out.</p>
+      </figure>
+      <figure class="rc">
+        <figcaption><h3>Highest water, against the maps</h3><span class="rc-key">click one to set every map to its level</span></figcaption>
+        <div class="pk-list" id="rec-peaks" role="group" aria-label="The highest monthly peaks at Fernandina Beach"></div>
+        <p class="rc-note">The eight highest months at Fernandina Beach in feet above MHHW, each with the tropical cyclone that passed within 300 km that month (NOAA HURDAT2). A peak lasts hours; the maps show water that stays.</p>
+      </figure>
+    </div>
+  </section>
+
+  <section class="rec people" id="people" aria-labelledby="people-title">
+    <div class="rec-head">
+      <span class="num">05 · People</span>
+      <h2 id="people-title">Land is not people. <em>Count who lives there.</em></h2>
+      <p class="note">The share of land under water says little about who is affected: much of it is marsh. These are the 2020 Census counts for every block in the city, placed on the buildings they live in. One dot is ten residents; a dot turns blue when the ground under its home floods.</p>
+    </div>
+    <div class="ppl">
+      <div class="ppl-map"><canvas id="ppl-map" role="img" aria-label="Dot map of St. Augustine's residents, one dot per ten people, blue where the home's ground floods at the chosen level"></canvas></div>
+      <div class="ppl-side">
+        <div class="ppl-lv">
+          <span class="eyebrow">Sea level</span>
+          <output id="ppl-out" for="ppl-level">+3<small> ft</small></output>
+          <input type="range" id="ppl-level" min="0" max="9" step="1" value="3" aria-label="Sea level above today's high tide, feet">
+        </div>
+        <dl class="ppl-read">
+          <div><dt>Residents</dt><dd id="ppl-people">–</dd></div>
+          <div><dt>Homes</dt><dd id="ppl-homes">–</dd></div>
+          <div><dt>Of the city</dt><dd id="ppl-share">–</dd></div>
+          <div><dt>If spread over land</dt><dd id="ppl-areal" class="muted">–</dd></div>
+        </dl>
+        <figure class="rc">
+          <figcaption><h3>Residents on flooded ground</h3><span class="rc-key"><span><i class="sw s1"></i>placed on buildings</span><span><i class="sw s2 dash"></i>spread evenly over land</span></span></figcaption>
+          <div class="rc-box" id="ppl-chart"></div>
+        </figure>
+        <p class="rc-note" id="ppl-checks"></p>
+      </div>
+    </div>
+  </section>
+
   <section class="story" aria-labelledby="story-title" id="story" hidden>
     <div class="compare-head">
-      <span class="num">04 · Rising</span>
+      <span class="num">06 · Rising</span>
       <h2 id="story-title">Raise the water, <em>one step at a time</em></h2>
       <p class="note">Press <b>Raise</b>, tap the picture, or use the arrow keys: six steps from today to +9 ft. Each card says how much of the city goes under and which landmarks the water reaches, from the same tables as the rest of the page.</p>
     </div>
@@ -259,7 +314,7 @@
 
   <section class="cut" aria-labelledby="cut-title" id="cut" hidden>
     <div class="compare-head">
-      <span class="num">05 · Section</span>
+      <span class="num">07 · Section</span>
       <h2 id="cut-title">Cut through the town: <em>where the water stands</em></h2>
       <p class="note">An east–west section, as a landscape architect would draw it: real ground from USGS 3DEP lidar, today's high tide from the NOAA tide gauge in the Matanzas River, and the water at each level coloured the way NOAA's flood layers classify it.</p>
     </div>
@@ -275,7 +330,7 @@
 
   <section class="spot" aria-labelledby="spot-title" id="spot" hidden>
     <div class="compare-head">
-      <span class="num">06 · Your spot</span>
+      <span class="num">08 · Your spot</span>
       <h2 id="spot-title">Tap anywhere: <em>when does it go under?</em></h2>
       <p class="note">Every patch of city land, coloured by the first level from 1 to 9 ft that floods it. Tap a street you know, or a red landmark ring. The map is 10 m per pixel, so treat a single building as approximate.</p>
     </div>
@@ -312,7 +367,7 @@
 
   <section class="gauge" aria-labelledby="gauge-title">
     <div class="gauge-head">
-      <span class="num">07 · Land</span>
+      <span class="num">09 · Land</span>
       <h2 id="gauge-title">New inundation by <em>sea-level rise</em></h2>
       <p class="note">Share of the city's 24.63 km² of land that floods at each level, not counting the 5.68 km² (mostly tidal marsh) already below today's mean higher high water. Click a level to see it in the comparison.</p>
     </div>
@@ -348,7 +403,7 @@
 
   <section class="when" aria-labelledby="when-title" id="when" hidden>
     <div class="compare-head">
-      <span class="num">08 · When</span>
+      <span class="num">10 · When</span>
       <h2 id="when-title">When could the water <em>get this high?</em></h2>
       <p class="note">NOAA's 2022 sea-level-rise scenarios for the one-degree cell over St. Augustine. Pick a scenario: each dot marks the year a level is reached (median), the band is the 17th–83rd percentile range. Click a level to see it in the comparison.</p>
     </div>
@@ -365,7 +420,7 @@
 
   <section class="storms" aria-labelledby="storms-title" id="storms" hidden>
     <div class="compare-head">
-      <span class="num">09 · Storms</span>
+      <span class="num">11 · Storms</span>
       <h2 id="storms-title">Storms that have <em>already come close</em></h2>
       <p class="note" id="storms-note"></p>
     </div>
@@ -380,7 +435,7 @@
 
   <section class="plates" aria-labelledby="plates-title">
     <div class="compare-head">
-      <span class="num">10 · Figures</span>
+      <span class="num">12 · Figures</span>
       <h2 id="plates-title">Maps and charts, <em>in vector</em></h2>
     </div>
     <article class="plate" data-pdf="pdf/fig1_inundation_small_multiples.pdf">
@@ -448,6 +503,7 @@
 <script src="js/flood-core.js"></script>
 <script src="js/solver.js"></script>
 <script src="js/compare.js"></script>
+<script src="js/record.js"></script>
 <script src="js/explore.js"></script>
 </body>
 </html>

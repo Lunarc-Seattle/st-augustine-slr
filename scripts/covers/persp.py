@@ -206,11 +206,13 @@ def draw_scene(ax, level, with_pearls=True, stage=False):
         if stage:  # soil only where the cut runs through ground; under the sea the page shows through
             for g in cut_face_segments(window.difference(water), x1, y1, x2, y2):
                 (a1, b1), (a2, b2) = g.coords[0], g.coords[-1]
-                add(ax, [quad(a1, b1, a2, b2, -SLAB, 0)], C["soil"] if left else C["soil_top"], C["soil_edge"], 0.6, z=1)
+                add(
+                    ax, [quad(a1, b1, a2, b2, -SLAB, 0)], C["soil"] if left else C["soil_top"], C["soil_edge"], 0.6, z=1
+                )
         else:
             add(ax, [quad(x1, y1, x2, y2, -SLAB, 0)], C["soil"] if left else C["soil_top"], C["soil_edge"], 0.6, z=1)
         # water on the cut faces: sea from below MHHW up to the level, flood from ground up to the level
-        for g in ([] if stage else cut_face_segments(water, x1, y1, x2, y2)):
+        for g in [] if stage else cut_face_segments(water, x1, y1, x2, y2):
             (a1, b1), (a2, b2) = g.coords[0], g.coords[-1]
             add(ax, [quad(a1, b1, a2, b2, -SLAB * 0.55, wz)], C["sea_face"], z=1.5)
         if flood is not None and wz > 0:
@@ -604,7 +606,10 @@ def make_stage(scale=2):
         fig = render(lv, with_text=False, stage=True)
         if lv == 0:
             to_frac = fig.axes[0].transData + fig.axes[0].transAxes.inverted()
-            spots = {n: to_frac.transform(project(x, y, PIN_M)) for n, x, y in zip(PEARLS["name"], PEARLS["x"], PEARLS["y"], strict=True)}
+            spots = {
+                n: to_frac.transform(project(x, y, PIN_M))
+                for n, x, y in zip(PEARLS["name"], PEARLS["x"], PEARLS["y"], strict=True)
+            }
         fig.savefig(tmp, dpi=100 * scale, transparent=True, metadata={"Software": None})
         plt.close(fig)
         Image.open(tmp).convert("RGBA").save(out / ("today.webp" if lv == 0 else f"{lv}ft.webp"), quality=88, method=6)

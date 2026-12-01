@@ -60,7 +60,8 @@ docs:
 	cp outputs/fig[1-3]_*.pdf docs/pdf/
 
 ## Cover graphics (README and profile): plan + 2.5D frames, GIF, poster, and the project page's
-## interactive data (every-foot levels, flood map, NOAA 2022 scenario years, HURDAT2 storms); needs `make run` first.
+## interactive data (every-foot levels, flood map, NOAA 2022 scenario years, HURDAT2 storms, NOAA tide gauges,
+## 2020 Census blocks); needs `make run` first.
 ## Uses OSM building footprints and a LOC photo frozen in data/frozen/.
 covers: venv
 	$(PY) scripts/covers/build_layers.py
@@ -68,6 +69,8 @@ covers: venv
 	$(PY) scripts/covers/flood_map.py
 	$(PY) scripts/covers/years.py
 	$(PY) scripts/covers/storms.py
+	$(PY) scripts/covers/tides.py
+	$(PY) scripts/covers/people.py
 	$(PY) scripts/covers/landmark_photos.py
 	$(PY) scripts/covers/section.py
 	$(PY) scripts/covers/plan.py

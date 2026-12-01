@@ -28,15 +28,16 @@ def meta_path(path):
     return path.with_name(path.name + ".meta.json")
 
 
-def fetch(url, cache_dir=CACHE_DIR):
+def fetch(url, cache_dir=CACHE_DIR, name=None):
     """Return the local path of ``url``, downloading only if it is not cached.
 
     The file is written to ``.part`` first so an interrupted download is never
-    mistaken for a complete one.
+    mistaken for a complete one. ``name`` sets the cached file's name, for URLs
+    whose last segment is not one (API queries).
     """
     cache_dir = Path(cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
-    path = cache_dir / url.rsplit("/", 1)[-1]
+    path = cache_dir / (name or url.rsplit("/", 1)[-1])
     if path.exists() and meta_path(path).exists():
         return path
 

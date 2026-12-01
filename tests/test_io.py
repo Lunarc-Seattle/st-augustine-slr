@@ -57,6 +57,15 @@ def test_fetch_without_sidecar_downloads_again(tmp_path, monkeypatch):
     assert path.read_bytes() == b"fresh"
 
 
+def test_fetch_can_name_an_api_query(tmp_path, monkeypatch):
+    """API URLs end in a query string, which is no file name (and illegal on Windows)."""
+    monkeypatch.setattr(download.requests, "get", lambda url, **kw: FakeResponse(b"[]"))
+    url = "https://api.example.org/data?station=1&format=json"
+    path = download.fetch(url, cache_dir=tmp_path, name="station_1.json")
+    assert path == tmp_path / "station_1.json"
+    assert download.read_meta(path)["url"] == url
+
+
 def test_query_recorder_keeps_overpass_query_text():
     recorder = osm._QueryRecorder()
     record = logging.LogRecord(
