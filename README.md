@@ -29,9 +29,9 @@ any level from 1 to 9 ft, step through the rise, cut a section through the
 town, tap any spot to see when it floods, guess before you look, see when NOAA's
 scenarios reach each level, and browse the storms that have already come close.
 
-> Years ago I studied sea-level rise in St. Augustine for my landscape
-> architecture portfolio. The maps were drawn by hand, and the numbers could
-> not be checked or rerun. This project rebuilds that analysis from public
+> Years ago I studied sea-level rise in St. Augustine for my capstone project
+> at the University of Florida. The maps were drawn by hand, and the numbers
+> could not be checked or rerun. This project rebuilds that analysis from public
 > data, as code that anyone can rerun and that tests its own results.
 
 ## Key findings
@@ -246,7 +246,7 @@ code change is needed: NOAA publishes layers in half-foot steps from 0 to 10 ft.
 - The north arrow shows grid north of UTM zone 17N, which differs from true
   north by less than 0.2° at St. Augustine.
 - The current city boundary (TIGER 2025) may differ from the one used in the
-  original portfolio study, so the numbers are not directly comparable to it.
+  original capstone study, so the numbers are not directly comparable to it.
 
 <details>
 <summary><b>Outputs</b></summary>
