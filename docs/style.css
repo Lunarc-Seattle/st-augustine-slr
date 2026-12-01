@@ -1139,3 +1139,49 @@ body { overflow-x: clip; }
 .fa-ticks i:last-child { transform: translateX(-100%); }
 .sw.fa-key-r { width: 14px; height: 8px; border-radius: 4px; background: var(--s1); opacity: 0.35; }
 .sw.fa-key-m { width: 8px; height: 8px; border-radius: 50%; }
+
+/* 08 · Depth (js/human.js): a side elevation in feet; water in the series blue, figures in ink */
+.dp-head { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(14rem, 18rem); gap: 1rem 2rem; align-items: end; }
+.dp-site { font: 400 1.5rem/1.2 var(--font-display); }
+.dp-depth { font: 400 2.8rem/1 var(--font-display); color: var(--s1); white-space: nowrap; }
+.dp-depth small { font: 0.85rem var(--font-mono); color: var(--muted); margin-left: 0.4rem; }
+.dp-lv input { grid-row: 2; }
+#dp-level { --p: 33.3%; grid-row: 2; align-self: center; width: 100%; height: 26px; -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; }
+#dp-level::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--s1), var(--s1)) 0 0 / var(--p) 100% no-repeat, var(--track); }
+#dp-level::-moz-range-track { height: 3px; background: var(--track); }
+#dp-level::-moz-range-progress { height: 3px; background: var(--s1); }
+#dp-level::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7.5px; border-radius: 50%; background: var(--surface); border: 2px solid var(--s1); }
+#dp-level::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--surface); border: 2px solid var(--s1); }
+#dp-level:focus { outline: none; }
+#dp-level:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--focus); }
+.dp-stage { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--ink); }
+.dp-house rect { fill: var(--surface); stroke: var(--ink); stroke-width: 1.2; }
+.dp-house .dp-door { fill: var(--track); }
+.dp-house .dp-step { fill: var(--rule); }
+.dp-house .dp-win { fill: var(--bg); }
+.dp-fig { fill: var(--ink); opacity: 0.86; }
+.dp-fig .dp-glass { fill: var(--bg); opacity: 0.8; }
+.dp-fig .dp-wheel { fill: var(--ink); stroke: var(--bg); stroke-width: 3; }
+.dp-water { fill: var(--s1); opacity: 0.32; }
+.dp-wtop { stroke: var(--s1); stroke-width: 2; transition: opacity 0.3s; }
+.dp-ground { fill: var(--rule); }
+.dp-gauge line { stroke: var(--muted); }
+.dp-gauge text { font: 10px var(--font-mono); fill: var(--muted); }
+.dp-gfill { fill: var(--s1); }
+.dp-glab { font: 500 13px var(--font-mono); fill: var(--s1); }
+.dp-lab { font: 11px var(--font-mono); fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+.dp-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.6rem; }
+.dp-tile { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); grid-template-rows: auto auto auto; column-gap: 0.7rem; align-items: center; text-align: left;
+  padding: 0.7rem 0.8rem; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); color: inherit; font: inherit; cursor: pointer; }
+.dp-tile:hover { border-color: var(--muted); }
+.dp-tile[aria-pressed="true"] { border-color: var(--s1); box-shadow: inset 0 0 0 1px var(--s1); }
+.dp-tf { grid-row: 1 / span 3; position: relative; height: 3.6rem; display: grid; place-items: end center; overflow: hidden; border-bottom: 1px solid var(--ink); }
+.dp-tf svg { position: relative; height: 3.4rem; width: auto; fill: var(--ink); opacity: 0.8; }
+.dp-tw { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--s1); opacity: 0.45; transition: height 0.5s ease; z-index: 1; }
+.dp-tile b { font-weight: 500; font-size: 0.82rem; line-height: 1.25; }
+.dp-tile em { font: 500 1rem var(--font-mono); font-style: normal; color: var(--s1); }
+.dp-tile small { font-size: 0.72rem; color: var(--muted); min-height: 1em; }
+@media (max-width: 860px) {
+  .dp-head { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .dp-tw { transition: none; } }

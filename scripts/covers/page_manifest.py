@@ -70,7 +70,7 @@ SOURCES = {
         "glob": "cache/census/*.meta.json",
     },
     "usgs": {
-        "label": "Ground elevation along two sections",
+        "label": "Ground elevation: two sections, the landmarks",
         "publisher": "USGS 3DEP",
         "glob": "frozen/sections/*.meta.json",
     },
@@ -120,6 +120,7 @@ STEPS = {
         "reads": ["osm_roads", "flood_map", "people", "tiger"],
         "writes": ["figures/roads.json"],
     },
+    "human": {"run": "scripts/covers/human.py", "reads": ["usgs", "flood_map"], "writes": ["figures/human.json"]},
     "photos": {
         "run": "scripts/covers/landmark_photos.py",
         "reads": ["loc"],

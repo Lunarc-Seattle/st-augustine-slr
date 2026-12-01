@@ -351,11 +351,30 @@
     <p class="rc-note rd-stat" id="rd-stat"></p>
   </section>
 
+  <section class="rec depth" id="depth" aria-labelledby="depth-title">
+    <div class="rec-head">
+      <span class="num">08 · Depth</span>
+      <h2 id="depth-title">How deep is a foot of sea-level rise? <em>Stand in it.</em></h2>
+      <p class="note">The maps say when a place floods; this says how deep it gets there. Ground is USGS 3DEP bare-earth elevation at each landmark, on the same high-tide datum as the maps. Water appears once the map floods that spot and stands as deep as the level less that ground. The car thresholds are the National Weather Service's: six inches stalls a car, a foot floats many, two feet sweeps most away.</p>
+    </div>
+    <div class="dp-head">
+      <div><p class="dp-site" id="dp-site">–</p><p class="rc-note" id="dp-ground"></p></div>
+      <p class="dp-depth" id="dp-depth">–</p>
+      <div class="ppl-lv dp-lv">
+        <span class="eyebrow">Sea level</span>
+        <output id="dp-out" for="dp-level">+3<small> ft</small></output>
+        <input type="range" id="dp-level" min="0" max="9" step="1" value="3" aria-label="Sea level above today's high tide, feet">
+      </div>
+    </div>
+    <svg class="dp-stage" id="dp-stage" role="img" aria-label="A house front, an adult, a child and a car at the chosen landmark, with the water at its depth there"></svg>
+    <div class="dp-tiles" id="dp-tiles" role="group" aria-label="Water on an adult at each landmark; pick one for the scene above"></div>
+  </section>
+
   <section class="hood" id="hood" aria-labelledby="hood-title">
     <div class="hood-in">
       <div class="hood-top">
         <div class="rec-head">
-          <span class="num">08 · Under the hood</span>
+          <span class="num">09 · Under the hood</span>
           <h2 id="hood-title">Every number here is traced, <em>and checked in your browser.</em></h2>
           <p class="note">One manifest (<code>scripts/covers/page_manifest.py</code>) records where each file this page loads came from and its SHA-256. Below, the graph is drawn from it, your browser re-hashes every file it was sent, and the latest CI run is read live from GitHub.</p>
         </div>
@@ -392,7 +411,7 @@
 
   <section class="story" aria-labelledby="story-title" id="story" hidden>
     <div class="compare-head">
-      <span class="num">09 · Rising</span>
+      <span class="num">10 · Rising</span>
       <h2 id="story-title">Raise the water, <em>one step at a time</em></h2>
       <p class="note">Press <b>Raise</b>, tap the picture, or use the arrow keys: six steps from today to +9 ft. Each card says how much of the city goes under and which landmarks the water reaches, from the same tables as the rest of the page.</p>
     </div>
@@ -421,7 +440,7 @@
 
   <section class="cut" aria-labelledby="cut-title" id="cut" hidden>
     <div class="compare-head">
-      <span class="num">10 · Section</span>
+      <span class="num">11 · Section</span>
       <h2 id="cut-title">Cut through the town: <em>where the water stands</em></h2>
       <p class="note">An east–west section, as a landscape architect would draw it: real ground from USGS 3DEP lidar, today's high tide from the NOAA tide gauge in the Matanzas River, and the water at each level coloured the way NOAA's flood layers classify it.</p>
     </div>
@@ -437,7 +456,7 @@
 
   <section class="spot" aria-labelledby="spot-title" id="spot" hidden>
     <div class="compare-head">
-      <span class="num">11 · Your spot</span>
+      <span class="num">12 · Your spot</span>
       <h2 id="spot-title">Tap anywhere: <em>when does it go under?</em></h2>
       <p class="note">Every patch of city land, coloured by the first level from 1 to 9 ft that floods it. Tap a street you know, or a red landmark ring. The map is 10 m per pixel, so treat a single building as approximate.</p>
     </div>
@@ -474,7 +493,7 @@
 
   <section class="gauge" aria-labelledby="gauge-title">
     <div class="gauge-head">
-      <span class="num">12 · Land</span>
+      <span class="num">13 · Land</span>
       <h2 id="gauge-title">New inundation by <em>sea-level rise</em></h2>
       <p class="note">Share of the city's 24.63 km² of land that floods at each level, not counting the 5.68 km² (mostly tidal marsh) already below today's mean higher high water. Click a level to see it in the comparison.</p>
     </div>
@@ -510,7 +529,7 @@
 
   <section class="when" aria-labelledby="when-title" id="when" hidden>
     <div class="compare-head">
-      <span class="num">13 · When</span>
+      <span class="num">14 · When</span>
       <h2 id="when-title">When could the water <em>get this high?</em></h2>
       <p class="note">NOAA's 2022 sea-level-rise scenarios for the one-degree cell over St. Augustine. Pick a scenario: each dot marks the year a level is reached (median), the band is the 17th–83rd percentile range. Click a level to see it in the comparison.</p>
     </div>
@@ -527,7 +546,7 @@
 
   <section class="storms" aria-labelledby="storms-title" id="storms" hidden>
     <div class="compare-head">
-      <span class="num">14 · Storms</span>
+      <span class="num">15 · Storms</span>
       <h2 id="storms-title">Storms that have <em>already come close</em></h2>
       <p class="note" id="storms-note"></p>
     </div>
@@ -542,7 +561,7 @@
 
   <section class="plates" aria-labelledby="plates-title">
     <div class="compare-head">
-      <span class="num">15 · Figures</span>
+      <span class="num">16 · Figures</span>
       <h2 id="plates-title">Maps and charts, <em>in vector</em></h2>
     </div>
     <article class="plate" data-pdf="pdf/fig1_inundation_small_multiples.pdf">
@@ -614,6 +633,7 @@
 <script src="js/futures.js"></script>
 <script src="js/roads-core.js"></script>
 <script src="js/roads.js"></script>
+<script src="js/human.js"></script>
 <script src="js/hood.js"></script>
 <script src="js/explore.js"></script>
 </body>
