@@ -210,18 +210,28 @@ code { font-family: var(--font-mono); font-size: 0.9em; }
   .seg-slr, .seg-low { transition: width 0.6s ease; }
 }
 
-/* Drag to compare, on a lit stage. The section carries on the workbench's dark, then fades back to the page.
-   The renders are printed on white: each layer paints the stage's light and multiplies its image onto it,
-   so the white becomes light falling on a table instead of a pasted rectangle. The range input covers the
-   stage, so mouse, touch and arrow keys all move the divider. */
+/* Drag to compare, in the deep sea. The stills are stage renders (persp.py make_stage): no paper and no sea
+   surface, so the city floats in this section's own water, which deepens away from it. The section picks up
+   the workbench's dark at the top and surfaces through a shoreline wave into the page below.
+   The range input covers the picture, so mouse, touch and arrow keys all move the divider. */
 .compare {
   --c-ink: #eef5f5; --c-muted: #8fa5aa; --c-hair: rgba(255, 255, 255, 0.09); --c-cyan: #5ee7f0; --c-teal: #4fd1c5;
-  --stage: radial-gradient(120% 95% at 50% 38%, #f7fafa 0%, #e7eef0 55%, #c9d6da 100%);
-  position: relative; display: grid; gap: 1.6rem; grid-template-columns: minmax(0, 80rem); justify-content: center;
+  --gut: max(clamp(20px, 5vw, 72px), calc((100vw - 72rem) / 2));
+  position: relative; display: grid; gap: 1.8rem; grid-template-columns: minmax(0, 1fr);
   width: 100vw; margin-left: calc(50% - 50vw); margin-top: -3rem; color: var(--c-ink);
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 3.5rem 10rem;
-  background: linear-gradient(#0a1013 0, #0a1013 calc(100% - 8.5rem), var(--bg) 100%);
+  padding-left: max(var(--gut), env(safe-area-inset-left, 0px)); padding-right: max(var(--gut), env(safe-area-inset-right, 0px));
+  padding-block: 4rem 8.5rem;
+  background:
+    radial-gradient(48rem 26rem at 50% 58%, rgba(36, 120, 138, 0.55), transparent 72%),
+    radial-gradient(80rem 40rem at 50% 62%, rgba(14, 74, 88, 0.6), transparent 75%),
+    linear-gradient(#0a1013 0, #071c23 9rem, #062a35 45%, #052530 80%, #062a35 100%);
+}
+/* the shoreline: the page's own colour comes in as a wave, the same line as the hero's waterline */
+.compare::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 56px; pointer-events: none;
+  background: var(--bg);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 56' preserveAspectRatio='none'%3E%3Cpath d='M0 28c120-18 240-18 360 0s240 18 360 0 240-18 360 0 240 18 360 0V56H0z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 56' preserveAspectRatio='none'%3E%3Cpath d='M0 28c120-18 240-18 360 0s240 18 360 0 240-18 360 0 240 18 360 0V56H0z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
 .compare .num { color: var(--c-teal); }
 .compare h2 { font: 400 clamp(2rem, 3.6vw, 2.9rem)/1.05 Fraunces, var(--font-display); letter-spacing: -0.02em; }
@@ -251,21 +261,17 @@ code { font-family: var(--font-mono); font-size: 0.9em; }
 
 .cmp {
   --pos: 50%;
-  position: relative; aspect-ratio: 12 / 7; overflow: hidden; user-select: none; border-radius: 26px;
-  background: var(--stage);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 50px 120px -30px rgba(94, 231, 240, 0.22), 0 30px 60px -20px rgba(0, 0, 0, 0.6);
+  position: relative; aspect-ratio: 12 / 7; width: 100%; max-width: 60rem; justify-self: center; user-select: none;
 }
-/* a soft vignette and a hairline of light along the top edge, like a lit table */
-.cmp::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; z-index: 2;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 80px rgba(20, 50, 60, 0.18);
-}
-.cmp .layer { position: absolute; inset: 0; background: var(--stage); isolation: isolate; }
+/* the two halves never overlap: each layer shows only its side of the divider */
+.cmp .layer { position: absolute; inset: 0; }
 .cmp .before-layer { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
-.cmp img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; mix-blend-mode: multiply; }
+.cmp .after-layer { clip-path: inset(0 0 0 var(--pos)); }
+.cmp img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+.cmp img { filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.35)); }
 .cmp .blade {
-  position: absolute; z-index: 3; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; pointer-events: none;
-  background: #0a1013; box-shadow: 0 0 0 1px rgba(94, 231, 240, 0.35), 0 0 18px rgba(94, 231, 240, 0.6);
+  position: absolute; z-index: 3; top: 6%; bottom: 4%; left: var(--pos); width: 1px; margin-left: -0.5px; pointer-events: none;
+  background: linear-gradient(transparent, var(--c-cyan) 18%, var(--c-cyan) 82%, transparent); box-shadow: 0 0 14px rgba(94, 231, 240, 0.7);
 }
 .cmp .knob {
   position: absolute; top: 50%; left: 50%; width: 48px; height: 48px; transform: translate(-50%, -50%);
@@ -273,18 +279,18 @@ code { font-family: var(--font-mono); font-size: 0.9em; }
   display: grid; place-items: center; box-shadow: 0 0 0 6px rgba(94, 231, 240, 0.14), 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 .cmp .tag {
-  position: absolute; z-index: 3; top: 16px; font: 500 0.7rem/1 var(--font-mono); letter-spacing: 0.14em;
+  position: absolute; z-index: 3; top: 2%; font: 500 0.7rem/1 var(--font-mono); letter-spacing: 0.14em;
   color: #fff; padding: 0.55rem 0.75rem; border-radius: 999px; pointer-events: none;
   background: rgba(10, 16, 19, 0.72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
 }
-.cmp .tag-before { left: 16px; }
-.cmp .tag-after { right: 16px; color: var(--c-cyan); box-shadow: inset 0 0 0 1px rgba(94, 231, 240, 0.4); }
+.cmp .tag-before { left: 0; }
+.cmp .tag-after { right: 0; color: var(--c-cyan); box-shadow: inset 0 0 0 1px rgba(94, 231, 240, 0.4); }
 .cmp input[type="range"] {
   position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize;
 }
 .cmp:has(input:focus-visible) .knob { outline: 2px solid #fff; outline-offset: 4px; }
 /* readouts under the stage: today on the left, the chosen level on the right, the sentence between */
-.cmp-read { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; border-top: 1px solid var(--c-hair); padding-top: 1.1rem; }
+.cmp-read { width: 100%; max-width: 60rem; justify-self: center; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; border-top: 1px solid var(--c-hair); padding-top: 1.1rem; }
 .cmp-read .cap { display: grid; gap: 0.3rem; min-width: 0; }
 .cmp-read .cap b { font: 300 clamp(1.8rem, 3vw, 2.6rem)/1 Fraunces, var(--font-display); letter-spacing: -0.02em; }
 .cmp-read .cap span { font: 0.72rem/1.45 var(--font-mono); color: var(--c-muted); letter-spacing: 0.04em; }
@@ -293,8 +299,7 @@ code { font-family: var(--font-mono); font-size: 0.9em; }
 .cmp-stat { font: 0.95rem/1.6 var(--font-body); color: #b9cdd1; max-width: none; min-height: 3.2em; text-align: center; }
 .cmp-stat b { font: 400 1.25rem/1 Fraunces, var(--font-display); color: #fff; font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) {
-  .compare { padding-block: 2.5rem 9rem; }
-  .cmp { border-radius: 16px; }
+  .compare { padding-block: 2.5rem 7rem; }
   .cmp-read { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .cmp-stat { grid-column: 1 / -1; grid-row: 2; text-align: left; }
 }
@@ -386,7 +391,7 @@ code { font-family: var(--font-mono); font-size: 0.9em; }
   border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); overflow: hidden;
   display: grid; font-size: 0.9rem;
 }
-.lm-card img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block; position: static; height: auto; mix-blend-mode: normal; }
+.lm-card img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block; position: static; height: auto; }
 .lm-card .body { padding: 0.8rem 0.9rem 0.9rem; display: grid; gap: 0.3rem; }
 .lm-card h3 { font-size: 1.15rem; padding-right: 1.6rem; }
 .lm-card .lm-when { color: var(--muted); }
@@ -406,11 +411,11 @@ body { overflow-x: clip; }
 .hero {
   --wl: 58%;
   --h-ink: #eef5f5; --h-muted: #8fa5aa; --h-cyan: #5ee7f0; --h-teal: #4fd1c5; --h-sub: #a9bec2; --h-tick: #6fa3a9;
-  --h-left: max(16px, calc((100vw - 80rem) / 2 + 16px));
-  --h-right: max(16px, calc((100vw - 80rem) / 2 + 16px));
+  --h-left: max(clamp(20px, 5vw, 72px), calc((100vw - 72rem) / 2));
+  --h-right: var(--h-left);
   position: relative; display: block; padding: 0; isolation: isolate; overflow: hidden;
   width: 100vw; margin-left: calc(50% - 50vw); margin-top: -2.5rem;
-  height: clamp(760px, 100svh, 940px); color: var(--h-ink);
+  height: clamp(700px, 92svh, 860px); color: var(--h-ink);
   background: radial-gradient(1000px 600px at 75% 20%, #10232a 0%, transparent 70%), #0a1013;
 }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -421,15 +426,15 @@ body { overflow-x: clip; }
 .hero-wave {
   position: absolute; z-index: 3; left: 0; top: calc(var(--wl) - 20px); width: 200%; height: 40px; pointer-events: none; overflow: visible;
 }
-.hero-map { position: absolute; right: var(--h-right); top: 2.5%; height: 95%; opacity: 0; transition: opacity 0.8s ease; }
+.hero-map { position: absolute; right: var(--h-right); top: 7%; height: 84%; opacity: 0; transition: opacity 0.8s ease; }
 .hero.ready .hero-map { opacity: 1; }
 .hero.ready .hero-wet .hero-map { opacity: 0.42; filter: saturate(0.7) brightness(0.9); transform: translate(3px, 5px); }
 .hero-title {
   position: absolute; left: calc(var(--h-left) - 6px); top: 28.5%; margin: 0; white-space: nowrap; color: var(--h-ink);
-  font: 500 clamp(92px, 12.2vw, 176px)/0.9 Fraunces, var(--font-display); letter-spacing: -0.05em;
+  font: 500 clamp(84px, 10.5vw, 152px)/0.9 Fraunces, var(--font-display); letter-spacing: -0.05em;
 }
 .hero-wet .hero-title { color: #7fe3ea; opacity: 0.55; transform: translateX(6px) skewX(-3deg); }
-.hero-copy { position: absolute; z-index: 4; left: var(--h-left); top: 10%; display: grid; gap: 1.1rem; max-width: 34rem; }
+.hero-copy { position: absolute; z-index: 4; left: var(--h-left); top: 11%; display: grid; gap: 1.1rem; max-width: 34rem; }
 .hero-eb { font: 500 0.75rem/1.5 var(--font-mono); letter-spacing: 0.18em; text-transform: uppercase; color: var(--h-teal); }
 .hero-sub { font: 300 clamp(1.25rem, 1.9vw, 1.65rem)/1.35 Fraunces, var(--font-display); color: var(--h-sub); max-width: 30ch; }
 .hero-tag {
@@ -439,7 +444,7 @@ body { overflow-x: clip; }
 .hero-tag::after { content: ""; position: absolute; left: 100%; top: 50%; width: 7.5rem; border-top: 1px dashed rgba(94, 231, 240, 0.7); }
 
 /* the instrument: slider, ticks and four readouts, sitting in the water */
-.hero-inst { position: absolute; z-index: 4; left: var(--h-left); bottom: 56px; width: min(40rem, calc(100vw - 32px)); font-family: var(--font-mono); }
+.hero-inst { position: absolute; z-index: 4; left: var(--h-left); bottom: 64px; width: min(36rem, calc(100vw - 40px)); font-family: var(--font-mono); }
 .hero-inst-h { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 0.6rem; }
 .hero-inst-h label { font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: #8fd3d8; }
 .hero-inst-h output { font: 500 1.9rem/1 var(--font-mono); letter-spacing: -0.02em; color: #fff; font-variant-numeric: tabular-nums; }
@@ -484,7 +489,7 @@ body { overflow-x: clip; }
 .hero-legend i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
 /* scroll cue: a little staff gauge whose water rises as the page scrolls; sits at the right, clear of the instrument */
 .hero-scroll {
-  position: absolute; z-index: 4; right: var(--h-right); bottom: 56px; display: flex; align-items: center; gap: 14px;
+  position: absolute; z-index: 4; right: var(--h-right); bottom: 64px; display: flex; align-items: center; gap: 14px;
   font: 500 0.7rem/1 var(--font-mono); letter-spacing: 0.18em; text-transform: uppercase; color: #8fd3d8; text-decoration: none;
 }
 .hero-scroll:hover { color: #fff; }
@@ -572,9 +577,9 @@ body { overflow-x: clip; }
   background: linear-gradient(#061a20, #0a1013 18rem);
 }
 .bench-in {
-  max-width: 80rem; margin: 0 auto; display: grid; gap: 1.25rem;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 4.5rem 2.5rem;
+  max-width: calc(72rem + 2 * clamp(20px, 5vw, 72px)); margin: 0 auto; display: grid; gap: 1.4rem;
+  padding-left: max(clamp(20px, 5vw, 72px), env(safe-area-inset-left, 0px)); padding-right: max(clamp(20px, 5vw, 72px), env(safe-area-inset-right, 0px));
+  padding-block: 6rem 4rem;
 }
 .bench button { font: inherit; color: inherit; background: none; border: 0; padding: 0; border-radius: 0; cursor: pointer; }
 .bench button:focus-visible { outline: 2px solid var(--b-cyan); outline-offset: 2px; }
@@ -596,7 +601,7 @@ body { overflow-x: clip; }
 }
 .bench .run[aria-pressed="true"] { background: transparent; color: var(--b-cyan); box-shadow: inset 0 0 0 1px var(--b-cyan); }
 
-.bench-wb { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr) 18.5rem; gap: 1rem; }
+.bench-wb { display: grid; grid-template-columns: 14rem minmax(0, 1fr) 16.5rem; gap: 1rem; }
 .pn {
   border: 1px solid var(--b-hair); border-radius: 20px; padding: 1.2rem; min-width: 0; position: relative;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.01));
@@ -626,7 +631,7 @@ body { overflow-x: clip; }
 .layers button[aria-pressed="true"] { color: var(--b-ink); }
 .layers button[aria-pressed="false"] i { background: transparent; box-shadow: inset 0 0 0 1px var(--b-faint); }
 
-.bench-vp { padding: 0; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr); height: 41rem;
+.bench-vp { padding: 0; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr); height: 35rem;
   background: radial-gradient(circle at 50% 45%, rgba(79, 209, 197, 0.06), transparent 60%), linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01)); }
 .bench-vp::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1.2px); background-size: 24px 24px; }
 .vp-h { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.9rem 1.1rem 0;

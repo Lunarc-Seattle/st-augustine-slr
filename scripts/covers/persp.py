@@ -194,16 +194,23 @@ def cut_face_segments(geom, x1, y1, x2, y2):
     return [g for g in getattr(seg, "geoms", [seg]) if g.geom_type == "LineString" and g.length > 5]
 
 
-def draw_scene(ax, level, with_pearls=True):
-    ax.set_facecolor(C["paper"])
+def draw_scene(ax, level, with_pearls=True, stage=False):
+    """stage=True draws for a dark web page: no paper, no sea surface, no veil, and the whole slab in frame,
+    so the page's own background is the sea (see make_stage)."""
+    ax.set_facecolor("none" if stage else C["paper"])
     wz = level * FT
     flood = new.get(level, window.buffer(-1e9) if False else None)
 
     # slab: soil cut faces, then a thin top band
     for x1, y1, x2, y2, left in FRONT:
-        add(ax, [quad(x1, y1, x2, y2, -SLAB, 0)], C["soil"] if left else C["soil_top"], C["soil_edge"], 0.6, z=1)
+        if stage:  # soil only where the cut runs through ground; under the sea the page shows through
+            for g in cut_face_segments(window.difference(water), x1, y1, x2, y2):
+                (a1, b1), (a2, b2) = g.coords[0], g.coords[-1]
+                add(ax, [quad(a1, b1, a2, b2, -SLAB, 0)], C["soil"] if left else C["soil_top"], C["soil_edge"], 0.6, z=1)
+        else:
+            add(ax, [quad(x1, y1, x2, y2, -SLAB, 0)], C["soil"] if left else C["soil_top"], C["soil_edge"], 0.6, z=1)
         # water on the cut faces: sea from below MHHW up to the level, flood from ground up to the level
-        for g in cut_face_segments(water, x1, y1, x2, y2):
+        for g in ([] if stage else cut_face_segments(water, x1, y1, x2, y2)):
             (a1, b1), (a2, b2) = g.coords[0], g.coords[-1]
             add(ax, [quad(a1, b1, a2, b2, -SLAB * 0.55, wz)], C["sea_face"], z=1.5)
         if flood is not None and wz > 0:
@@ -226,7 +233,8 @@ def draw_scene(ax, level, with_pearls=True):
             for x1, y1, x2, y2, _ in faces_toward_viewer(p):
                 walls.append(quad(x1, y1, x2, y2, 0, wz))
     add(ax, walls, C["flood_face"], z=3)
-    add(ax, polys_xy(water, wz), C["sea"], z=3.1)
+    if not stage:
+        add(ax, polys_xy(water, wz), C["sea"], z=3.1)
     if flood is not None:
         add(ax, polys_xy(flood, wz), C["flood"], C["flood_face"], 0.25, alpha=0.92, z=3.2)
 
@@ -266,10 +274,12 @@ def draw_scene(ax, level, with_pearls=True):
 
     if with_pearls:
         draw_pearls(ax, PEARLS, level)
-    lx0, lx1, ly0, ly1 = view_limits()
+    lx0, lx1, ly0, ly1 = stage_limits() if stage else view_limits()
     ax.set_xlim(lx0, lx1)
     ax.set_ylim(ly0, ly1)
     ax.set_axis_off()
+    if stage:
+        return
     # white veil in the lower-left corner for the headline
     yy, xx = np.mgrid[0:1:200j, 0:1:340j]
     a = np.clip((1 - np.hypot(xx / 0.48, yy / 0.36)) * 2.4, 0, 1) ** 0.9
@@ -313,6 +323,29 @@ def draw_courtyard(ax, ring, h, wz):
     )
     col.set_clip_path(opening)
     ax.add_collection(col)
+
+
+def stage_limits(margin=0.06):
+    """Frame what is drawn on the stage (the ground with the foot of its cut faces, and the pearls), at W:H.
+    The open sea is not drawn there, so it does not count."""
+    xs, ys = [], []
+    ground = window.difference(water)
+    for p in parts(ground):
+        if p.area < 2000:
+            continue
+        for z in (0, -SLAB):
+            x, y = project(*np.asarray(p.exterior.coords).T, z)
+            xs.append(x)
+            ys.append(y)
+    x, y = project(PEARLS.x.values, PEARLS.y.values, PIN_M)
+    xs.append(x)
+    ys.append(y + 0.012)  # room for the labels above the pins
+    xs, ys = np.concatenate(xs), np.concatenate(ys)
+    x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
+    w = max(x1 - x0, (y1 - y0) * W / H) * (1 + 2 * margin)
+    h = w * H / W
+    mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+    return mx - w / 2, mx + w / 2, my - h / 2, my + h / 2
 
 
 def view_limits():
@@ -381,10 +414,10 @@ def credits(fig):
     )
 
 
-def render(level, with_text=True, with_pearls=True):
-    fig = plt.figure(figsize=(W / 100, H / 100), dpi=100, facecolor=C["paper"])
+def render(level, with_text=True, with_pearls=True, stage=False):
+    fig = plt.figure(figsize=(W / 100, H / 100), dpi=100, facecolor="none" if stage else C["paper"])
     ax = fig.add_axes([0, 0, 1, 1])
-    draw_scene(ax, level, with_pearls)
+    draw_scene(ax, level, with_pearls, stage)
     if with_text:
         headline(fig, level)
         credits(fig)
@@ -549,9 +582,46 @@ def make_compare(scale=2):
     (out / "levels.json").write_text(json.dumps(data, indent=2))
 
 
+def make_stage(scale=2):
+    """Transparent stills of every foot for the project page's dark compare section.
+
+    Same scene and camera as make_compare, drawn with stage=True: no paper, no sea surface and the
+    whole slab in frame, so the city floats in the page's own water. stage.json carries where each
+    pearl sits in these frames, as fractions from the top left, for the page's hotspots.
+    """
+    import json
+
+    global PEARL_SHOW_LEVEL
+    out = OUT.parent / "compare" / "stage"
+    out.mkdir(parents=True, exist_ok=True)
+    saved = PEARLS["floods_at"].copy()
+    first = pearl_lib.load(26917, EVERY_FOOT / "sites_every_foot.csv").set_index("name")["floods_at"]
+    PEARLS["floods_at"] = [first[n] for n in PEARLS["name"]]
+    PEARL_SHOW_LEVEL = False
+    spots = {}
+    for lv in COMPARE_LEVELS:
+        tmp = out / "_tmp.png"
+        fig = render(lv, with_text=False, stage=True)
+        if lv == 0:
+            to_frac = fig.axes[0].transData + fig.axes[0].transAxes.inverted()
+            spots = {n: to_frac.transform(project(x, y, PIN_M)) for n, x, y in zip(PEARLS["name"], PEARLS["x"], PEARLS["y"], strict=True)}
+        fig.savefig(tmp, dpi=100 * scale, transparent=True, metadata={"Software": None})
+        plt.close(fig)
+        Image.open(tmp).convert("RGBA").save(out / ("today.webp" if lv == 0 else f"{lv}ft.webp"), quality=88, method=6)
+        tmp.unlink()
+        print("stage", lv)
+    PEARL_SHOW_LEVEL = True
+    PEARLS["floods_at"] = saved
+    landmarks = [
+        {"name": r["label"], "fx": round(float(spots[r["name"]][0]), 4), "fy": round(1 - float(spots[r["name"]][1]), 4)}
+        for _, r in PEARLS.iterrows()
+    ]
+    (out / "stage.json").write_text(json.dumps({"landmarks": landmarks}, indent=2))
+
+
 if __name__ == "__main__":
-    if sys.argv[1:] in (["split"], ["gif"], ["compare"]):
-        {"split": make_split, "gif": make_gif, "compare": make_compare}[sys.argv[1]]()
+    if sys.argv[1:] in (["split"], ["gif"], ["compare"], ["stage"]):
+        {"split": make_split, "gif": make_gif, "compare": make_compare, "stage": make_stage}[sys.argv[1]]()
         raise SystemExit
     OUT.mkdir(parents=True, exist_ok=True)
     only = [int(a) for a in sys.argv[1:]] or LEVELS
@@ -565,4 +635,5 @@ if __name__ == "__main__":
         make_gif()
         make_split()
         make_compare()
+        make_stage()
     print("done")

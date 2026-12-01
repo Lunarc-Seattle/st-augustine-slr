@@ -1,0 +1,24 @@
+{
+  "landmarks": [
+    {
+      "name": "Ponce de Le\u00f3n landing, 1513",
+      "fx": 0.6529,
+      "fy": 0.0675
+    },
+    {
+      "name": "Castillo de San Marcos",
+      "fx": 0.6244,
+      "fy": 0.1771
+    },
+    {
+      "name": "Plaza de la Constituci\u00f3n",
+      "fx": 0.55,
+      "fy": 0.2772
+    },
+    {
+      "name": "Lincolnville Historic District",
+      "fx": 0.2875,
+      "fy": 0.5283
+    }
+  ]
+}

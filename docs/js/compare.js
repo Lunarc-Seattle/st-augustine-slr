@@ -10,10 +10,12 @@
   var capPct = document.getElementById("cmp-cap-pct");
   var playBtn = document.getElementById("cmp-play");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var levels = [], landmarks = [], current = null, todayKm2 = null, version = "";
+  var levels = [], landmarks = [], current = null, todayKm2 = null, version = "", stageAt = {};
 
   function src(name) { return "figures/compare/" + name + (version ? "?v=" + version : ""); }
   function file(ft) { return src(ft === 0 ? "today.jpg" : ft + "ft.jpg"); }
+  // the comparison uses the stage renders (persp.py make_stage): no paper and no sea, so the page's sea shows
+  function cut(ft) { return src("stage/" + (ft === 0 ? "today" : ft + "ft") + ".webp"); }
   function byFt(ft) { return levels.filter(function (l) { return l.ft === ft; })[0]; }
   function esc(t) { var d = document.createElement("span"); d.textContent = t; return d.innerHTML; }
   function altFor(ft) {
@@ -69,7 +71,7 @@
   var rows = Array.prototype.slice.call(document.querySelectorAll(".gauge .row"));
 
   function show(level) {
-    fadeTo(stills, file(level.ft), altFor(level.ft));
+    fadeTo(stills, cut(level.ft), altFor(level.ft));
     current = level;
     tag.textContent = "+" + level.ft + " FT";
     capFt.textContent = "+" + level.ft + " ft";
@@ -109,7 +111,7 @@
 
   function play() {
     if (!levels.length) return;
-    levels.forEach(function (l) { new Image().src = file(l.ft); });
+    levels.forEach(function (l) { new Image().src = cut(l.ft); });
     if (Number(range.value) > 30) slideTo(18);
     playBtn.setAttribute("aria-pressed", "true");
     playIcon.setAttribute("d", PAUSE);
@@ -135,7 +137,7 @@
       b.setAttribute("aria-label", "+" + level.ft + " ft");
       b.setAttribute("aria-pressed", "false");
       b.addEventListener("click", function () { idle(); show(level); window.slrHash.set("ft", level.ft); });
-      b.addEventListener("pointerenter", function () { new Image().src = file(level.ft); });
+      b.addEventListener("pointerenter", function () { new Image().src = cut(level.ft); });
       group.append(b);
     });
     if (levels.length > 6) {
@@ -182,8 +184,11 @@
   function hotspots() {
     var layer = document.createElement("div");
     layer.className = "hotspots";
-    landmarks.forEach(function (m) {
-      if (m.fx == null) return;
+    landmarks.forEach(function (m0) {
+      // where the pearl sits in the stage frames (stage.json), not in the paper stills
+      var at = stageAt[m0.name];
+      if (!at) return;
+      var m = Object.assign({}, m0, { fx: at.fx, fy: at.fy });
       var b = document.createElement("button");
       b.type = "button";
       b.className = "hot";
@@ -323,14 +328,16 @@
 
   // numbers come from levels.json (written by make covers from scripts/covers/every_foot.py,
   // whose odd levels equal outputs/land_loss.csv)
-  fetch("figures/compare/levels.json", { cache: "no-cache" })
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (data) {
+  function json(url) { return fetch(url, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  Promise.all([json("figures/compare/levels.json"), json("figures/compare/stage/stage.json").catch(function () { return { landmarks: [] }; })])
+    .then(function (res) {
+      var data = res[0];
+      res[1].landmarks.forEach(function (m) { stageAt[m.name] = m; });
       todayKm2 = data.today_km2;
       version = data.version || "";
       levels = data.levels;
       landmarks = data.landmarks || [];
-      box.querySelector(".before").src = src("today.jpg");
+      box.querySelector(".before").src = cut(0);
       build();
       hotspots();
       buildStory();
