@@ -133,8 +133,9 @@
         <div class="levels" role="group" aria-label="Sea-level rise shown on the right"></div>
       </div>
     </div>
-    <!-- stage renders (persp.py make_stage: no paper, no sea surface): the city floats in the section's own deep sea -->
+    <!-- a live 3D scene (js/scene.js) over the stage renders, which stay as the fallback without WebGL -->
     <div class="cmp" id="cmp">
+      <canvas id="cmp-scene" aria-hidden="true"></canvas>
       <div class="layer after-layer">
         <div class="stills" id="cmp-stills"><img class="on" src="figures/compare/stage/7ft.webp" alt="The old town at +7 ft: aqua water between white buildings, landmarks in red" draggable="false"></div>
       </div>
@@ -366,6 +367,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="js/pdf-viewer.js"></script>
 <script src="js/dots.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/scene.js"></script>
 <script src="js/hero.js"></script>
 <script src="js/bench.js"></script>
 <script src="js/compare.js"></script>

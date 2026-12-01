@@ -218,7 +218,7 @@ code { font-family: var(--font-mono); font-size: 0.9em; }
   --c-ink: #eef5f5; --c-muted: #8fa5aa; --c-hair: rgba(255, 255, 255, 0.09); --c-cyan: #5ee7f0; --c-teal: #4fd1c5;
   --gut: max(clamp(20px, 5vw, 72px), calc((100vw - 72rem) / 2));
   position: relative; display: grid; gap: 1.8rem; grid-template-columns: minmax(0, 1fr);
-  width: 100vw; margin-left: calc(50% - 50vw); margin-top: -3rem; color: var(--c-ink);
+  width: 100vw; margin-left: calc(50% - 50vw); margin-top: -3rem; color: var(--c-ink); overflow: hidden;
   padding-left: max(var(--gut), env(safe-area-inset-left, 0px)); padding-right: max(var(--gut), env(safe-area-inset-right, 0px));
   padding-block: 4rem 8.5rem;
   background:
@@ -270,7 +270,7 @@ code { font-family: var(--font-mono); font-size: 0.9em; }
 .cmp img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
 .cmp img { filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.35)); }
 .cmp .blade {
-  position: absolute; z-index: 3; top: 6%; bottom: 4%; left: var(--pos); width: 1px; margin-left: -0.5px; pointer-events: none;
+  position: absolute; z-index: 5; top: 6%; bottom: 4%; left: var(--pos); width: 1px; margin-left: -0.5px; pointer-events: none;
   background: linear-gradient(transparent, var(--c-cyan) 18%, var(--c-cyan) 82%, transparent); box-shadow: 0 0 14px rgba(94, 231, 240, 0.7);
 }
 .cmp .knob {
@@ -287,6 +287,7 @@ code { font-family: var(--font-mono); font-size: 0.9em; }
 .cmp .tag-after { right: 0; color: var(--c-cyan); box-shadow: inset 0 0 0 1px rgba(94, 231, 240, 0.4); }
 .cmp input[type="range"] {
   position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize;
+  pointer-events: auto;
 }
 .cmp:has(input:focus-visible) .knob { outline: 2px solid #fff; outline-offset: 4px; }
 /* readouts under the stage: today on the left, the chosen level on the right, the sentence between */
@@ -708,3 +709,31 @@ body { overflow-x: clip; }
   .bench-left { order: 1; }
   .probe { width: 13rem; }
 }
+
+/* the live scene (js/scene.js): fills the compare frame and melts into the section's water at its edges */
+#cmp-scene { position: absolute; inset: -6% -10%; width: 120%; height: 112%; display: block; pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent 4%, #000 34%, #000 82%, transparent 100%), linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(transparent 4%, #000 34%, #000 82%, transparent 100%), linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask-composite: intersect; }
+.cmp.is-3d .layer, .cmp.is-3d .hotspots { display: none; }
+.cmp:not(.is-3d) #cmp-scene { visibility: hidden; }
+.scene-labels { position: absolute; inset: -6% -10%; pointer-events: none; z-index: 3; }
+.scene-lab {
+  position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto;
+  display: block; text-align: left; color: var(--c-ink); will-change: transform;
+}
+.scene-lab i {
+  position: absolute; left: -4.5px; top: -4.5px; width: 9px; height: 9px; border-radius: 50%;
+  background: #ff7a59; box-shadow: 0 0 0 4px rgba(255, 122, 89, 0.18);
+}
+.scene-lab i::after { content: ""; position: absolute; left: 4px; top: 9px; width: 1px; height: var(--stem, 0); background: linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0)); }
+.scene-lab .t {
+  position: absolute; left: 12px; top: -11px; display: grid; gap: 1px; white-space: nowrap; padding: 4px 9px 5px; border-radius: 8px;
+  background: rgba(6, 26, 32, 0.62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.scene-lab b { font: 500 0.78rem/1.25 Fraunces, var(--font-display); }
+.scene-lab em { font: 0.62rem/1.3 var(--font-mono); font-style: normal; color: var(--c-muted); letter-spacing: 0.04em; }
+.scene-lab.wet i { background: var(--c-cyan); box-shadow: 0 0 0 4px rgba(94, 231, 240, 0.2), 0 0 12px var(--c-cyan); }
+.scene-lab.wet em { color: var(--c-cyan); }
+.scene-lab:hover .t, .scene-lab:focus-visible .t { border-color: rgba(94, 231, 240, 0.5); }

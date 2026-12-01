@@ -64,7 +64,11 @@
     else stat.innerHTML = todayText() + "<br>" + levelText();
   }
 
-  function move() { box.style.setProperty("--pos", range.value + "%"); describe(); }
+  function move() {
+    box.style.setProperty("--pos", range.value + "%");
+    if (window.slrScene) window.slrScene.setSplit(Number(range.value) / 100);
+    describe();
+  }
   range.addEventListener("input", move);
   box.style.setProperty("--pos", range.value + "%");
 
@@ -72,6 +76,7 @@
 
   function show(level) {
     fadeTo(stills, cut(level.ft), altFor(level.ft));
+    if (window.slrScene) window.slrScene.setRight(level.ft);
     current = level;
     tag.textContent = "+" + level.ft + " FT";
     capFt.textContent = "+" + level.ft + " ft";

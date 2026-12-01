@@ -66,6 +66,7 @@ covers: venv
 	cp outputs/covers/persp/rise.gif docs/figures/st-augustine-rise.gif
 	cp outputs/covers/persp/split_7ft.png docs/figures/st-augustine-today-vs-7ft.png
 	mkdir -p docs/figures/compare/stage && cp outputs/covers/compare/*.* docs/figures/compare/ && cp outputs/covers/compare/stage/* docs/figures/compare/stage/
+	$(PY) scripts/covers/web_scene.py
 	cp outputs/covers/st-augustine-poster.png outputs/covers/st-augustine-plan.png docs/figures/
 
 ## The two 20 s MP4s in docs/media/ (after make covers). Needs ffmpeg with libx264 (set FFMPEG
