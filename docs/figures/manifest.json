@@ -1,6 +1,6 @@
 {
- "built_utc": "2026-12-01T23:11:48+00:00",
- "commit": "ced19ed9870ad5a4c7fb1c2cf078e202e5c5a987",
+ "built_utc": "2026-12-01T23:18:47+00:00",
+ "commit": "61c868c766f5e4080b526feb2fdd89444b72c0f3",
  "repo": "Lunarc-Seattle/st-augustine-slr",
  "sources": [
   {
@@ -77,10 +77,48 @@
    "id": "coops",
    "label": "Tide gauges: monthly means, flood days, trends",
    "publisher": "NOAA CO-OPS",
-   "files": 5,
-   "url": "https://api.tidesandcurrents.noaa.gov/dpapi/prod/webapi/htf/htf_annual.json?station=8720030",
+   "files": 43,
+   "url": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8720030/datums.json?units=english",
    "fetched": "2026-12-01",
    "sha256": [
+    "887926d20a08852ee5e448a7210f0c075a2b5b3b7aaf0ea1902536a2b233f12b",
+    "723c268c1e160fefbc2415afe303dd39372a70715596f9a11ad373e73210bf56",
+    "07c5456e21309eb6ba162ae39e1a180bd5b7ca65bc1b205234a60e23d1fae68b",
+    "b57fc92489ddcbf400bf7558e6c9a591b97eddf2eb03722e1ddf61e7c4ddacbe",
+    "929880b9302dd48109aea6980d9e09341c8891c5bb28610ba0678f48dacda6aa",
+    "11fb387473539d3af98827bd59bc3f9b546ba19b33a5edc13527fd66eee24407",
+    "f951cee88454192b1b1314ebc18c407d77332440b76ceec4458652b1f0bdd3b7",
+    "d594d138098713113bcbd28baf9464272a9b3b6f24e6fde937561b4cb44f523d",
+    "6b45ee9a7b169da99c183cd3912a46fcc3d2ce7498f7484f274d8981dc651cf8",
+    "b22365a6d554cc4a9b63a222e377976513ba0f6a0d79b26783bcf59c7820d805",
+    "e2642f30107dc0409917ff9bc7be47e2938f5caf6bd8a2fccaf5deb9583495e3",
+    "426250f4e4f73bb84a107341a4d764db746aa59c011857e63f3c95ebb1ea4761",
+    "65afa82d3e3a8f61cc20a7876866340b893cdcd16b2b56d6018eb85130eb3ada",
+    "8592fbce553560b0966e3f72d49dd1a34977481b1818509c769ace77a2f6a94b",
+    "a42f94ba65f8b5b47742b051f4c4f28029dacd22693192903586dbbb40aa4e16",
+    "32f29df4b33c624c9b7bb5b035b5b04f4f5ee5f6f929eb65dec2e6c9a3db5866",
+    "6f6cfc7daf9159f732b9497fd73a8e4076a82196efad0d5a00cc8af25c0256fb",
+    "855409bee175dfed436105629c98ebeccf169d9096020c8848c960efc80e5fd6",
+    "530f6aec04d49f7b4498760973903f00b7eb7c6b25fd86eb88a4b84118d8bb50",
+    "dae2454d5a01e30271885542a9fe7506ec74abafa8d49fbf84120580d5fbef20",
+    "fa8367320edf8414602c6098f2180d799338675dc5af2a0796b9fcc4e8fb12b1",
+    "8f307887f7b9b12f5ff902299da7b40519c0cf3d0aa73c5e1b51970e8627af70",
+    "e72671c2e80b74462342787f2793eb4e5353c0af3aee873fb9ee1fbfbfa66bd8",
+    "d367a68c4ca813bdd4e30bda70568a1592324f921f4b5e18c9f41f3dad4874eb",
+    "76b8a92c584f9d7b87fb9ee7177c532772b6bc1e1bb0f90a49ca2aa48e6c45a4",
+    "47f732eb2f6dbb60b8fe22e0ef625cb1cc4ca5ce49ea541bfb74fc862661243f",
+    "3c7a838c3ae8c58385fdaf928cd0b18791502fab35ab8e4cb8df0d129def6f82",
+    "3ea4c49d780f7f0b75930021e179a953347aee757297e2378306fa34fa39eea5",
+    "cc8268317938e9ec83882b4d28ef28b7a0ab46088d820a7d6a773a212d9aa033",
+    "4a08f5b80d82efd380a4c852ea0539d48413768c0137a611308f44d08bed1f48",
+    "6238073e42df5ab526f89ff67da75b0572abc29f5e41863e5e49bcce16fd55f0",
+    "226153e464653e4abd2a5bdf72fb7521bf182f39b3a4899aa944571c51772cf0",
+    "d899346abdce86c81599a639552836761eaa1395840ac24470502afc54769255",
+    "9967dc8c9d2954070decdc88a1bb9767851437b74346da5b18644095b256286f",
+    "6b4c0aa666c99b1e7f90500490c1215881880dd5ebe626c48aa61d6f11e36e7e",
+    "671590d50e3aa4a44821d32129456a14775156157fed7ba1fde3d7533782a07b",
+    "6b8aa1869e12e5b22fbee07861370a561949eb906b965d6472c288ed2d0ccf1a",
+    "903e819f556105272d28cd077595febb81a5846e29f938b94c36a87644427244",
     "e39c566a106250aa1dc0755d0084087a64e637e4a5fff115e73194928017f89b",
     "fa55c220355c83fd20d136096ea33bd7bc9d647a32a32d4df4c1a3be929689bc",
     "da47abdfcbf4505e6e0eb081bb3ad3ccc393abc0d9f776ef9d5cf118bd6da231",
@@ -197,6 +235,14 @@
    "reads": [
     "coops",
     "hurdat2"
+   ]
+  },
+  {
+   "id": "tides_daily",
+   "run": "scripts/covers/tides_daily.py",
+   "reads": [
+    "coops",
+    "tides"
    ]
   },
   {
@@ -340,6 +386,15 @@
    ]
   },
   {
+   "path": "figures/tide_days.json",
+   "bytes": 51218,
+   "sha256": "24265ad8469ec1b863d4ab2118c482d6a69b7486612cf8083435d39d90d97f9f",
+   "step": "tides_daily",
+   "used_by": [
+    "js/record.js"
+   ]
+  },
+  {
    "path": "figures/people.json",
    "bytes": 21688,
    "sha256": "6a9c675229a417c44a8cd79510c47c9909d055d0bf33013d186747efad577110",
@@ -429,7 +484,7 @@
   },
   {
    "path": "js/record.js",
-   "bytes": 18787
+   "bytes": 24417
   },
   {
    "path": "js/roads.js",
@@ -441,7 +496,7 @@
   },
   {
    "path": "js/solver.js",
-   "bytes": 19995
+   "bytes": 21848
   }
  ],
  "tests": {

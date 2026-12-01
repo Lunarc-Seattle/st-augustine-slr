@@ -1186,3 +1186,19 @@ body { overflow-x: clip; }
   .dp-head { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .dp-tw { transition: none; } }
+
+/* the tide calendar (record.js): one hue for the day's high water up to the flood line, orange past it */
+.rec { --c-lo: #f1eee6; --c-hi: #3f7fc7; --c-mod: #b8401a; --c-na: transparent; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .rec { --c-lo: #1d2628; --c-hi: #4f93ea; --c-mod: #ff9a6b; }
+}
+:root[data-theme="dark"] .rec { --c-lo: #1d2628; --c-hi: #4f93ea; --c-mod: #ff9a6b; }
+.cal-box canvas { display: block; }
+.sw.cal-lo, .sw.cal-ramp, .sw.cal-fl, .sw.cal-mod, .sw.cal-na { width: 12px; height: 9px; border-radius: 1px; }
+.sw.cal-lo { background: var(--c-lo); box-shadow: inset 0 0 0 1px var(--rule); }
+.sw.cal-ramp { width: 26px; background: linear-gradient(90deg, var(--c-lo), var(--c-hi)); }
+.sw.cal-fl { background: var(--s2); }
+.sw.cal-mod { background: var(--c-mod); }
+.sw.cal-na { background: none; box-shadow: inset 0 0 0 1px var(--rule); }
+.cal-read { font-size: 0.95rem; max-width: 72ch; }
+.cal-read b { font-family: var(--font-mono); font-weight: 500; }

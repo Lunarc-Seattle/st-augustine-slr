@@ -259,7 +259,84 @@
     root.classList.add("ready");
   }
 
+  // ======================= the tide calendar: every day's highest water =======================
+  function calendar(d) {
+    var cv = $("cal-map"), box = cv.parentNode, tip = $("cal-tip"), sec = $("measured");
+    var thr = d.thresholds_ft, minor = thr.minor * 100, mod = thr.moderate * 100, LOW = 0;  // hundredths of a foot: the ramp runs from MHHW to the flood line
+    var years = d.years, n = years.length, LAB = 40, BAR = 70, ROW = 10, TOP = 18;
+    var MONTHS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"], STARTS = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+    function rgb(h) { var x = parseInt(h.slice(1), 16); return [x >> 16, x >> 8 & 255, x & 255]; }
+    function mix(a, b, t) { return "rgb(" + a.map(function (v, i) { return Math.round(v + (b[i] - v) * t); }).join(",") + ")"; }
+    var flood = years.map(function (y) { return y.max.filter(function (v) { return v != null && v >= minor; }).length; });
+    var maxFlood = Math.max.apply(null, flood);
+    var geo = {};
+    function draw() {
+      var W = Math.max(520, box.clientWidth), dpr = Math.min(2, window.devicePixelRatio || 1), H = TOP + n * ROW + 4;
+      cv.style.width = W + "px"; cv.style.height = H + "px"; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      var cx = cv.getContext("2d"), cw = (W - LAB - BAR - 12) / 366;
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cx.clearRect(0, 0, W, H);
+      var lo = rgb(token(sec, "--c-lo")), hi = rgb(token(sec, "--c-hi")), fl = token(sec, "--s2"), md = token(sec, "--c-mod"), na = token(sec, "--c-na");
+      var ink = token(sec, "--muted");
+      cx.font = "10px " + getComputedStyle(document.body).getPropertyValue("--font-mono");
+      cx.fillStyle = ink; cx.textBaseline = "middle";
+      MONTHS.forEach(function (m, i) { cx.fillText(m, LAB + STARTS[i] * cw + 2, 8); });
+      years.forEach(function (y, r) {
+        var yy = TOP + r * ROW;
+        if (y.year % 5 === 0) { cx.fillStyle = ink; cx.textAlign = "right"; cx.fillText(y.year, LAB - 8, yy + ROW / 2); cx.textAlign = "left"; }
+        y.max.forEach(function (v, i) {
+          cx.fillStyle = v == null ? na : v >= mod ? md : v >= minor ? fl : mix(lo, hi, Math.max(0, Math.min(1, (v - LOW) / (minor - LOW))));
+          cx.fillRect(LAB + i * cw, yy, Math.max(1, cw - 0.4), ROW - 2);
+        });
+        // that year's flood days, as a bar after the row
+        var bw = flood[r] / Math.max(1, maxFlood) * (BAR - 22);
+        cx.fillStyle = fl; cx.fillRect(W - BAR, yy + 1, bw, ROW - 4);
+        if (flood[r]) { cx.fillStyle = ink; cx.fillText(flood[r], W - BAR + bw + 4, yy + ROW / 2 - 1); }
+      });
+      cx.fillStyle = ink; cx.fillText("flood days", W - BAR, 8);
+      geo = { cw: cw, W: W };
+    }
+    function at(e) {
+      var r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      var row = Math.floor((y - TOP) / ROW), i = Math.floor((x - LAB) / geo.cw);
+      if (row < 0 || row >= n || i < 0 || i >= years[row].max.length) return null;
+      return { y: years[row], i: i, px: x, py: TOP + row * ROW };
+    }
+    cv.addEventListener("pointermove", function (e) {
+      var h = at(e);
+      if (!h) { tip.hidden = true; return; }
+      var day = new Date(Date.UTC(h.y.year, 0, 1 + h.i)), v = h.y.max[h.i];
+      var lab = day.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+      tip.innerHTML = "<b>" + lab + "</b><span>" + (v == null ? "no reading" : (v >= 0 ? "+" : "") + (v / 100).toFixed(2) + " ft above MHHW") + "</span>" +
+        (v != null && v >= minor ? "<span>" + (v >= mod ? "moderate flooding" : "minor flooding") + "</span>" : "");
+      tip.hidden = false;
+      tip.style.left = Math.min(geo.W - tip.offsetWidth - 4, Math.max(4, h.px - tip.offsetWidth / 2)) + "px";
+      tip.style.top = Math.max(0, h.py - tip.offsetHeight - 6) + "px";
+    });
+    cv.addEventListener("pointerleave", function () { tip.hidden = true; });
+    // what the calendar shows, counted rather than claimed
+    var all = 0, autumn = 0, first = 0, last = 0, half = Math.floor(n / 2);
+    years.forEach(function (y, r) {
+      y.max.forEach(function (v, i) {
+        if (v == null || v < minor) return;
+        all++;
+        var m = new Date(Date.UTC(y.year, 0, 1 + i)).getUTCMonth();
+        if (m >= 8 && m <= 10) autumn++;
+      });
+      if (r < half) first += flood[r]; else last += flood[r];
+    });
+    $("cal-read").innerHTML = "<b>" + Math.round(autumn / all * 100) + "%</b> of the " + all + " flood days fall in September to November, when the sea stands highest in its yearly cycle and the king tides come. " +
+      "The second half of the record (" + years[half].year + "–" + years[n - 1].year + ") has <b>" + last + "</b>, the first (" + years[0].year + "–" + years[half - 1].year + ") <b>" + first + "</b>.";
+    var c = d.check;
+    $("cal-note").innerHTML = "Fernandina Beach, NOAA verified high waters, feet above MHHW. A flood day reaches NOAA's minor threshold here, +" + thr.minor.toFixed(2) + " ft (moderate +" + thr.moderate.toFixed(2) + "). " +
+      "Counted from the tide readings, " + c.days_here + " flood days over " + c.years + " years against NOAA's " + c.days_noaa + " from the hourly record; " + c.years_within_1 + " of the " + c.years + " years agree within a day.";
+    draw();
+    if ("ResizeObserver" in window) new ResizeObserver(draw).observe(box);
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+  }
+
   if ($("measured")) getJSON("figures/tides.json").then(measured).catch(function (e) { console.warn("tides", e); });
+  if ($("cal-map")) getJSON("figures/tide_days.json").then(calendar).catch(function (e) { console.warn("calendar", e); });
   if ($("people")) {
     Promise.all([getJSON("figures/people.json"), window.slrDots ? window.slrDots.ready : Promise.resolve(null)])
       .then(function (r) { people(r[0], r[1]); }).catch(function (e) { console.warn("people", e); });

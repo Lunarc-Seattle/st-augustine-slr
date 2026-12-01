@@ -110,6 +110,11 @@ STEPS = {
         "writes": ["figures/scene/ground.png", "figures/scene/buildings.json"],
     },
     "tides": {"run": "scripts/covers/tides.py", "reads": ["coops", "hurdat2"], "writes": ["figures/tides.json"]},
+    "tides_daily": {
+        "run": "scripts/covers/tides_daily.py",
+        "reads": ["coops", "tides"],
+        "writes": ["figures/tide_days.json"],
+    },
     "people": {
         "run": "scripts/covers/people.py",
         "reads": ["census", "osm", "flood_map", "tiger"],
