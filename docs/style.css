@@ -1037,3 +1037,48 @@ body { overflow-x: clip; }
   .hood-two { grid-template-columns: minmax(0, 1fr); }
   .hood-stats { grid-template-columns: repeat(2, auto); gap: 0.8rem 1.6rem; }
 }
+
+/* 06 · Roads (js/roads.js): the People section's paper and colours; blue = home floods, orange = cut off */
+.rd { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 2.4rem; align-items: start; }
+.rd-map { position: relative; display: grid; place-items: center; height: min(46rem, 82vh); min-height: 26rem; }
+.rd-map canvas { display: block; touch-action: manipulation; }
+.rd-side { display: grid; gap: 1.3rem; min-width: 0; }
+.rd-side .ppl-lv input { grid-row: 2; }
+#rd-level { --p: 33.3%; grid-row: 2; align-self: center; width: 100%; height: 26px; -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; }
+#rd-level::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--s1), var(--s1)) 0 0 / var(--p) 100% no-repeat, var(--track); }
+#rd-level::-moz-range-track { height: 3px; background: var(--track); }
+#rd-level::-moz-range-progress { height: 3px; background: var(--s1); }
+#rd-level::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7.5px; border-radius: 50%; background: var(--surface); border: 2px solid var(--s1); }
+#rd-level::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--surface); border: 2px solid var(--s1); }
+#rd-level:focus { outline: none; }
+#rd-level:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--focus); }
+.ppl-read dd.c1 { color: var(--s1); }
+.ppl-read dd.c2 { color: var(--s2); }
+.sw.b-s1, .sw.b-s2 { width: 10px; height: 10px; }
+.sw.b-s2 { background: var(--s2); }
+.rd-chart { display: block; width: 100%; height: auto; }
+.rd-grid { stroke: var(--rule); }
+.rd-t { font: 9px var(--font-mono); fill: var(--muted); }
+.rd-bar { cursor: pointer; }
+.rd-bar .b1 { fill: var(--s1); }
+.rd-bar .b2 { fill: var(--s2); }
+.rd-bar:not(.on) rect:not([fill]) { opacity: 0.45; }
+.rd-bar:hover rect:not([fill]) { opacity: 1; }
+.rd-bar.on text { fill: var(--ink); font-weight: 500; }
+.rd-h { font-size: 1.05rem; margin-bottom: 0.3rem; }
+.rd-weak { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 2px; counter-reset: w; }
+.rd-weak button { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) auto; gap: 0.6rem; align-items: center; width: 100%; padding: 0.4rem 0.5rem;
+  border: 0; border-radius: 8px; background: none; color: inherit; font: 0.9rem var(--font-body); text-align: left; cursor: pointer; counter-increment: w; }
+.rd-weak button::before { content: counter(w); font: 0.7rem var(--font-mono); color: var(--muted); }
+.rd-weak button:hover { background: var(--track); }
+.rd-weak span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rd-weak em { font: 500 0.8rem var(--font-mono); font-style: normal; color: var(--s2); }
+.rd-weak .none { font-size: 0.85rem; color: var(--muted); padding: 0.4rem 0.5rem; }
+.rd-closed { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem; font-size: 0.85rem; color: var(--muted); }
+.rd-closed button { font: 0.78rem var(--font-mono); border: 1px solid var(--ink); background: none; color: var(--ink); border-radius: 999px; padding: 0.3rem 0.7rem; cursor: pointer; }
+.rd-closed button.all { border-color: var(--rule); color: var(--muted); }
+.rd-stat { font-family: var(--font-mono); font-size: 0.72rem; max-width: none; }
+@media (max-width: 860px) {
+  .rd { grid-template-columns: minmax(0, 1fr); }
+  .rd-map { height: 30rem; }
+}

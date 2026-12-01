@@ -283,11 +283,49 @@
     </div>
   </section>
 
+  <section class="rec roads" id="roads" aria-labelledby="roads-title">
+    <div class="rec-head">
+      <span class="num">06 · Roads</span>
+      <h2 id="roads-title">A dry house can still be <em>cut off.</em></h2>
+      <p class="note">Every drivable road in OpenStreetMap, checked every 5 m along its centreline against the flood map: a road is cut once 10 m of it is under water, ankle-deep at most, and six inches stalls a car. Orange dots are residents whose home stays dry but who can no longer drive out of the city. Hover a road for when it floods; click it to close it and see who that strands.</p>
+    </div>
+    <div class="rd">
+      <div class="rd-map"><canvas id="rd-map" role="img" aria-label="Road map of St. Augustine: roads under water in blue, roads cut off from the way out and stranded residents in orange"></canvas><div class="rc-tip" id="rd-tip" hidden></div></div>
+      <div class="rd-side">
+        <div class="ppl-lv">
+          <span class="eyebrow">Sea level</span>
+          <output id="rd-out" for="rd-level">+3<small> ft</small></output>
+          <input type="range" id="rd-level" class="lv-range" min="0" max="9" step="1" value="3" aria-label="Sea level above today's high tide, feet">
+        </div>
+        <dl class="ppl-read">
+          <div><dt>Home floods</dt><dd id="rd-flood" class="c1">–</dd></div>
+          <div><dt>Dry, cut off</dt><dd id="rd-strand" class="c2">–</dd></div>
+          <div><dt>Stranded per flooded</dt><dd id="rd-ratio">–</dd></div>
+          <div><dt>Road under water</dt><dd id="rd-km">–</dd></div>
+        </dl>
+        <figure class="rc">
+          <figcaption><h3>Residents at each level</h3><span class="rc-key"><span><i class="sw b-s1"></i>home floods</span><span><i class="sw b-s2"></i>dry, cut off</span></span></figcaption>
+          <svg class="rd-chart" id="rd-chart" role="img" aria-label="Residents whose home floods and residents cut off, at each level, with the roads you closed"></svg>
+        </figure>
+        <div>
+          <h3 class="rd-h">Weakest links at this level</h3>
+          <p class="rc-note">Single roads whose loss strands the most people still getting out: the bridges of the network, found in one pass (Tarjan's algorithm). Click to close one.</p>
+          <ol class="rd-weak" id="rd-weak"></ol>
+        </div>
+        <div>
+          <h3 class="rd-h">Closed by you</h3>
+          <div class="rd-closed" id="rd-closed"></div>
+        </div>
+      </div>
+    </div>
+    <p class="rc-note rd-stat" id="rd-stat"></p>
+  </section>
+
   <section class="hood" id="hood" aria-labelledby="hood-title">
     <div class="hood-in">
       <div class="hood-top">
         <div class="rec-head">
-          <span class="num">06 · Under the hood</span>
+          <span class="num">07 · Under the hood</span>
           <h2 id="hood-title">Every number here is traced, <em>and checked in your browser.</em></h2>
           <p class="note">One manifest (<code>scripts/covers/page_manifest.py</code>) records where each file this page loads came from and its SHA-256. Below, the graph is drawn from it, your browser re-hashes every file it was sent, and the latest CI run is read live from GitHub.</p>
         </div>
@@ -324,7 +362,7 @@
 
   <section class="story" aria-labelledby="story-title" id="story" hidden>
     <div class="compare-head">
-      <span class="num">07 · Rising</span>
+      <span class="num">08 · Rising</span>
       <h2 id="story-title">Raise the water, <em>one step at a time</em></h2>
       <p class="note">Press <b>Raise</b>, tap the picture, or use the arrow keys: six steps from today to +9 ft. Each card says how much of the city goes under and which landmarks the water reaches, from the same tables as the rest of the page.</p>
     </div>
@@ -353,7 +391,7 @@
 
   <section class="cut" aria-labelledby="cut-title" id="cut" hidden>
     <div class="compare-head">
-      <span class="num">08 · Section</span>
+      <span class="num">09 · Section</span>
       <h2 id="cut-title">Cut through the town: <em>where the water stands</em></h2>
       <p class="note">An east–west section, as a landscape architect would draw it: real ground from USGS 3DEP lidar, today's high tide from the NOAA tide gauge in the Matanzas River, and the water at each level coloured the way NOAA's flood layers classify it.</p>
     </div>
@@ -369,7 +407,7 @@
 
   <section class="spot" aria-labelledby="spot-title" id="spot" hidden>
     <div class="compare-head">
-      <span class="num">09 · Your spot</span>
+      <span class="num">10 · Your spot</span>
       <h2 id="spot-title">Tap anywhere: <em>when does it go under?</em></h2>
       <p class="note">Every patch of city land, coloured by the first level from 1 to 9 ft that floods it. Tap a street you know, or a red landmark ring. The map is 10 m per pixel, so treat a single building as approximate.</p>
     </div>
@@ -406,7 +444,7 @@
 
   <section class="gauge" aria-labelledby="gauge-title">
     <div class="gauge-head">
-      <span class="num">10 · Land</span>
+      <span class="num">11 · Land</span>
       <h2 id="gauge-title">New inundation by <em>sea-level rise</em></h2>
       <p class="note">Share of the city's 24.63 km² of land that floods at each level, not counting the 5.68 km² (mostly tidal marsh) already below today's mean higher high water. Click a level to see it in the comparison.</p>
     </div>
@@ -442,7 +480,7 @@
 
   <section class="when" aria-labelledby="when-title" id="when" hidden>
     <div class="compare-head">
-      <span class="num">11 · When</span>
+      <span class="num">12 · When</span>
       <h2 id="when-title">When could the water <em>get this high?</em></h2>
       <p class="note">NOAA's 2022 sea-level-rise scenarios for the one-degree cell over St. Augustine. Pick a scenario: each dot marks the year a level is reached (median), the band is the 17th–83rd percentile range. Click a level to see it in the comparison.</p>
     </div>
@@ -459,7 +497,7 @@
 
   <section class="storms" aria-labelledby="storms-title" id="storms" hidden>
     <div class="compare-head">
-      <span class="num">12 · Storms</span>
+      <span class="num">13 · Storms</span>
       <h2 id="storms-title">Storms that have <em>already come close</em></h2>
       <p class="note" id="storms-note"></p>
     </div>
@@ -474,7 +512,7 @@
 
   <section class="plates" aria-labelledby="plates-title">
     <div class="compare-head">
-      <span class="num">13 · Figures</span>
+      <span class="num">14 · Figures</span>
       <h2 id="plates-title">Maps and charts, <em>in vector</em></h2>
     </div>
     <article class="plate" data-pdf="pdf/fig1_inundation_small_multiples.pdf">
@@ -543,6 +581,8 @@
 <script src="js/solver.js"></script>
 <script src="js/compare.js"></script>
 <script src="js/record.js"></script>
+<script src="js/roads-core.js"></script>
+<script src="js/roads.js"></script>
 <script src="js/hood.js"></script>
 <script src="js/explore.js"></script>
 </body>

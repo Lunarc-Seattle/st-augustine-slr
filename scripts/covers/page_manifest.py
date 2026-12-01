@@ -45,7 +45,13 @@ SOURCES = {
     "osm": {
         "label": "Buildings and landmarks",
         "publisher": "OpenStreetMap contributors",
-        "glob": "*/osm_*.meta.json",
+        "glob": "*/osm_[bs]*.meta.json",
+        "url": "https://overpass-api.de/api/interpreter",
+    },
+    "osm_roads": {
+        "label": "Drivable road network",
+        "publisher": "OpenStreetMap contributors",
+        "glob": "frozen/osm_roads.meta.json",
         "url": "https://overpass-api.de/api/interpreter",
     },
     "hurdat2": {
@@ -108,6 +114,11 @@ STEPS = {
         "run": "scripts/covers/people.py",
         "reads": ["census", "osm", "flood_map", "tiger"],
         "writes": ["figures/people.json"],
+    },
+    "roads": {
+        "run": "scripts/covers/roads.py",
+        "reads": ["osm_roads", "flood_map", "people", "tiger"],
+        "writes": ["figures/roads.json"],
     },
     "photos": {
         "run": "scripts/covers/landmark_photos.py",
