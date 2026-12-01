@@ -140,7 +140,7 @@ window.slrDots = (function () {
       levels: lv.levels || [], landmarks: lv.landmarks || [], todayKm2: lv.today_km2, version: lv.version || "",
       crossing: yr ? yr.scenarios[yr["default"]].crossing || {} : {}, scenario: yr ? yr["default"] : "",
       lastYear: yr ? yr.years[yr.years.length - 1] : null,
-      wetCells: wetCells, sites: sites, cellAt: cellAt, draw: draw,
+      wetCells: wetCells, sites: sites, cellAt: cellAt, draw: draw, rgba: px,
       pct: function (L) {
         if (L === 0) return 0;
         var row = this.levels.filter(function (l) { return l.ft === L; })[0];

@@ -31,3 +31,19 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt && pip install --no-deps -e .
       - run: pytest -q --cov --cov-report=term-missing:skip-covered
+
+  page-solver:
+    # The project page's storm-surge solver: rebuild the WASM kernel from C, then the Node checks.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install ziglang==0.17.1
+      - run: make wasm ZIG="python -m ziglang"
+      - run: git diff --exit-code docs/wasm/flood.wasm
+      - run: make test-js

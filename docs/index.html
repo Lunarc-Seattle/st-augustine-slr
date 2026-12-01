@@ -121,10 +121,84 @@
     </div>
   </section>
 
+  <section class="bench solver" id="solver" aria-labelledby="solver-title">
+    <div class="bench-in">
+      <div class="bench-top">
+        <div class="bench-head">
+          <span class="num">02 · Solver</span>
+          <h2 id="solver-title">Let the sea in. <em>Watch it travel.</em></h2>
+          <p class="note">The other views show where the water stands once it settles. This one solves how it gets there: a storm surge rising over an hour, stepped through the shallow-water equations on the same 10 m grid, live in your browser. The kernel is C compiled to WebAssembly, with a JavaScript twin on the same memory: switch engines mid-run, benchmark them, and check the result against NOAA.</p>
+        </div>
+      </div>
+      <div class="sv-bar" role="toolbar" aria-label="Solver controls">
+        <button type="button" class="run" id="sv-run" aria-pressed="false"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 0l9 5-9 5z"/></svg><span>Run storm</span></button>
+        <button type="button" class="pill" id="sv-reset">Reset</button>
+        <label class="sv-surge"><span>Surge peak</span><input type="range" id="sv-surge" min="1" max="9" step="1" value="4" aria-label="Peak storm surge above today's high tide, feet"><output id="sv-surge-out" for="sv-surge">+4 ft</output></label>
+        <div class="seg" data-k="engine" role="group" aria-label="Engine"><button type="button" data-v="wasm" aria-pressed="true">C → WASM</button><button type="button" data-v="js" aria-pressed="false">JavaScript</button></div>
+        <div class="seg" data-k="grid" role="group" aria-label="Grid"><button type="button" data-v="2" aria-pressed="true">20 m</button><button type="button" data-v="1" aria-pressed="false">10 m</button></div>
+        <div class="seg" data-k="speed" role="group" aria-label="Speed"><button type="button" data-v="paced" aria-pressed="true">×600</button><button type="button" data-v="max" aria-pressed="false">Max</button></div>
+      </div>
+      <div class="sv-wb">
+        <div class="pn bench-vp sv-vp">
+          <div class="vp-h"><span id="sv-cap">Depth · sea +0 ft</span>
+            <div class="seg" data-k="view" role="group" aria-label="Map shows"><button type="button" data-v="depth" aria-pressed="true">Depth</button><button type="button" data-v="arrive" aria-pressed="false">Arrival</button><button type="button" data-v="check" aria-pressed="false">Check</button></div>
+          </div>
+          <div class="vp-stage sv-stage" id="sv-stage">
+            <canvas id="sv-map" role="img" aria-label="Map of St. Augustine: water depth, arrival time or the NOAA check, as the simulated surge comes in"></canvas>
+            <div class="vp-pins" id="sv-pins"></div>
+            <div class="probe" id="sv-probe" hidden aria-live="polite"><button type="button" class="probe-x" aria-label="Close probe">×</button><b id="svp-name"></b><span id="svp-z"></span><em id="svp-d"></em></div>
+          </div>
+          <div class="sv-legend" data-view="depth">
+            <span class="lg-depth"><b>Depth</b>0<i></i>1.5 m</span>
+            <span class="lg-arrive"><b>First water</b><em style="--c:#3a6e78"></em>today<span class="gap"></span>0 h<i></i>4 h</span>
+            <span class="lg-check"><b>Sea reaches it</b><em style="--c:#2a8f96"></em>both<em style="--c:#ffb547"></em>NOAA only<em style="--c:#ff5ea8"></em>this grid only</span>
+          </div>
+        </div>
+        <div class="sv-side">
+          <div class="pn">
+            <h3 class="pn-h">Storm <span>flooded land vs time</span></h3>
+            <svg class="sv-chart" id="sv-chart" viewBox="0 0 300 120" role="img" aria-label="Flooded land over the four simulated hours, with the sea level and the settled answer"></svg>
+            <dl class="res">
+              <div><dt>Sim time</dt><dd id="sv-t" class="c">0:00:00</dd></div>
+              <div><dt>Land flooded</dt><dd id="sv-area">–</dd></div>
+              <div><dt>In from the sea</dt><dd id="sv-vol">–</dd></div>
+              <div><dt>Faster than real</dt><dd id="sv-rtf">–</dd></div>
+            </dl>
+            <h3 class="pn-h">Landmarks <span>first water</span></h3>
+            <ol class="sv-sites" id="sv-sites"></ol>
+          </div>
+          <div class="pn">
+            <h3 class="pn-h">Engines <span>ms per step</span></h3>
+            <div class="sv-bars">
+              <div class="bar-wasm"><span>C → WASM</span><i></i><em>–</em></div>
+              <div class="bar-js"><span>JavaScript</span><i></i><em>–</em></div>
+            </div>
+            <p class="sv-small"><b id="sv-speedup">–</b> <span id="sv-diff">Same kernel, same arrays, timed from the same state.</span></p>
+            <button type="button" class="pill" id="sv-bench">Benchmark</button>
+          </div>
+          <div class="pn">
+            <h3 class="pn-h">Checks <span>vs NOAA · physics</span></h3>
+            <div class="sv-check">
+              <output class="big" id="sv-agree">–</output>
+              <p>of <span id="sv-cells">–</span> cells that flood by +9 ft reach the sea at the same foot as NOAA's sea-connected layer.
+                The rest the sea reaches <span id="sv-later">–</span> later and <span id="sv-earlier">–</span> earlier: NOAA works on 1 m ground, where ditches and culverts narrower than a 10 m cell still connect.</p>
+              <div class="seg" data-k="conn" role="group" aria-label="Neighbours"><button type="button" data-v="8" aria-pressed="true">8-neighbour</button><button type="button" data-v="4" aria-pressed="false">4-neighbour</button></div>
+            </div>
+            <dl class="res sv-phys">
+              <div><dt>Mass balance</dt><dd id="sv-mass">–</dd></div>
+              <div><dt>Of settled area</dt><dd id="sv-settle">–</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+      <div class="bench-status"><span id="sv-stat"><b>●</b> loading</span><span id="sv-mesh"></span></div>
+    </div>
+  </section>
+
   <section class="compare" aria-labelledby="compare-title">
     <div class="cmp-top">
       <div class="compare-head">
-        <span class="num">02 · Compare</span>
+        <span class="num">03 · Compare</span>
         <h2 id="compare-title">Drag <em>today</em> against the rising sea</h2>
         <p class="note">The old town today against the same streets after sea-level rise. Drag the handle (or focus it and use the arrow keys), pick a level, press play to watch the water rise a foot at a time, or tap a ring for a landmark's story. 2.5D view up the bayfront from the south; heights and water exaggerated five times.</p>
       </div>
@@ -156,7 +230,7 @@
 
   <section class="story" aria-labelledby="story-title" id="story" hidden>
     <div class="compare-head">
-      <span class="num">03 · Rising</span>
+      <span class="num">04 · Rising</span>
       <h2 id="story-title">Raise the water, <em>one step at a time</em></h2>
       <p class="note">Press <b>Raise</b>, tap the picture, or use the arrow keys: six steps from today to +9 ft. Each card says how much of the city goes under and which landmarks the water reaches, from the same tables as the rest of the page.</p>
     </div>
@@ -185,7 +259,7 @@
 
   <section class="cut" aria-labelledby="cut-title" id="cut" hidden>
     <div class="compare-head">
-      <span class="num">04 · Section</span>
+      <span class="num">05 · Section</span>
       <h2 id="cut-title">Cut through the town: <em>where the water stands</em></h2>
       <p class="note">An east–west section, as a landscape architect would draw it: real ground from USGS 3DEP lidar, today's high tide from the NOAA tide gauge in the Matanzas River, and the water at each level coloured the way NOAA's flood layers classify it.</p>
     </div>
@@ -201,7 +275,7 @@
 
   <section class="spot" aria-labelledby="spot-title" id="spot" hidden>
     <div class="compare-head">
-      <span class="num">05 · Your spot</span>
+      <span class="num">06 · Your spot</span>
       <h2 id="spot-title">Tap anywhere: <em>when does it go under?</em></h2>
       <p class="note">Every patch of city land, coloured by the first level from 1 to 9 ft that floods it. Tap a street you know, or a red landmark ring. The map is 10 m per pixel, so treat a single building as approximate.</p>
     </div>
@@ -238,7 +312,7 @@
 
   <section class="gauge" aria-labelledby="gauge-title">
     <div class="gauge-head">
-      <span class="num">06 · Land</span>
+      <span class="num">07 · Land</span>
       <h2 id="gauge-title">New inundation by <em>sea-level rise</em></h2>
       <p class="note">Share of the city's 24.63 km² of land that floods at each level, not counting the 5.68 km² (mostly tidal marsh) already below today's mean higher high water. Click a level to see it in the comparison.</p>
     </div>
@@ -274,7 +348,7 @@
 
   <section class="when" aria-labelledby="when-title" id="when" hidden>
     <div class="compare-head">
-      <span class="num">07 · When</span>
+      <span class="num">08 · When</span>
       <h2 id="when-title">When could the water <em>get this high?</em></h2>
       <p class="note">NOAA's 2022 sea-level-rise scenarios for the one-degree cell over St. Augustine. Pick a scenario: each dot marks the year a level is reached (median), the band is the 17th–83rd percentile range. Click a level to see it in the comparison.</p>
     </div>
@@ -291,7 +365,7 @@
 
   <section class="storms" aria-labelledby="storms-title" id="storms" hidden>
     <div class="compare-head">
-      <span class="num">08 · Storms</span>
+      <span class="num">09 · Storms</span>
       <h2 id="storms-title">Storms that have <em>already come close</em></h2>
       <p class="note" id="storms-note"></p>
     </div>
@@ -306,7 +380,7 @@
 
   <section class="plates" aria-labelledby="plates-title">
     <div class="compare-head">
-      <span class="num">09 · Figures</span>
+      <span class="num">10 · Figures</span>
       <h2 id="plates-title">Maps and charts, <em>in vector</em></h2>
     </div>
     <article class="plate" data-pdf="pdf/fig1_inundation_small_multiples.pdf">
@@ -371,6 +445,8 @@
 <script src="js/scene.js"></script>
 <script src="js/hero.js"></script>
 <script src="js/bench.js"></script>
+<script src="js/flood-core.js"></script>
+<script src="js/solver.js"></script>
 <script src="js/compare.js"></script>
 <script src="js/explore.js"></script>
 </body>

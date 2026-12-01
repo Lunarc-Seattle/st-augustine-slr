@@ -10,7 +10,7 @@ endif
 VENV := .venv
 PY := $(VENV)/$(BIN)/python
 
-.PHONY: venv data run test lint format docs covers videos fixture clean
+.PHONY: venv data run test test-js wasm lint format docs covers videos fixture clean
 
 venv: $(VENV)/.installed
 
@@ -32,6 +32,17 @@ run: venv
 ## Offline tests on the small fixture in tests/fixtures, with coverage.
 test: venv
 	$(PY) -m pytest -q --cov --cov-report=term-missing:skip-covered
+
+## The project page's storm-surge solver: JS vs WASM, mass balance, steady state, NOAA check (Node 20+).
+test-js:
+	node --test "tests/js/*.test.mjs"
+
+## Rebuild docs/wasm/flood.wasm from flood.c. Needs zig 0.17 (or: pip install ziglang==0.17.1, then
+## make wasm ZIG="python -m ziglang"); CI rebuilds it and fails if the committed binary differs.
+ZIG ?= zig
+wasm:
+	$(ZIG) cc -target wasm32-freestanding -O3 -nostdlib -s -Wl,--no-entry -Wl,--import-memory -Wl,--export=step \
+		docs/wasm/flood.c -o docs/wasm/flood.wasm
 
 ## Lint and check formatting (what CI runs).
 lint: venv
