@@ -283,9 +283,48 @@
     </div>
   </section>
 
+  <section class="hood" id="hood" aria-labelledby="hood-title">
+    <div class="hood-in">
+      <div class="hood-top">
+        <div class="rec-head">
+          <span class="num">06 · Under the hood</span>
+          <h2 id="hood-title">Every number here is traced, <em>and checked in your browser.</em></h2>
+          <p class="note">One manifest (<code>scripts/covers/page_manifest.py</code>) records where each file this page loads came from and its SHA-256. Below, the graph is drawn from it, your browser re-hashes every file it was sent, and the latest CI run is read live from GitHub.</p>
+        </div>
+        <div class="hood-stats" id="hood-stats"></div>
+      </div>
+      <div class="hood-pn hood-g">
+        <div class="hood-h"><span>Dependency graph</span><span id="hood-layout"></span></div>
+        <div class="hood-scroll"><svg id="hood-graph" role="img" aria-label="Graph from data sources through pipeline steps to the page's data files and the modules that load them"></svg></div>
+        <p class="hood-trace" id="hood-trace" aria-live="polite"></p>
+      </div>
+      <div class="hood-two">
+        <div class="hood-pn">
+          <div class="hood-h"><span>Integrity · SHA-256 in this browser</span><button type="button" class="hood-btn" id="hood-verify">Verify</button></div>
+          <div class="hood-scroll"><table class="hood-t">
+            <thead><tr><th scope="col">File</th><th scope="col" class="r">Size</th><th scope="col" class="r">Load</th><th scope="col">Manifest hash</th><th scope="col"><span class="sr">Status</span></th></tr></thead>
+            <tbody id="hood-files"></tbody>
+          </table></div>
+          <p class="hood-sum" id="hood-sum" aria-live="polite">Waiting to scroll into view.</p>
+        </div>
+        <div class="hood-side">
+          <div class="hood-pn">
+            <div class="hood-h"><span>CI · latest run on main</span><a href="https://github.com/Lunarc-Seattle/st-augustine-slr/actions">Actions</a></div>
+            <div id="hood-ci"><p class="ci-meta">Asking GitHub…</p></div>
+          </div>
+          <div class="hood-pn">
+            <div class="hood-h"><span>Tests</span><span>pytest · node --test</span></div>
+            <div class="hood-tests" id="hood-tests"></div>
+          </div>
+        </div>
+      </div>
+      <p class="hood-foot"><span id="hood-built"></span><span>Rebuild: <code>make covers</code> · check: <code>make test test-js</code> · CI fails if the manifest is stale</span></p>
+    </div>
+  </section>
+
   <section class="story" aria-labelledby="story-title" id="story" hidden>
     <div class="compare-head">
-      <span class="num">06 · Rising</span>
+      <span class="num">07 · Rising</span>
       <h2 id="story-title">Raise the water, <em>one step at a time</em></h2>
       <p class="note">Press <b>Raise</b>, tap the picture, or use the arrow keys: six steps from today to +9 ft. Each card says how much of the city goes under and which landmarks the water reaches, from the same tables as the rest of the page.</p>
     </div>
@@ -314,7 +353,7 @@
 
   <section class="cut" aria-labelledby="cut-title" id="cut" hidden>
     <div class="compare-head">
-      <span class="num">07 · Section</span>
+      <span class="num">08 · Section</span>
       <h2 id="cut-title">Cut through the town: <em>where the water stands</em></h2>
       <p class="note">An east–west section, as a landscape architect would draw it: real ground from USGS 3DEP lidar, today's high tide from the NOAA tide gauge in the Matanzas River, and the water at each level coloured the way NOAA's flood layers classify it.</p>
     </div>
@@ -330,7 +369,7 @@
 
   <section class="spot" aria-labelledby="spot-title" id="spot" hidden>
     <div class="compare-head">
-      <span class="num">08 · Your spot</span>
+      <span class="num">09 · Your spot</span>
       <h2 id="spot-title">Tap anywhere: <em>when does it go under?</em></h2>
       <p class="note">Every patch of city land, coloured by the first level from 1 to 9 ft that floods it. Tap a street you know, or a red landmark ring. The map is 10 m per pixel, so treat a single building as approximate.</p>
     </div>
@@ -367,7 +406,7 @@
 
   <section class="gauge" aria-labelledby="gauge-title">
     <div class="gauge-head">
-      <span class="num">09 · Land</span>
+      <span class="num">10 · Land</span>
       <h2 id="gauge-title">New inundation by <em>sea-level rise</em></h2>
       <p class="note">Share of the city's 24.63 km² of land that floods at each level, not counting the 5.68 km² (mostly tidal marsh) already below today's mean higher high water. Click a level to see it in the comparison.</p>
     </div>
@@ -403,7 +442,7 @@
 
   <section class="when" aria-labelledby="when-title" id="when" hidden>
     <div class="compare-head">
-      <span class="num">10 · When</span>
+      <span class="num">11 · When</span>
       <h2 id="when-title">When could the water <em>get this high?</em></h2>
       <p class="note">NOAA's 2022 sea-level-rise scenarios for the one-degree cell over St. Augustine. Pick a scenario: each dot marks the year a level is reached (median), the band is the 17th–83rd percentile range. Click a level to see it in the comparison.</p>
     </div>
@@ -420,7 +459,7 @@
 
   <section class="storms" aria-labelledby="storms-title" id="storms" hidden>
     <div class="compare-head">
-      <span class="num">11 · Storms</span>
+      <span class="num">12 · Storms</span>
       <h2 id="storms-title">Storms that have <em>already come close</em></h2>
       <p class="note" id="storms-note"></p>
     </div>
@@ -435,7 +474,7 @@
 
   <section class="plates" aria-labelledby="plates-title">
     <div class="compare-head">
-      <span class="num">12 · Figures</span>
+      <span class="num">13 · Figures</span>
       <h2 id="plates-title">Maps and charts, <em>in vector</em></h2>
     </div>
     <article class="plate" data-pdf="pdf/fig1_inundation_small_multiples.pdf">
@@ -504,6 +543,7 @@
 <script src="js/solver.js"></script>
 <script src="js/compare.js"></script>
 <script src="js/record.js"></script>
+<script src="js/hood.js"></script>
 <script src="js/explore.js"></script>
 </body>
 </html>

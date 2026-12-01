@@ -10,7 +10,7 @@ endif
 VENV := .venv
 PY := $(VENV)/$(BIN)/python
 
-.PHONY: venv data run test test-js wasm lint format docs covers videos fixture clean
+.PHONY: venv data run test test-js wasm manifest lint format docs covers videos fixture clean
 
 venv: $(VENV)/.installed
 
@@ -43,6 +43,11 @@ ZIG ?= zig
 wasm:
 	$(ZIG) cc -target wasm32-freestanding -O3 -nostdlib -s -Wl,--no-entry -Wl,--import-memory -Wl,--export=step \
 		docs/wasm/flood.c -o docs/wasm/flood.wasm
+
+## The page's manifest (docs/figures/manifest.json): every file the page loads, its maker and SHA-256.
+## Rebuild after any change to a page data file; CI fails when it is stale.
+manifest: venv
+	$(PY) scripts/covers/page_manifest.py
 
 ## Lint and check formatting (what CI runs).
 lint: venv
@@ -82,6 +87,7 @@ covers: venv
 	mkdir -p docs/figures/compare/stage && cp outputs/covers/compare/*.* docs/figures/compare/ && cp outputs/covers/compare/stage/* docs/figures/compare/stage/
 	$(PY) scripts/covers/web_scene.py
 	cp outputs/covers/st-augustine-poster.png outputs/covers/st-augustine-plan.png docs/figures/
+	$(PY) scripts/covers/page_manifest.py
 
 ## The two 20 s MP4s in docs/media/ (after make covers). Needs ffmpeg with libx264 (set FFMPEG
 ## if it is not on PATH) and Playwright with Chrome; neither is a project dependency.

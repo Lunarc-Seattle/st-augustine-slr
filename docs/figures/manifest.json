@@ -1,0 +1,414 @@
+{
+ "built_utc": "2026-12-01T22:41:57+00:00",
+ "commit": "46762baea7f0b5bf688109223802ddad9885ba3e",
+ "repo": "Lunarc-Seattle/st-augustine-slr",
+ "sources": [
+  {
+   "id": "noaa_slr",
+   "label": "Sea-level rise inundation, NE Florida",
+   "publisher": "NOAA Office for Coastal Management",
+   "files": 1,
+   "url": "https://chs.coast.noaa.gov/htdata/Inundation/SLR/BulkDownload/Sea_Level_Rise_Vectors/FL/FL_NE_slr_data_dist.zip",
+   "fetched": "2026-10-26",
+   "sha256": [
+    "6418fb62dc6e7eed5a3a83a9ec9a568f56ee87f213c1e11fbc407c0044561fe9"
+   ]
+  },
+  {
+   "id": "noaa_2022",
+   "label": "2022 sea-level rise scenarios",
+   "publisher": "NOAA, Sweet et al. 2022",
+   "files": 1,
+   "url": "https://cdn.oceanservice.noaa.gov/oceanserviceprod/hazards/sealevelrise/Sea_Level_Rise_Datasets_2022.zip",
+   "fetched": "2026-10-31",
+   "sha256": [
+    "090908e4b004a9bd174946e52e00ad97eeb7d40aeee54229a46fb93f69a489b4"
+   ]
+  },
+  {
+   "id": "tiger",
+   "label": "City limits and area water",
+   "publisher": "US Census TIGER/Line 2025",
+   "files": 2,
+   "url": "https://www2.census.gov/geo/tiger/TIGER2025/AREAWATER/tl_2025_12109_areawater.zip",
+   "fetched": "2026-10-26",
+   "sha256": [
+    "15a2200b19c6f227d7c6ed776a42e159a25f62b9d72a47ac006db22f1b63f3db",
+    "4394a80089284477cf79daefb754afd7e9f90683415d3398376e5c2152960876"
+   ]
+  },
+  {
+   "id": "osm",
+   "label": "Buildings and landmarks",
+   "publisher": "OpenStreetMap contributors",
+   "files": 1,
+   "url": "https://overpass-api.de/api/interpreter",
+   "fetched": "2026-10-30",
+   "sha256": [
+    "ea658853bf683e701fff5482e4fab7aceeaf733abd54b9f2917369ee2c342cc5"
+   ]
+  },
+  {
+   "id": "hurdat2",
+   "label": "Atlantic hurricane tracks",
+   "publisher": "NOAA NHC HURDAT2",
+   "files": 1,
+   "url": "https://www.nhc.noaa.gov/data/hurdat/hurdat2-1851-2025-092326.txt",
+   "fetched": "2026-10-26",
+   "sha256": [
+    "75202780ce56c8458f16fbef5fb8a026b99b00878dbb95c458211b3e6ef125b4"
+   ]
+  },
+  {
+   "id": "coops",
+   "label": "Tide gauges: monthly means, flood days, trends",
+   "publisher": "NOAA CO-OPS",
+   "files": 5,
+   "url": "https://api.tidesandcurrents.noaa.gov/dpapi/prod/webapi/htf/htf_annual.json?station=8720030",
+   "fetched": "2026-12-01",
+   "sha256": [
+    "e39c566a106250aa1dc0755d0084087a64e637e4a5fff115e73194928017f89b",
+    "fa55c220355c83fd20d136096ea33bd7bc9d647a32a32d4df4c1a3be929689bc",
+    "da47abdfcbf4505e6e0eb081bb3ad3ccc393abc0d9f776ef9d5cf118bd6da231",
+    "2beb0dce531a81722618146278edf3c38ca7a960f1d5d227f8dcc8b5e6efa591",
+    "16ca986d4c2356a9ad9a646888a02875e770388609b59e5dbc558abeae4603b7"
+   ]
+  },
+  {
+   "id": "census",
+   "label": "2020 Census blocks and city count",
+   "publisher": "US Census TIGERweb",
+   "files": 2,
+   "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Census2020/MapServer/10/query?where=1%3D1&geometry=466441,3302657,474641,3314127&geometryType=esriGeometryEnvelope&inSR=26917&outSR=26917&spatialRel=esriSpatialRelIntersects&outFields=GEOID,POP100,HU100&f=geojson",
+   "fetched": "2026-12-01",
+   "sha256": [
+    "29c4685b41501e2f245057cb725fbc2f5610bec08c1d83f08049f69342bc50ea",
+    "2ee402126c2b6b4ec4281ab851d83f59cbb0bc0291a8b56f316cca7d788ae7c7"
+   ]
+  },
+  {
+   "id": "usgs",
+   "label": "Ground elevation along two sections",
+   "publisher": "USGS 3DEP",
+   "files": 2,
+   "url": "https://epqs.nationalmap.gov/v1/json",
+   "fetched": "2026-10-31",
+   "sha256": []
+  },
+  {
+   "id": "loc",
+   "label": "Landmark photographs",
+   "publisher": "Library of Congress",
+   "files": 4,
+   "url": "https://www.loc.gov/pictures/"
+  }
+ ],
+ "steps": [
+  {
+   "id": "run",
+   "run": "make run (src/slr)",
+   "reads": [
+    "noaa_slr",
+    "tiger",
+    "osm"
+   ]
+  },
+  {
+   "id": "every_foot",
+   "run": "scripts/covers/every_foot.py",
+   "reads": [
+    "run"
+   ]
+  },
+  {
+   "id": "build_layers",
+   "run": "scripts/covers/build_layers.py",
+   "reads": [
+    "noaa_slr",
+    "tiger"
+   ]
+  },
+  {
+   "id": "flood_map",
+   "run": "scripts/covers/flood_map.py",
+   "reads": [
+    "every_foot"
+   ]
+  },
+  {
+   "id": "persp",
+   "run": "scripts/covers/persp.py",
+   "reads": [
+    "build_layers",
+    "every_foot",
+    "osm"
+   ]
+  },
+  {
+   "id": "years",
+   "run": "scripts/covers/years.py",
+   "reads": [
+    "noaa_2022",
+    "tiger"
+   ]
+  },
+  {
+   "id": "storms",
+   "run": "scripts/covers/storms.py",
+   "reads": [
+    "hurdat2",
+    "tiger"
+   ]
+  },
+  {
+   "id": "section",
+   "run": "scripts/covers/section.py",
+   "reads": [
+    "every_foot",
+    "usgs"
+   ]
+  },
+  {
+   "id": "web_scene",
+   "run": "scripts/covers/web_scene.py",
+   "reads": [
+    "flood_map",
+    "build_layers",
+    "osm"
+   ]
+  },
+  {
+   "id": "tides",
+   "run": "scripts/covers/tides.py",
+   "reads": [
+    "coops",
+    "hurdat2"
+   ]
+  },
+  {
+   "id": "people",
+   "run": "scripts/covers/people.py",
+   "reads": [
+    "census",
+    "osm",
+    "flood_map",
+    "tiger"
+   ]
+  },
+  {
+   "id": "photos",
+   "run": "scripts/covers/landmark_photos.py",
+   "reads": [
+    "loc"
+   ]
+  },
+  {
+   "id": "wasm",
+   "run": "make wasm (docs/wasm/flood.c)",
+   "reads": []
+  }
+ ],
+ "files": [
+  {
+   "path": "figures/floodmap.json",
+   "bytes": 1188,
+   "sha256": "fca551c2083cb88d597dca5ad9632192b52c72332f8018e662c303fddb37d656",
+   "step": "flood_map",
+   "used_by": [
+    "js/dots.js",
+    "js/explore.js"
+   ]
+  },
+  {
+   "path": "figures/floodmap-data.png",
+   "bytes": 104768,
+   "sha256": "0f0562f5f8ddbd1ba7c2c06551c56c1b84d43da770cae624857c1058891fce61",
+   "step": "flood_map",
+   "used_by": [
+    "js/dots.js",
+    "js/explore.js"
+   ]
+  },
+  {
+   "path": "figures/compare/levels.json",
+   "bytes": 1111,
+   "sha256": "97033e4d0a1bfb740c524817cffa9e28e9c749e3f568ca8a55b137cf8cebe6a6",
+   "step": "persp",
+   "used_by": [
+    "js/compare.js",
+    "js/dots.js",
+    "js/explore.js",
+    "js/scene.js"
+   ]
+  },
+  {
+   "path": "figures/compare/stage/stage.json",
+   "bytes": 414,
+   "sha256": "d6898ca0c82eb000a40446fd7e7789f3ddb83b380d83db6f510555fa5d8e706f",
+   "step": "persp",
+   "used_by": [
+    "js/compare.js"
+   ]
+  },
+  {
+   "path": "figures/years.json",
+   "bytes": 4125,
+   "sha256": "05286067372267bf7824e1c20616c6ebbf7a548ad0ac6266d363be1b254d2c1a",
+   "step": "years",
+   "used_by": [
+    "js/dots.js",
+    "js/explore.js"
+   ]
+  },
+  {
+   "path": "figures/storms.json",
+   "bytes": 15776,
+   "sha256": "2f77445d8db5cf6b05685876cdd9dca51b044b55773d5275955844fd2950fe74",
+   "step": "storms",
+   "used_by": [
+    "js/explore.js"
+   ]
+  },
+  {
+   "path": "figures/sections.json",
+   "bytes": 40278,
+   "sha256": "f6f73244700ca289abc60b5722d1af18ea20e05e728ee50704cf3bbc7294b4ed",
+   "step": "section",
+   "used_by": [
+    "js/explore.js"
+   ]
+  },
+  {
+   "path": "figures/scene/ground.png",
+   "bytes": 108317,
+   "sha256": "0d624cec4c885013784314c74061d160129742120af93a558fb5875370c2912e",
+   "step": "web_scene",
+   "used_by": [
+    "js/scene.js"
+   ]
+  },
+  {
+   "path": "figures/scene/buildings.json",
+   "bytes": 559000,
+   "sha256": "6a9126fc5bf618be70958760c5f4ce907544a7ff14a86633e9022cd3020fb2df",
+   "step": "web_scene",
+   "used_by": [
+    "js/scene.js"
+   ]
+  },
+  {
+   "path": "figures/tides.json",
+   "bytes": 16029,
+   "sha256": "34c020e8ec7cc5a7dcc10ea03ee14c93ca1a6b6cf9e3d9b4c4fea7b37ce428ad",
+   "step": "tides",
+   "used_by": [
+    "js/record.js"
+   ]
+  },
+  {
+   "path": "figures/people.json",
+   "bytes": 21688,
+   "sha256": "6a9c675229a417c44a8cd79510c47c9909d055d0bf33013d186747efad577110",
+   "step": "people",
+   "used_by": [
+    "js/record.js"
+   ]
+  },
+  {
+   "path": "figures/landmarks/castillo.jpg",
+   "bytes": 69258,
+   "sha256": "3f47eb279b4be758083a3e532e992152d8b8ff5e4a0098935f5f0a326b69807d",
+   "step": "photos",
+   "used_by": [
+    "js/explore.js"
+   ]
+  },
+  {
+   "path": "figures/landmarks/plaza.jpg",
+   "bytes": 128988,
+   "sha256": "0ccb9671c3c3ef4956fb5e2620bcce93aa0fab9b62a075452953474b3264b574",
+   "step": "photos",
+   "used_by": [
+    "js/explore.js"
+   ]
+  },
+  {
+   "path": "figures/landmarks/ponce.jpg",
+   "bytes": 102161,
+   "sha256": "ecb5ae8cab4edc1564297d8283f38e0e31df9fe105a0117308a0091650b6e3af",
+   "step": "photos",
+   "used_by": [
+    "js/explore.js"
+   ]
+  },
+  {
+   "path": "wasm/flood.wasm",
+   "bytes": 1693,
+   "sha256": "49df278b8c1af74356e128908fd5596ad498c31481a665134a832ba15e893500",
+   "step": "wasm",
+   "used_by": [
+    "js/solver.js"
+   ]
+  }
+ ],
+ "modules": [
+  {
+   "path": "js/compare.js",
+   "bytes": 15350
+  },
+  {
+   "path": "js/dots.js",
+   "bytes": 7551
+  },
+  {
+   "path": "js/explore.js",
+   "bytes": 35990
+  },
+  {
+   "path": "js/record.js",
+   "bytes": 18787
+  },
+  {
+   "path": "js/scene.js",
+   "bytes": 17208
+  },
+  {
+   "path": "js/solver.js",
+   "bytes": 19995
+  }
+ ],
+ "tests": {
+  "python": [
+   "tests/test_analysis.py::test_area_of_one_km_square",
+   "tests/test_analysis.py::test_level_row_splits_baseline_and_new",
+   "tests/test_analysis.py::test_dissolve_does_not_double_count_overlaps",
+   "tests/test_analysis.py::test_noaa_layer_names",
+   "tests/test_analysis.py::test_sites_in_counts_touching_features",
+   "tests/test_analysis.py::test_checks_reject_nonzero_baseline",
+   "tests/test_analysis.py::test_checks_reject_shrinking_slr",
+   "tests/test_analysis.py::test_checks_allow_shrinking_low",
+   "tests/test_analysis.py::test_checks_reject_slr_low_overlap",
+   "tests/test_figures.py::test_all_figures_are_written_and_reproducible",
+   "tests/test_io.py::test_fetch_downloads_once_and_records_provenance",
+   "tests/test_io.py::test_fetch_without_sidecar_downloads_again",
+   "tests/test_io.py::test_fetch_can_name_an_api_query",
+   "tests/test_io.py::test_query_recorder_keeps_overpass_query_text",
+   "tests/test_io.py::test_git_commit_reports_a_hash",
+   "tests/test_io.py::test_cli_rejects_unknown_command",
+   "tests/test_io.py::test_manifest_records_inputs_and_output_hashes",
+   "tests/test_regression.py::test_inundated_area_never_shrinks[slr]",
+   "tests/test_regression.py::test_inundated_area_never_shrinks[total]",
+   "tests/test_regression.py::test_new_loss_is_zero_at_baseline",
+   "tests/test_regression.py::test_total_is_sum_of_slr_and_low",
+   "tests/test_regression.py::test_matches_saved_baseline"
+  ],
+  "node": [
+   "tests/js/flood_core.test.mjs::the 1 ft proxy's sea connectivity matches NOAA's on ~91% of flood-prone cells",
+   "tests/js/flood_core.test.mjs::the C kernel (WASM) and the JS kernel agree step for step",
+   "tests/js/flood_core.test.mjs::mass is conserved: the volume gained equals the volume in from the sea",
+   "tests/js/flood_core.test.mjs::the time-stepped storm settles on the priority-flood steady state",
+   "tests/js/page_manifest.test.mjs::every page file matches its manifest hash (rebuild with make manifest)",
+   "tests/js/page_manifest.test.mjs::every file a page module loads is in the manifest, and the graph is closed"
+  ]
+ }
+}
