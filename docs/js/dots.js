@@ -2,6 +2,23 @@
 // figures/floodmap-data.png holds one 10 m cell per pixel: red = first level that floods it (+offset),
 // green = first level at which the open sea reaches it. Every number below is read from that image or
 // from levels.json / years.json / floodmap.json; nothing is typed in by hand.
+// Page-wide helpers the sections share: one fetch per JSON file however many sections read it, and a
+// "when near" hook so a section loads and builds only as the reader approaches it.
+window.slrJSON = (function () {
+  var cache = {};
+  return function (url) {
+    return cache[url] || (cache[url] = fetch(url).then(function (r) { if (!r.ok) throw new Error(url + " " + r.status); return r.json(); }));
+  };
+})();
+window.slrNear = function (el, fn, margin) {
+  if (!el) return;
+  if (!("IntersectionObserver" in window)) { fn(); return; }
+  var io = new IntersectionObserver(function (es) {
+    if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); fn(); }
+  }, { rootMargin: (margin == null ? 1500 : margin) + "px 0px" });
+  io.observe(el);
+};
+
 window.slrDots = (function () {
   var STEP = 4;  // data pixels per dot: one dot per 40 m, on a hex lattice
   // dot styles, radius in units of the dot pitch; small radii leave the lattice room to breathe
@@ -23,9 +40,9 @@ window.slrDots = (function () {
 
   var ready = Promise.all([
     loadImage("figures/floodmap-data.png"),
-    getJSON("figures/floodmap.json"),
-    getJSON("figures/compare/levels.json"),
-    getJSON("figures/years.json").catch(function () { return null; })
+    window.slrJSON("figures/floodmap.json"),
+    window.slrJSON("figures/compare/levels.json"),
+    window.slrJSON("figures/years.json").catch(function () { return null; })
   ]).then(function (res) {
     var im = res[0], info = res[1], lv = res[2], yr = res[3];
     var codes = info.codes, W = im.naturalWidth, H = im.naturalHeight;
@@ -150,7 +167,9 @@ window.slrDots = (function () {
   });
 
   // one sea level for the whole page: the hero slider and the workbench both follow it
+  // the page's sea level, kept so a section that builds late opens on it
   function setLevel(ft, from) {
+    window.slrLevel = ft;
     document.dispatchEvent(new CustomEvent("slr:level", { detail: { ft: ft, from: from } }));
   }
   return { ready: ready, STYLE: STYLE, setLevel: setLevel };

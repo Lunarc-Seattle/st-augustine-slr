@@ -5,7 +5,7 @@
 (function () {
   var NS = "http://www.w3.org/2000/svg";
   var $ = function (id) { return document.getElementById(id); };
-  function getJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); }
+  function getJSON(u) { return window.slrJSON(u); }
   function el(tag, a, parent) {
     var n = document.createElementNS(NS, tag);
     for (var k in a) n.setAttribute(k, a[k]);
@@ -251,7 +251,7 @@
     $("ppl-checks").innerHTML = "The " + d.blocks_with_people + " populated blocks inside the city add up to <b>" + fmt(d.city.people) + "</b> people and <b>" + fmt(d.city.homes) +
       "</b> homes, the city's own 2020 count, exactly. " + Math.round(d.share_by_buildings * 100) + "% of residents are placed on " + fmt(d.buildings) +
       " OSM residential footprints by floor area; the rest, outside the footprint survey, are spread over their block's land.";
-    var asked = window.slrHash ? Number(window.slrHash.get().lv) : NaN;
+    var asked = window.slrLevel != null ? window.slrLevel : window.slrHash ? Number(window.slrHash.get().lv) : NaN;
     show(asked >= 0 && asked <= 9 ? asked : level);
     if ("ResizeObserver" in window) new ResizeObserver(function () { draw(); }).observe(map.parentNode);
     // re-tint when the theme flips
@@ -271,7 +271,8 @@
     var maxFlood = Math.max.apply(null, flood);
     var geo = {};
     function draw() {
-      var W = Math.max(520, box.clientWidth), dpr  // under 520 px the box scrolls (style.css .cal-box) = Math.min(2, window.devicePixelRatio || 1), H = TOP + n * ROW + 4;
+      // under 520 px wide the box scrolls (style.css .cal-box) rather than squeeze the day cells
+      var W = Math.max(520, box.clientWidth), dpr = Math.min(2, window.devicePixelRatio || 1), H = TOP + n * ROW + 4;
       cv.style.width = W + "px"; cv.style.height = H + "px"; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       var cx = cv.getContext("2d"), cw = (W - LAB - BAR - 12) / 366;
       cx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -335,10 +336,11 @@
     window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
   }
 
-  if ($("measured")) getJSON("figures/tides.json").then(measured).catch(function (e) { console.warn("tides", e); });
-  if ($("cal-map")) getJSON("figures/tide_days.json").then(calendar).catch(function (e) { console.warn("calendar", e); });
-  if ($("people")) {
+  // each builds as the reader approaches it
+  window.slrNear($("measured"), function () { getJSON("figures/tides.json").then(measured).catch(function (e) { console.warn("tides", e); }); });
+  window.slrNear($("cal-map"), function () { getJSON("figures/tide_days.json").then(calendar).catch(function (e) { console.warn("calendar", e); }); });
+  window.slrNear($("people"), function () {
     Promise.all([getJSON("figures/people.json"), window.slrDots ? window.slrDots.ready : Promise.resolve(null)])
       .then(function (r) { people(r[0], r[1]); }).catch(function (e) { console.warn("people", e); });
-  }
+  });
 })();

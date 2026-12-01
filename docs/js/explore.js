@@ -87,7 +87,10 @@
   ]);
 
   // ---- cross-section: USGS 3DEP ground, NOAA tide datum, NOAA flood classes ----
-  Promise.all([data, getJSON("figures/sections.json")]).then(function (res) {
+  // the section stays hidden without JS; with it, show it now so the reader's approach can be seen, and fill it then
+  var cutSec = document.getElementById("cut");
+  if (cutSec) cutSec.hidden = false;
+  window.slrNear(cutSec, function () { Promise.all([data, getJSON("figures/sections.json")]).then(function (res) {
     var levels = res[0][0].levels, S = res[1];
     var section = document.getElementById("cut"), chart = document.getElementById("cut-chart");
     var pickEl = document.getElementById("cut-pick"), lvIn = document.getElementById("cut-level");
@@ -181,6 +184,6 @@
       " m above NAVD88. Water: NOAA's flood layers at each point, which use their own elevation model, so the line and the water can differ by a few tens of centimetres. Vertical scale exaggerated.";
     draw();
     section.hidden = false;
-  }).catch(function () {});
+  }).catch(function () {}); });
 
 })();

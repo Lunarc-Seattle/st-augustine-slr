@@ -13,7 +13,11 @@
   // old town, looking up the bayfront, so the town and the coast beyond it run away into the haze
   var CAM = [4050, 1500, 940], LOOK = [3250, 7400], FOV = 27;                       // heights and water exaggerated five times, as in the stills
   var FOG = new THREE.Color("#062a35");          // the section's water colour: far things dissolve into it
-  var state = { left: 0, right: 7, split: 0.5, shown: 7 }, scene, camera, renderer, mats = [], labels = [], dirty = true;
+  // the scene may load after the reader has moved the compare: start from what it shows now
+  var range0 = document.getElementById("cmp-range"), tag0 = document.getElementById("cmp-tag");
+  var right0 = tag0 ? parseInt(tag0.textContent.replace(/[^0-9]/g, ""), 10) : NaN;
+  if (!(right0 >= 0)) right0 = 7;
+  var state = { left: 0, right: right0, split: range0 ? Number(range0.value) / 100 : 0.5, shown: right0 }, scene, camera, renderer, mats = [], labels = [], dirty = true;
 
   function json(url) { return fetch(url, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   function image(url) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = url; }); }
@@ -235,7 +239,7 @@
   Promise.all([
     image("figures/scene/ground.png"), json("figures/scene/buildings.json"),
     window.slrDots ? window.slrDots.ready : Promise.resolve(null),
-    json("figures/compare/levels.json").catch(function () { return { landmarks: [] }; })
+    (window.slrJSON || json)("figures/compare/levels.json").catch(function () { return { landmarks: [] }; })
   ]).then(function (res) {
     var img = res[0], data = res[1], model = res[2], lv = res[3];
     var size = data.meta.size, TW = img.naturalWidth, TH = img.naturalHeight;

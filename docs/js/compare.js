@@ -23,7 +23,11 @@
   }
 
   // swap a still: the new image fades in over the old one once it has loaded
+  // the stills wait until the reader nears the compare (and are skipped while the 3D scene shows instead)
+  var near = false, pending = null;
+  if (window.slrNear) window.slrNear(box, function () { near = true; if (pending) fadeTo.apply(null, pending); }, 1200); else near = true;
   function fadeTo(holder, url, alt) {
+    if (!near) { pending = [holder, url, alt]; return; }
     holder.dataset.want = url;
     var on = holder.querySelector("img.on:last-child");
     if (on && on.dataset.url === url) return;
@@ -207,7 +211,7 @@
   // numbers come from levels.json (written by make covers from scripts/covers/every_foot.py,
   // whose odd levels equal outputs/land_loss.csv)
   function json(url) { return fetch(url, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
-  Promise.all([json("figures/compare/levels.json"), json("figures/compare/stage/stage.json").catch(function () { return { landmarks: [] }; })])
+  Promise.all([(window.slrJSON || json)("figures/compare/levels.json"), json("figures/compare/stage/stage.json").catch(function () { return { landmarks: [] }; })])
     .then(function (res) {
       var data = res[0];
       res[1].landmarks.forEach(function (m) { stageAt[m.name] = m; });

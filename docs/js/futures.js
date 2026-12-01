@@ -164,20 +164,22 @@
     build(); arrivals(); impacts();
   }
 
-  Promise.all(["figures/years.json", "figures/tides.json", "figures/people.json", "figures/roads.json"].map(function (u) { return fetch(u).then(function (r) { return r.json(); }); })
-    .concat([window.slrDots.ready])).then(function (r) {
-    Y = r[0]; T = r[1]; P = r[2]; RD = r[3]; model = r[4];
-    var seg = $("fu-scen");
-    ORDER.forEach(function (s) {
-      var b = document.createElement("button");
-      b.type = "button"; b.dataset.s = s; b.textContent = s.replace("Intermediate", "Int.");
-      b.title = s;
-      b.addEventListener("click", function () { setScen(s); });
-      seg.append(b);
-    });
-    $("fu-year").addEventListener("input", function () { setYear(Number(this.value)); });
-    $("fu-go").addEventListener("click", function () { window.slrDots.setLevel(Number(this.dataset.ft), "futures"); });
-    setScen(Y["default"]);
-    if ("ResizeObserver" in window) new ResizeObserver(function () { build(); }).observe(svg.parentNode);
-  }).catch(function (e) { console.warn("futures", e); });
+  window.slrNear(sec, function () {
+    Promise.all(["figures/years.json", "figures/tides.json", "figures/people.json", "figures/roads.json"].map(function (u) { return window.slrJSON(u); })
+      .concat([window.slrDots.ready])).then(function (r) {
+      Y = r[0]; T = r[1]; P = r[2]; RD = r[3]; model = r[4];
+      var seg = $("fu-scen");
+      ORDER.forEach(function (s) {
+        var b = document.createElement("button");
+        b.type = "button"; b.dataset.s = s; b.textContent = s.replace("Intermediate", "Int.");
+        b.title = s;
+        b.addEventListener("click", function () { setScen(s); });
+        seg.append(b);
+      });
+      $("fu-year").addEventListener("input", function () { setYear(Number(this.value)); });
+      $("fu-go").addEventListener("click", function () { window.slrDots.setLevel(Number(this.dataset.ft), "futures"); });
+      setScen(Y["default"]);
+      if ("ResizeObserver" in window) new ResizeObserver(function () { build(); }).observe(svg.parentNode);
+    }).catch(function (e) { console.warn("futures", e); });
+  });
 })(this);

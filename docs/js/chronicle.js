@@ -219,24 +219,26 @@
     wake();
   }
 
-  Promise.all([fetch("figures/chronicle.json").then(function (r) { return r.json(); }), window.slrDots ? window.slrDots.ready : Promise.resolve(null)]).then(function (r) {
-    D = r[0]; model = r[1];
-    events = D.events;
-    cards.innerHTML = events.map(cardHTML).join("");
-    ranking();
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (x) { if (x.isIntersecting) show(Number(x.target.dataset.i)); });
-    }, { rootMargin: "-45% 0px -45% 0px" });
-    cards.querySelectorAll(".ch-card").forEach(function (c) { io.observe(c); });
-    // the intro and the outro hand the globe back to the Atlantic
-    var edge = new IntersectionObserver(function (es) {
-      es.forEach(function (x) { if (x.isIntersecting) { active = -1; goal = aim(null); cards.querySelectorAll(".ch-card").forEach(function (c) { c.classList.remove("on"); }); city(null); wake(); } });
-    }, { rootMargin: "-45% 0px -45% 0px" });
-    edge.observe($("ch-intro")); edge.observe($("ch-outro"));
-    city(null);
-    drawGlobe(performance.now());
-    var vis = new IntersectionObserver(function (es) { if (es[0].isIntersecting) wake(); else if (raf) { cancelAnimationFrame(raf); raf = 0; } });
-    vis.observe(globe);
-    if ("ResizeObserver" in window) new ResizeObserver(function () { drawGlobe(performance.now()); city(events[active]); }).observe(globe.parentNode);
-  }).catch(function (e) { console.warn("chronicle", e); });
+  window.slrNear(sec, function () {
+    Promise.all([window.slrJSON("figures/chronicle.json"), window.slrDots ? window.slrDots.ready : Promise.resolve(null)]).then(function (r) {
+      D = r[0]; model = r[1];
+      events = D.events;
+      cards.innerHTML = events.map(cardHTML).join("");
+      ranking();
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (x) { if (x.isIntersecting) show(Number(x.target.dataset.i)); });
+      }, { rootMargin: "-45% 0px -45% 0px" });
+      cards.querySelectorAll(".ch-card").forEach(function (c) { io.observe(c); });
+      // the intro and the outro hand the globe back to the Atlantic
+      var edge = new IntersectionObserver(function (es) {
+        es.forEach(function (x) { if (x.isIntersecting) { active = -1; goal = aim(null); cards.querySelectorAll(".ch-card").forEach(function (c) { c.classList.remove("on"); }); city(null); wake(); } });
+      }, { rootMargin: "-45% 0px -45% 0px" });
+      edge.observe($("ch-intro")); edge.observe($("ch-outro"));
+      city(null);
+      drawGlobe(performance.now());
+      var vis = new IntersectionObserver(function (es) { if (es[0].isIntersecting) wake(); else if (raf) { cancelAnimationFrame(raf); raf = 0; } });
+      vis.observe(globe);
+      if ("ResizeObserver" in window) new ResizeObserver(function () { drawGlobe(performance.now()); city(events[active]); }).observe(globe.parentNode);
+    }).catch(function (e) { console.warn("chronicle", e); });
+  });
 })();

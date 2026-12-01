@@ -1,6 +1,6 @@
 {
- "built_utc": "2026-12-01T23:40:05+00:00",
- "commit": "b1065d7956ce15ad2cb30f059a1aaf16fae44e24",
+ "built_utc": "2026-12-01T23:59:27+00:00",
+ "commit": "80e53a6a0f2e20ae19b4aceb4656b420b1732f0b",
  "repo": "Lunarc-Seattle/st-augustine-slr",
  "sources": [
   {
@@ -492,39 +492,39 @@
  "modules": [
   {
    "path": "js/chronicle.js",
-   "bytes": 15026
+   "bytes": 15077
   },
   {
    "path": "js/compare.js",
-   "bytes": 9197
+   "bytes": 9556
   },
   {
    "path": "js/dots.js",
-   "bytes": 7551
+   "bytes": 8440
   },
   {
    "path": "js/explore.js",
-   "bytes": 11464
+   "bytes": 11707
   },
   {
    "path": "js/futures.js",
-   "bytes": 12659
+   "bytes": 13092
   },
   {
    "path": "js/human.js",
-   "bytes": 10329
+   "bytes": 10418
   },
   {
    "path": "js/record.js",
-   "bytes": 24417
+   "bytes": 24625
   },
   {
    "path": "js/roads.js",
-   "bytes": 11729
+   "bytes": 11780
   },
   {
    "path": "js/scene.js",
-   "bytes": 17208
+   "bytes": 17582
   },
   {
    "path": "js/solver.js",

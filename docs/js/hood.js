@@ -199,14 +199,16 @@
     }).join("");
   }
 
-  fetch("figures/manifest.json").then(function (r) { return r.json(); }).then(function (M) {
-    var nt = M.tests.python.length + M.tests.node.length;
-    $("hood-stats").innerHTML = [[M.sources.length, "sources"], [M.steps.length, "pipeline steps"], [M.files.length, "page data files"], [nt, "tests in CI"]]
-      .map(function (x) { return "<div><b>" + x[0] + "</b><span>" + x[1] + "</span></div>"; }).join("");
-    $("hood-built").innerHTML = "Manifest built " + M.built_utc.slice(0, 10) + " at <code>" + M.commit.slice(0, 7) + "</code>";
-    var nodes = graph(M);
-    verify(M, nodes);
-    testsList(M);
-    ci(M);
-  }).catch(function (e) { console.warn("manifest", e); });
+  window.slrNear(root, function () {
+    fetch("figures/manifest.json").then(function (r) { return r.json(); }).then(function (M) {
+      var nt = M.tests.python.length + M.tests.node.length;
+      $("hood-stats").innerHTML = [[M.sources.length, "sources"], [M.steps.length, "pipeline steps"], [M.files.length, "page data files"], [nt, "tests in CI"]]
+        .map(function (x) { return "<div><b>" + x[0] + "</b><span>" + x[1] + "</span></div>"; }).join("");
+      $("hood-built").innerHTML = "Manifest built " + M.built_utc.slice(0, 10) + " at <code>" + M.commit.slice(0, 7) + "</code>";
+      var nodes = graph(M);
+      verify(M, nodes);
+      testsList(M);
+      ci(M);
+    }).catch(function (e) { console.warn("manifest", e); });
+  });
 })();

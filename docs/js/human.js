@@ -132,21 +132,23 @@
     });
   }
 
-  Promise.all([fetch("figures/human.json").then(function (r) { return r.json(); }), window.slrDots.ready]).then(function (r) {
-    HUMAN = r[0];
-    var byName = {};
-    r[1].sites.forEach(function (s) { byName[s.name] = s; });
-    sites = HUMAN.sites.map(function (h) {
-      var s = byName[h.name] || {};
-      // the map's level at the sampled point itself, so the depth and the moment water arrives agree;
-      // where that cell has no level (the Castillo's mound) the site's own first flood level stands in
-      return { name: h.name, ground: h.ground_ft, floods: h.floods_at != null ? h.floods_at : s.floods };
-    });
-    pick = Math.max(0, sites.findIndex(function (s) { return s.name.indexOf("Castillo") === 0; }));
-    var asked = window.slrHash ? Number(window.slrHash.get().lv) : NaN;
-    level = asked >= 0 && asked <= 9 ? asked : 3;
-    build(); tiles(); words();
-    $("dp-level").addEventListener("input", function () { window.slrDots.setLevel(Number(this.value), "depth"); });
-    document.addEventListener("slr:level", function (e) { level = e.detail.ft; words(); });
-  }).catch(function (e) { console.warn("depth", e); });
+  window.slrNear(sec, function () {
+    Promise.all([window.slrJSON("figures/human.json"), window.slrDots.ready]).then(function (r) {
+      HUMAN = r[0];
+      var byName = {};
+      r[1].sites.forEach(function (s) { byName[s.name] = s; });
+      sites = HUMAN.sites.map(function (h) {
+        var s = byName[h.name] || {};
+        // the map's level at the sampled point itself, so the depth and the moment water arrives agree;
+        // where that cell has no level (the Castillo's mound) the site's own first flood level stands in
+        return { name: h.name, ground: h.ground_ft, floods: h.floods_at != null ? h.floods_at : s.floods };
+      });
+      pick = Math.max(0, sites.findIndex(function (s) { return s.name.indexOf("Castillo") === 0; }));
+      var asked = window.slrLevel != null ? window.slrLevel : window.slrHash ? Number(window.slrHash.get().lv) : NaN;
+      level = asked >= 0 && asked <= 9 ? asked : 3;
+      build(); tiles(); words();
+      $("dp-level").addEventListener("input", function () { window.slrDots.setLevel(Number(this.value), "depth"); });
+      document.addEventListener("slr:level", function (e) { level = e.detail.ft; words(); });
+    }).catch(function (e) { console.warn("depth", e); });
+  });
 })();

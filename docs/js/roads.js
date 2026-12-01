@@ -186,17 +186,19 @@
   input.addEventListener("input", function () { window.slrDots ? window.slrDots.setLevel(Number(input.value), "roads") : show(Number(input.value)); });
   document.addEventListener("slr:level", function (e) { if (e.detail.ft !== level) show(e.detail.ft); });
 
-  Promise.all([
-    fetch("figures/roads.json").then(function (r) { return r.json(); }),
-    fetch("figures/people.json").then(function (r) { return r.json(); }),
-    window.slrDots ? window.slrDots.ready : Promise.reject(new Error("no dots"))
-  ]).then(function (r) {
-    D = r[0]; model = r[2]; model.people = r[1].dots;
-    D.people_dots = r[1].dots.map(function (p) { return p[2]; });
-    G = RC.graph(D);
-    var asked = window.slrHash ? Number(window.slrHash.get().lv) : NaN;
-    if (asked >= 0 && asked <= 9) level = asked;
-    render();
-    if ("ResizeObserver" in window) new ResizeObserver(function () { if (D) render(); }).observe(wrap);
-  }).catch(function (e) { console.warn("roads", e); });
+  window.slrNear(root, function () {
+    Promise.all([
+      window.slrJSON("figures/roads.json"),
+      window.slrJSON("figures/people.json"),
+      window.slrDots ? window.slrDots.ready : Promise.reject(new Error("no dots"))
+    ]).then(function (r) {
+      D = r[0]; model = r[2]; model.people = r[1].dots;
+      D.people_dots = r[1].dots.map(function (p) { return p[2]; });
+      G = RC.graph(D);
+      var asked = window.slrLevel != null ? window.slrLevel : window.slrHash ? Number(window.slrHash.get().lv) : NaN;
+      if (asked >= 0 && asked <= 9) level = asked;
+      render();
+      if ("ResizeObserver" in window) new ResizeObserver(function () { if (D) render(); }).observe(wrap);
+    }).catch(function (e) { console.warn("roads", e); });
+  });
 })();

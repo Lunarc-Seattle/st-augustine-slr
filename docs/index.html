@@ -211,10 +211,10 @@
     <div class="cmp" id="cmp">
       <canvas id="cmp-scene" aria-hidden="true"></canvas>
       <div class="layer after-layer">
-        <div class="stills" id="cmp-stills"><img class="on" src="figures/compare/stage/7ft.webp" alt="The old town at +7 ft: aqua water between white buildings, landmarks in red" draggable="false"></div>
+        <div class="stills" id="cmp-stills"><img class="on" loading="lazy" src="figures/compare/stage/7ft.webp" alt="The old town at +7 ft: aqua water between white buildings, landmarks in red" draggable="false"></div>
       </div>
       <div class="layer before-layer">
-        <img class="before" src="figures/compare/stage/today.webp" alt="The old town today, dry streets between white buildings" draggable="false">
+        <img class="before" loading="lazy" src="figures/compare/stage/today.webp" alt="The old town today, dry streets between white buildings" draggable="false">
       </div>
       <span class="tag tag-before">TODAY</span>
       <span class="tag tag-after" id="cmp-tag">+7 FT</span>
@@ -517,16 +517,14 @@
   </footer>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="js/pdf-viewer.js"></script>
 <script src="js/dots.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="js/scene.js"></script>
 <script src="js/hero.js"></script>
 <script src="js/bench.js"></script>
 <script src="js/flood-core.js"></script>
 <script src="js/solver.js"></script>
 <script src="js/compare.js"></script>
+<script src="js/scene-loader.js"></script>
 <script src="js/record.js"></script>
 <script src="js/chronicle.js"></script>
 <script src="js/futures.js"></script>

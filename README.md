@@ -4,7 +4,7 @@
 
 ### [▶ Open the interactive maps](https://lunarc-seattle.github.io/st-augustine-slr/)
 
-Drag today against 1 to 9 ft, cut a section through the old town, tap any street to see when it floods.
+Set a sea level and read the city, watch a storm surge stepped live in your browser, scroll through every wave on record, and see who is flooded, who is cut off, and how deep the water stands.
 
 **How much of St. Augustine, Florida, the oldest continuously inhabited
 European-founded city in the continental U.S., goes under water at 1 to 9 ft of sea-level rise, and which historic
@@ -24,10 +24,12 @@ checks its own results.
 <sub>Looping previews above. Click either one for the 20-second 1080p MP4
 ([the rise](docs/media/st-augustine-rise.mp4) · [the page in use](docs/media/st-augustine-web.mp4)).</sub>
 
-**[Explore it on the interactive project page →](https://lunarc-seattle.github.io/st-augustine-slr/)** Drag today against
-any level from 1 to 9 ft, step through the rise, cut a section through the
-town, tap any spot to see when it floods, guess before you look, see when NOAA's
-scenarios reach each level, and browse the storms that have already come close.
+**[Explore it on the interactive project page →](https://lunarc-seattle.github.io/st-augustine-slr/)** Twelve sections,
+from the flood map to the people and roads it reaches: a simulator over the 10 m grid, a storm-surge
+solver running as C compiled to WebAssembly, a live 3D comparison, 128 years of tide-gauge records,
+every tsunami and surge on record, NOAA's 2022 scenarios as a range, census blocks, the road network,
+the water against a person, and a page that re-hashes its own data in your browser.
+[What each section shows](#the-project-page).
 
 > Years ago I studied sea-level rise in St. Augustine for my capstone project
 > at the University of Florida. The maps were drawn by hand, and the numbers
@@ -58,6 +60,31 @@ separately, so `slr` + `low` can differ from the total by 0.1.</sub>
   the ocean and NOAA reclassifies them as `slr`. By 9 ft, every low-lying area
   on city land is ocean-connected.
 
+## The project page
+
+[lunarc-seattle.github.io/st-augustine-slr](https://lunarc-seattle.github.io/st-augustine-slr/) is plain HTML, CSS and
+JavaScript on GitHub Pages: no framework, no build step. Every number on it is read from a file the pipeline wrote,
+and the page checks those files itself (section 11).
+
+| # | Section | What it answers | How |
+|---|---|---|---|
+| 01 | Simulator | What floods at each foot, and when does this street go under? | The NOAA layers baked into one 10 m grid (`floodmap-data.png`), drawn as a hex dot matrix; probe any cell |
+| 02 | Solver | How does a storm surge actually travel into town? | The local inertial shallow-water scheme (Bates et al. 2010), stepped live; one kernel in C compiled to a 1.7 KB WebAssembly module and its JavaScript twin on the same memory, benchmarked and diffed against each other |
+| 03 | Compare | What does the old town look like at +N ft? | A three.js scene built from the grid and 8,943 OSM footprints, split today vs. the chosen level |
+| 04 | Measured | Is the sea already rising here? | NOAA tide gauges since 1897: the trend refit NOAA's way (0.91 in/decade, as NOAA publishes; 2.6 since 2000), flood days a year, and a calendar of every day's high tide since 1990 |
+| 05 | Chronicle | What water has this coast actually seen? | Every tsunami (NOAA NCEI) and the largest surges (tide gauge + HURDAT2 tracks), measured, in order, on a globe drawn without a mapping library |
+| 06 | Futures | When does each map come true? | NOAA's 2022 scenarios on the same axis as the record, as a 17th–83rd percentile range carried through to the impacts |
+| 07 | People | Who lives on the ground that floods? | 2020 Census blocks (checked to sum to the city's own count) shared out over OSM homes by floor area |
+| 08 | Roads | Who stays dry but is cut off? | The drivable OSM network sampled every 5 m: reverse union-find for when each intersection loses its way out, Tarjan's bridges for the single roads that strand the most; close any road and it recomputes |
+| 09 | Depth | How deep is it, on a person? | USGS 3DEP ground at each landmark against the level, drawn at true scale beside a door, an adult, a child and a car |
+| 10 | Section | Where does the water stand across town? | East–west cross-sections from 3DEP elevations and the NOAA tide datum |
+| 11 | Under the hood | Can I trust these numbers? | A manifest of every file the page loads (its maker, inputs and SHA-256); the browser re-hashes them, draws the dependency graph and reads CI live |
+| 12 | Figures | — | The pipeline's publication figures as zoomable vector PDFs |
+
+Findings the page adds to the land numbers above, at +3 ft: **1,464 residents** whose home's ground floods (2,448 if
+people were spread evenly over land, which counts marsh), and **2,300 more** whose home stays dry but who can no longer
+drive out of the city.
+
 ## Engineering at a glance
 
 - **One command, reproducible.** `make run` downloads, analyses, checks and
@@ -72,9 +99,24 @@ separately, so `slr` + `low` can differ from the total by 0.1.</sub>
   `scenarios.yaml`. Adding a level needs no code change.
 - **Memory-aware I/O.** Layers are read straight out of a 290 MB zipped
   geopackage with a bounding-box filter, never extracting the 1.1 GB file.
+- **A numerical solver in the browser.** The storm surge is an explicit
+  finite-volume scheme on a staggered grid with a CFL time step. The same
+  kernel is C (freestanding, built with `zig cc` to wasm32) and JavaScript on
+  one `WebAssembly.Memory`; the page times both (WASM about 3x faster) and
+  diffs them (micrometres apart). Mass is conserved to about 1e-9.
+- **Checked against independent answers.** The solver settles on a
+  priority-flood steady state; its connectivity matches NOAA's sea-connected
+  layer on 91% of cells; the road BFS matches the Python union-find at every
+  level, and Tarjan's bridges match closing each road in turn; the tide trend
+  matches NOAA's published value; census blocks sum to the city's count.
+- **A page that verifies itself.** `docs/figures/manifest.json` records every
+  file the page loads; the browser re-hashes each with Web Crypto, and CI
+  fails if a page file changes without the manifest.
 
 Stack: Python, GeoPandas, Shapely, pyogrio/GDAL, pyproj, OSMnx, pandas,
-Matplotlib, pytest, GitHub Actions, GitHub Pages.
+Matplotlib, pytest; C and WebAssembly (zig), JavaScript, three.js, Node's test
+runner; GitHub Actions (lint, tests on Linux, macOS and Windows, a WASM
+rebuild that must match the committed binary), GitHub Pages.
 
 ## How it works
 
@@ -114,23 +156,9 @@ Percentages and flood levels are read from `outputs/land_loss.csv` and
 
 **[Drag to compare today with +1 to +9 ft on the project page →](https://lunarc-seattle.github.io/st-augustine-slr/#compare-title)**
 
-**The interactive project page.** Every number on it is read from files that
-`make covers` writes. Nothing is typed in by hand.
-
-| Section | What you can do | Data |
-|---|---|---|
-| Hero | The old town floods behind the title, a foot at a time | 2.5D renders, `land_loss_every_foot.csv` |
-| 01 Compare | Drag a divider between today and +1 to +9 ft; press play; tap a landmark ring for its card with a Library of Congress photo | `every_foot.py` (odd levels must equal `land_loss.csv`) |
-| 02 Rising | Step through six levels with Raise, arrow keys or a swipe; a "string of pearls" shows when low-lying ground at each landmark floods and when the sea itself arrives | NOAA `low` vs `slr` per landmark |
-| 03 Section | East-west sections through the Castillo and the Plaza, water rising on real ground | USGS 3DEP lidar, NOAA tide station 8720576 datum |
-| 04 Your spot | Tap anywhere for the first level that floods it; switch to a plan view of the water at any level; copy a link to that spot | first flood level per 10 m pixel |
-| 05 Land | Guess the share at +3 ft before the bars are revealed | `land_loss.csv` |
-| 06 When | The year each level arrives under NOAA's five 2022 scenarios; type a birth year to see your age then | Sweet et al. 2022, grid cell over the city |
-| 07 Storms | Every storm track within 100 km since 1851, by year and closest approach | NOAA HURDAT2 |
-| 08 Figures | The A4 maps and chart, zoomable as vector PDFs | `make run` |
-
-Links keep their state (`#ft=5`, `#spot=…`, `#water=4`), so a view can be shared.
-The storms are context only: storm surge is not modelled anywhere in this project.
+**The interactive project page** has twelve sections; [the table above](#the-project-page) says what each shows and how.
+Links keep their state (`#lv=3` for the sea level everywhere on the page, `#ft=5` for the comparison), so a view can
+be shared.
 
 <img src="docs/figures/st-augustine-plan.png" alt="Plan of St. Augustine with land newly flooded at +5 ft in aqua and seven coastal landmarks in red, beside a toned photo of Matanzas Bay from the Castillo" width="100%">
 
@@ -164,6 +192,9 @@ make test   # offline tests on a small fixture, with coverage (a few seconds)
 make lint   # ruff lint and format check, as in CI
 make docs   # copy the figures into docs/ for the README and project page
 make covers # cover GIF, poster, plan and the project page's data (scripts/covers/)
+make test-js  # the page's solver, road graph and manifest checks (Node 20+)
+make wasm     # rebuild docs/wasm/flood.wasm from flood.c (zig 0.17)
+make manifest # rebuild the page's manifest after changing a page data file
 make videos # the two 20 s MP4s in docs/media/ (needs ffmpeg and Playwright)
 ```
 
@@ -342,13 +373,18 @@ scripts/covers/         cover graphics and the project page's data (`make covers
 
 ## Future work
 
-- Model storm surge on top of the still-water levels. The project page shows
-  HURDAT2 storm tracks near the city, but only as context.
+- A storm-surge model fit for planning. The page's solver steps a surge over
+  ground known only to the foot, with one roughness and a fixed channel bed:
+  it shows how water travels, not a forecast. A real one needs the 1 m DEM,
+  bathymetry, tides and a calibrated hurricane wind field (ADCIRC-class).
+- Household income and age for the exposed blocks (ACS), which needs a
+  Census API key.
 
 ## License
 
 Code is under the [MIT License](LICENSE). The data are not covered by it:
-NOAA, USGS and U.S. Census data are U.S. Government works in the public domain, the
+NOAA (including the NCEI tsunami database and HURDAT2), USGS and U.S. Census data are U.S. Government works in the
+public domain, Natural Earth is public domain, the
 Library of Congress photos carry no known restrictions, and
 OpenStreetMap data are © OpenStreetMap contributors under the
 [ODbL](https://opendatacommons.org/licenses/odbl/). The figures that show

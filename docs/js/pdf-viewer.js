@@ -1,6 +1,12 @@
 (function () {
-  var lib = window.pdfjsLib;
-  if (lib) lib.GlobalWorkerOptions.workerSrc = "vendor/pdf.worker.min.js";
+  // pdf.js loads on the first "View vector PDF", not with the page
+  var PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js", libP = null;
+  function pdfjs() {
+    if (!libP) libP = window.pdfjsLib ? Promise.resolve(window.pdfjsLib) : new Promise(function (ok, no) {
+      var s = document.createElement("script"); s.src = PDFJS; s.onload = function () { ok(window.pdfjsLib); }; s.onerror = no; document.head.append(s);
+    }).then(function (lib) { lib.GlobalWorkerOptions.workerSrc = "vendor/pdf.worker.min.js"; return lib; });
+    return libP;
+  }
   var MAX_PIXELS = 24e6;  // keep big zooms of the 11.9 MB map inside canvas limits
 
   function el(tag, attrs, text) {
@@ -18,7 +24,6 @@
     var saveBtn = el("a", { class: "button", href: url, download: name }, "Download PDF");
     var status = el("span", { class: "status", role: "status" });
     actions.append(viewBtn, saveBtn, status);
-    if (!lib) { viewBtn.disabled = true; status.textContent = "The PDF viewer could not load. The image above is the same figure."; }
 
     var viewer = null, doc = null, zoom = 1, rendering = null;
 
@@ -76,7 +81,7 @@
       viewBtn.textContent = "Show image";
       viewBtn.setAttribute("aria-expanded", "true");
       status.textContent = "Loading " + name + "…";
-      lib.getDocument(url).promise.then(function (d) { doc = d; render(); })
+      pdfjs().then(function (lib) { return lib.getDocument(url).promise; }).then(function (d) { doc = d; render(); })
         .catch(function () { status.textContent = "This PDF could not be loaded. The image above is the same figure."; plate.querySelector(".sheet").hidden = false; });
     });
   });
