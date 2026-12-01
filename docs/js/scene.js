@@ -127,6 +127,14 @@
   var layer = document.createElement("div");
   layer.className = "scene-labels";
   box.appendChild(layer);
+  var hoverT = null, hoverCard = null;
+  function leave() {
+    clearTimeout(hoverT);
+    hoverT = setTimeout(function () {
+      if (hoverCard && hoverCard.isConnected && window.slrCardClose) window.slrCardClose();
+      hoverCard = null;
+    }, 260);
+  }
   function makeLabels(sites, size, byName) {
     sites.forEach(function (s) {
       var x = s.fx * size[0], north = (1 - s.fy) * size[1];
@@ -138,8 +146,23 @@
       var m = byName[s.name] || { name: s.name, floods_at: s.floods, sea_at: s.sea };
       el.addEventListener("click", function (e) {
         e.stopPropagation();
-        if (window.slrCard) window.slrCard(box, m, el._fx || 0.5, el._fy || 0.5);
+        clearTimeout(hoverT);
+        if (window.slrCard) { hoverCard = null; window.slrCard(layer, m, el._fx || 0.5, el._fy || 0.5, { up: 18, down: 34 }); }
       });
+      // with a mouse the card opens on hover and stays while the pointer is on the label or the card
+      el.addEventListener("pointerenter", function (e) {
+        if (e.pointerType !== "mouse" || !window.slrCard) return;
+        clearTimeout(hoverT);
+        hoverT = setTimeout(function () {
+          if (hoverCard && hoverCard.isConnected && hoverCard._for === el) return;
+          hoverCard = window.slrCard(layer, m, el._fx || 0.5, el._fy || 0.5, { hover: true, up: 18, down: 34 });  // clear of the label box
+          if (!hoverCard) return;
+          hoverCard._for = el;
+          hoverCard.addEventListener("pointerenter", function () { clearTimeout(hoverT); });
+          hoverCard.addEventListener("pointerleave", leave);
+        }, 120);
+      });
+      el.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") leave(); });
       layer.appendChild(el);
       labels.push({ el: el, site: s, ground: new THREE.Vector3(x, 0, -north), top: new THREE.Vector3(x, 260, -north) });
     });

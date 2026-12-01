@@ -43,12 +43,12 @@
   function closeCard() { if (openCard) { openCard.remove(); openCard = null; } }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeCard(); });
   document.addEventListener("pointerdown", function (e) {
-    if (openCard && !openCard.contains(e.target) && !(e.target.closest && e.target.closest(".hot, .spot-mark"))) closeCard();
+    if (openCard && !openCard.contains(e.target) && !(e.target.closest && e.target.closest(".hot, .spot-mark, .scene-lab"))) closeCard();
   });
 
   // frame: the picture the landmark sits on (fx, fy are fractions of it); the card goes into the
   // frame's section, so the picture's overflow clipping never cuts it off
-  window.slrCard = function (frame, m, fx, fy) {
+  window.slrCard = function (frame, m, fx, fy, opts) {
     var container = frame.closest("section") || frame.parentNode;
     closeCard();
     var p = PHOTOS[m.name];
@@ -69,15 +69,17 @@
     container.append(c);
     var cw = c.offsetWidth, ch = c.offsetHeight;
     var left = co.width < 520 ? (co.width - cw) / 2 : fx > 0.55 ? px - cw - 18 : px + 18;
-    var topY = fy > 0.5 ? py - ch - 18 : py + 18;
+    var topY = fy > 0.5 ? py - ch - 18 - ((opts && opts.up) || 0) : py + 18 + ((opts && opts.down) || 0);
     c.style.left = Math.max(0, Math.min(co.width - cw, left)) + "px";
     c.style.top = Math.max(0, topY) + "px";
     c.querySelector(".x").addEventListener("click", closeCard);
     var btn = c.querySelector(".see");
     if (btn) btn.addEventListener("click", function () { closeCard(); show(see); });
-    c.querySelector(".x").focus({ preventScroll: true });
+    if (!(opts && opts.hover)) c.querySelector(".x").focus({ preventScroll: true });
     openCard = c;
+    return c;
   };
+  window.slrCardClose = closeCard;
 
   var data = Promise.all([
     getJSON("figures/compare/levels.json"),
