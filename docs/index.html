@@ -15,36 +15,52 @@
 <meta property="og:image:height" content="628">
 <meta property="og:image:alt" content="2.5D view of St. Augustine's old town at +9 ft of sea-level rise: aqua water between white buildings, landmarks in red, 69.4% of the city's land newly under water">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,300;9..144,500&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="wrap">
-  <header class="hero">
-    <div class="hero-text">
-      <span class="eyebrow"><i class="pulse" aria-hidden="true"></i>St. Augustine, Florida · NOAA sea-level-rise scenarios</span>
-      <h1>St. Augustine <em>under rising water</em></h1>
-      <svg class="tide" viewBox="0 0 352 14" preserveAspectRatio="none" aria-hidden="true"><path d="M1 8c22-9 44-9 66 0s44 9 66 0 44-9 66 0 44 9 66 0 44-9 66 0" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
-      <p class="lede">At just 2 ft of sea-level rise, low-lying ground at the Castillo de San Marcos is already under water. At 3 ft, a fifth of the city's land floods beyond today's high-tide line, and the sea reaches the Plaza de la Constitución.</p>
-      <dl class="hero-stats">
-        <div><dt>+2 ft</dt><dd>the Castillo's low ground floods</dd></div>
-        <div><dt>21.5%</dt><dd>of city land under water at +3 ft</dd></div>
-        <div><dt>69.4%</dt><dd>of city land under water at +9 ft</dd></div>
-      </dl>
-      <div class="hero-actions">
-        <a class="hero-cue" href="#compare-title">Drag to compare <span aria-hidden="true">↓</span></a>
-        <a class="hero-link" href="https://github.com/Lunarc-Seattle/st-augustine-slr">Source on GitHub <span aria-hidden="true">↗</span></a>
-      </div>
-      <p class="meta">A reproducible Python pipeline built from NOAA, USGS, U.S. Census and OpenStreetMap data.</p>
+  <header class="hero" id="hero">
+    <!-- the same scene twice: dry above the waterline, refracted below it; JS moves the line with the slider -->
+    <div class="hero-layer hero-dry">
+      <canvas class="hero-map" id="hero-map" aria-hidden="true"></canvas>
+      <h1 class="hero-title"><span class="vh">St. Augustine under </span>Rising<br>water</h1>
     </div>
-    <figure class="hero-media" aria-hidden="true">
-      <div class="hero-frame">
-        <div class="stills" id="hero-stills"><img class="on" src="figures/compare/7ft.jpg" alt=""></div>
-        <span class="hero-coord">29.89° N · 81.31° W</span>
-        <div class="hero-badge" id="hero-badge" hidden><b id="hero-ft">Today</b><span id="hero-pct"></span><i class="hero-meter"><i></i></i></div>
+    <div class="hero-water" aria-hidden="true"></div>
+    <div class="hero-layer hero-wet" aria-hidden="true">
+      <canvas class="hero-map" id="hero-map-wet"></canvas>
+      <p class="hero-title">Rising<br>water</p>
+    </div>
+    <svg class="hero-wave" viewBox="0 0 2880 40" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="hero-glow" x="-5%" y="-200%" width="110%" height="500%"><feGaussianBlur stdDeviation="3"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M0 20c120-14 240-14 360 0s240 14 360 0 240-14 360 0 240 14 360 0 240-14 360 0 240 14 360 0 240-14 360 0 240 14 360 0V40H0z" fill="#0b3a45"/><path d="M0 20c120-14 240-14 360 0s240 14 360 0 240-14 360 0 240 14 360 0 240-14 360 0 240 14 360 0 240-14 360 0 240 14 360 0" fill="none" stroke="#5ee7f0" stroke-width="1.5" filter="url(#hero-glow)"/></svg>
+
+    <div class="hero-copy">
+      <span class="hero-eb">St. Augustine, Florida · NOAA scenarios 1–9 ft · 10 m grid</span>
+      <p class="hero-sub">Set the sea level. America's oldest city answers, cell by cell.</p>
+    </div>
+    <span class="hero-tag" id="hero-tag" aria-hidden="true">h = +3 ft</span>
+
+    <div class="hero-inst">
+      <div class="hero-inst-h"><label for="hero-level">Sea level above today's high tide</label><output id="hero-out" for="hero-level">+3<small> ft</small></output></div>
+      <div class="hero-track">
+        <input type="range" id="hero-level" min="0" max="9" step="1" value="3" aria-valuetext="3 feet">
+        <div class="hero-ticks" aria-hidden="true"><span style="--i:0">0</span><span style="--i:1">1</span><span style="--i:2">2</span><span style="--i:3">3</span><span style="--i:4">4</span><span style="--i:5">5</span><span style="--i:6">6</span><span style="--i:7">7</span><span style="--i:8">8</span><span style="--i:9">9</span></div>
       </div>
-      <figcaption>The old town, 2.5D view up the bayfront from the south · heights and water ×5</figcaption>
-    </figure>
+      <dl class="hero-ro" aria-live="polite">
+        <div><dt>Land under</dt><dd id="hero-pct">21.5<small>%</small></dd></div>
+        <div><dt>Landmarks</dt><dd id="hero-lm">4<small> / 4</small></dd></div>
+        <div><dt>NOAA Intermediate</dt><dd id="hero-year">~2089</dd></div>
+        <div><dt>New wet cells</dt><dd id="hero-cells">57,118</dd></div>
+      </dl>
+    </div>
+
+    <ul class="hero-legend" aria-label="Map key">
+      <li><i style="--c:#e6eef0"></i>Dry even at +9 ft</li>
+      <li><i style="--c:#6d8a90"></i>Floods at a higher level</li>
+      <li><i style="--c:#4fd1c5"></i>New water at this level</li>
+      <li><i style="--c:#ff7a59"></i>Under water today</li>
+      <li><i style="--c:#3a86a6"></i>Open water</li>
+    </ul>
+    <a class="hero-scroll" href="#compare-title"><span class="staff" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b id="hero-staff"></b></span>Scroll to raise the water</a>
   </header>
 
   <section class="compare" aria-labelledby="compare-title">
@@ -286,6 +302,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="js/pdf-viewer.js"></script>
+<script src="js/hero.js"></script>
 <script src="js/compare.js"></script>
 <script src="js/explore.js"></script>
 </body>

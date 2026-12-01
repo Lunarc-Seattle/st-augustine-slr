@@ -168,37 +168,6 @@
     }
   };
 
-  // ---- hero: the old town floods behind the title, a foot at a time ----
-  function hero() {
-    var holder = document.getElementById("hero-stills");
-    if (!holder) return;
-    var badge = document.getElementById("hero-badge");
-    var ftEl = document.getElementById("hero-ft"), pctEl = document.getElementById("hero-pct");
-    var seq = [0].concat(levels.map(function (l) { return l.ft; }));
-    function paint(f) {
-      fadeTo(holder, file(f), "");
-      var l = byFt(f);
-      ftEl.textContent = f === 0 ? "Today" : "+" + f + " ft";
-      pctEl.textContent = f === 0 ? "the old town at today's high tide"
-        : l && l.pct != null ? l.pct.toFixed(1) + "% of the city's land newly under water" : "";
-      badge.style.setProperty("--p", f === 0 || !l || l.pct == null ? 0 : l.pct / 100);
-      badge.hidden = false;
-    }
-    if (reduce) { paint(seq[seq.length - 1]); return; }
-    var i = 0, timer = null, visible = true;
-    function tick() {
-      paint(seq[i]);
-      var hold = seq[i] === 0 ? 500 : i === seq.length - 1 ? 4500 : 950;  // move at once, linger on +9 ft
-      i = (i + 1) % seq.length;
-      timer = setTimeout(function () { timer = null; if (visible && !document.hidden) tick(); }, hold);
-    }
-    new IntersectionObserver(function (es) {
-      visible = es[0].isIntersecting;
-      if (visible && !timer) tick();
-    }).observe(holder);
-    document.addEventListener("visibilitychange", function () { if (!document.hidden && visible && !timer) tick(); });
-  }
-
   // other sections (gauge, years, map, landmark cards) open a level here
   window.slrShow = function (ft) {
     var level = byFt(ft);
@@ -364,7 +333,6 @@
       box.querySelector(".before").src = src("today.jpg");
       build();
       hotspots();
-      hero();
       buildStory();
     })
     .catch(function () {
