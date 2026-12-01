@@ -122,30 +122,35 @@
   </section>
 
   <section class="compare" aria-labelledby="compare-title">
-    <div class="compare-head">
-      <span class="num">02 · Compare</span>
-      <h2 id="compare-title">Drag <em>today</em> against the rising sea</h2>
-      <p class="note">The old town today against the same streets after sea-level rise. Drag the handle (or focus it and use the arrow keys), pick a level, press play to watch the water rise a foot at a time, or tap a red ring for a landmark's story. 2.5D view up the bayfront from the south; heights and water exaggerated five times.</p>
+    <div class="cmp-top">
+      <div class="compare-head">
+        <span class="num">02 · Compare</span>
+        <h2 id="compare-title">Drag <em>today</em> against the rising sea</h2>
+        <p class="note">The old town today against the same streets after sea-level rise. Drag the handle (or focus it and use the arrow keys), pick a level, press play to watch the water rise a foot at a time, or tap a ring for a landmark's story. 2.5D view up the bayfront from the south; heights and water exaggerated five times.</p>
+      </div>
+      <div class="cmp-bar">
+        <button type="button" class="play" id="cmp-play" aria-pressed="false"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 0l9 5-9 5z"/></svg><span>Play 1–9 ft</span></button>
+        <div class="levels" role="group" aria-label="Sea-level rise shown on the right"></div>
+      </div>
     </div>
-    <div class="cmp-bar">
-      <button type="button" class="play" id="cmp-play" aria-pressed="false"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 0l9 5-9 5z"/></svg><span>Play 1–9 ft</span></button>
-      <div class="levels" role="group" aria-label="Sea-level rise shown on the right"></div>
-    </div>
+    <!-- the renders are printed on white; the stage lights them, and each layer multiplies its image onto that light -->
     <div class="cmp" id="cmp">
       <div class="layer after-layer">
         <div class="stills" id="cmp-stills"><img class="on" src="figures/compare/7ft.jpg" alt="The old town at +7 ft: aqua water between white buildings, landmarks in red" draggable="false"></div>
-        <div class="cap cap-after"><b id="cmp-cap-ft">+7 ft</b><span id="cmp-cap-pct">61.8% of the city's land newly under water</span></div>
       </div>
       <div class="layer before-layer">
         <img class="before" src="figures/compare/today.jpg" alt="The old town today, dry streets between white buildings" draggable="false">
-        <div class="cap cap-before"><b>Today</b><span>old town at mean higher high water</span></div>
       </div>
       <span class="tag tag-before">TODAY</span>
       <span class="tag tag-after" id="cmp-tag">+7 FT</span>
-      <div class="blade"><span class="knob"><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M0 7 7 1v12zM22 7l-7 6V1z" fill="#33393f"/></svg></span></div>
+      <div class="blade"><span class="knob"><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M0 7 7 1v12zM22 7l-7 6V1z" fill="currentColor"/></svg></span></div>
       <input type="range" min="0" max="100" step="0.5" value="50" id="cmp-range" aria-label="Divider position: left of it is today, right of it is the chosen sea-level rise">
     </div>
-    <p class="cmp-stat" id="cmp-stat" aria-live="polite"></p>
+    <div class="cmp-read">
+      <div class="cap cap-before"><b>Today</b><span>old town at mean higher high water</span></div>
+      <p class="cmp-stat" id="cmp-stat" aria-live="polite"></p>
+      <div class="cap cap-after"><b id="cmp-cap-ft">+7 ft</b><span id="cmp-cap-pct">61.8% of the city's land newly under water</span></div>
+    </div>
   </section>
 
   <section class="story" aria-labelledby="story-title" id="story" hidden>

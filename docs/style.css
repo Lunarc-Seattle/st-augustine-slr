@@ -210,56 +210,100 @@ code { font-family: var(--font-mono); font-size: 0.9em; }
   .seg-slr, .seg-low { transition: width 0.6s ease; }
 }
 
-/* Drag to compare: today (left) against a chosen level (right). The range input
-   covers the image, so mouse, touch and arrow keys all move the divider. */
-.compare { display: grid; gap: 1rem; position: relative; }
-.compare-head { display: grid; gap: 0.5rem; }
-/* level picker drawn as a tide staff: one track, the chosen mark filled vermilion */
+/* Drag to compare, on a lit stage. The section carries on the workbench's dark, then fades back to the page.
+   The renders are printed on white: each layer paints the stage's light and multiplies its image onto it,
+   so the white becomes light falling on a table instead of a pasted rectangle. The range input covers the
+   stage, so mouse, touch and arrow keys all move the divider. */
+.compare {
+  --c-ink: #eef5f5; --c-muted: #8fa5aa; --c-hair: rgba(255, 255, 255, 0.09); --c-cyan: #5ee7f0; --c-teal: #4fd1c5;
+  --stage: radial-gradient(120% 95% at 50% 38%, #f7fafa 0%, #e7eef0 55%, #c9d6da 100%);
+  position: relative; display: grid; gap: 1.6rem; grid-template-columns: minmax(0, 80rem); justify-content: center;
+  width: 100vw; margin-left: calc(50% - 50vw); margin-top: -3rem; color: var(--c-ink);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 3.5rem 10rem;
+  background: linear-gradient(#0a1013 0, #0a1013 calc(100% - 8.5rem), var(--bg) 100%);
+}
+.compare .num { color: var(--c-teal); }
+.compare h2 { font: 400 clamp(2rem, 3.6vw, 2.9rem)/1.05 Fraunces, var(--font-display); letter-spacing: -0.02em; }
+.compare h2 em { font-style: italic; font-weight: 300; color: var(--c-cyan); }
+.compare .note { color: var(--c-muted); max-width: 60ch; }
+.cmp-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.2rem 2rem; }
+.compare-head { display: grid; gap: 0.6rem; min-width: 0; }
+.cmp-bar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+.compare .play {
+  display: inline-flex; align-items: center; gap: 0.55rem; font: 600 0.85rem/1 var(--font-body);
+  background: var(--c-cyan); color: #061a20; border: 0; padding: 0.8rem 1.15rem; border-radius: 999px;
+  box-shadow: 0 6px 24px rgba(94, 231, 240, 0.25);
+}
+.compare .play:hover { opacity: 0.9; }
+.compare .play[aria-pressed="true"] { background: transparent; color: var(--c-cyan); box-shadow: inset 0 0 0 1px var(--c-cyan); }
+.compare .play svg { width: 0.75rem; height: 0.75rem; fill: currentColor; }
+/* level picker: a glass segment, the chosen level lit */
 .levels {
   display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; justify-self: start;
-  background: var(--surface); border: 1px solid var(--rule); border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid var(--c-hair); border-radius: 999px;
 }
-.levels button { font-family: var(--font-mono); border: 0; background: transparent; padding: 0.5rem 0.95rem; }
-.levels button:hover { background: var(--track); }
-.levels button[aria-pressed="true"] { background: var(--accent); color: #ffffff; }
-.levels .unit { align-self: center; padding: 0 0.75rem 0 0.25rem; font: 0.85rem/1 var(--font-mono); color: var(--muted); }
+.levels button { font: 0.8rem/1 var(--font-mono); color: var(--c-muted); border: 0; background: transparent; padding: 0.55rem 0.8rem; border-radius: 999px; }
+.levels button:hover { background: rgba(255, 255, 255, 0.06); color: var(--c-ink); }
+.levels button[aria-pressed="true"] { background: rgba(94, 231, 240, 0.16); color: #fff; box-shadow: inset 0 0 0 1px rgba(94, 231, 240, 0.45); }
+.levels .unit { align-self: center; padding: 0 0.7rem 0 0.2rem; font: 0.8rem/1 var(--font-mono); color: var(--c-muted); }
+.compare button:focus-visible { outline: 2px solid var(--c-cyan); outline-offset: 2px; }
+
 .cmp {
   --pos: 50%;
-  position: relative; aspect-ratio: 12 / 7; overflow: hidden; user-select: none;
-  background: #ffffff; border: 1px solid var(--rule); border-radius: 8px; box-shadow: var(--shadow);
+  position: relative; aspect-ratio: 12 / 7; overflow: hidden; user-select: none; border-radius: 26px;
+  background: var(--stage);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 50px 120px -30px rgba(94, 231, 240, 0.22), 0 30px 60px -20px rgba(0, 0, 0, 0.6);
 }
-.cmp .layer { position: absolute; inset: 0; }
+/* a soft vignette and a hairline of light along the top edge, like a lit table */
+.cmp::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; z-index: 2;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 80px rgba(20, 50, 60, 0.18);
+}
+.cmp .layer { position: absolute; inset: 0; background: var(--stage); isolation: isolate; }
 .cmp .before-layer { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
-.cmp img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
-/* captions live inside each layer, so dragging reveals the one for the side you are looking at */
-.cmp .cap {
-  position: absolute; bottom: 4%; display: grid; gap: 0.15rem; max-width: 46%;
-  font-family: var(--font-body); color: #33393f; pointer-events: none;
-}
-.cmp .cap b { font: 700 clamp(1.4rem, 4.2vw, 3rem)/1 var(--font-display); }
-.cmp .cap span { font-size: clamp(0.75rem, 1.6vw, 1rem); }
-.cmp .cap-before { left: 3.5%; }
-.cmp .cap-after { right: 3.5%; text-align: right; }
-.cmp .cap-after b { color: #0f6e7a; }
+.cmp img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; mix-blend-mode: multiply; }
 .cmp .blade {
-  position: absolute; top: 0; bottom: 0; left: var(--pos); width: 4px; margin-left: -2px;
-  background: #ffffff; box-shadow: 0 0 10px rgba(20, 40, 45, 0.45); pointer-events: none;
+  position: absolute; z-index: 3; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; pointer-events: none;
+  background: #0a1013; box-shadow: 0 0 0 1px rgba(94, 231, 240, 0.35), 0 0 18px rgba(94, 231, 240, 0.6);
 }
 .cmp .knob {
-  position: absolute; top: 50%; left: 50%; width: 46px; height: 46px; transform: translate(-50%, -50%);
-  border-radius: 50%; background: #ffffff; border: 2.5px solid var(--accent);
-  display: grid; place-items: center; box-shadow: 0 2px 10px rgba(20, 40, 45, 0.3);
+  position: absolute; top: 50%; left: 50%; width: 48px; height: 48px; transform: translate(-50%, -50%);
+  border-radius: 50%; background: #0a1013; color: var(--c-cyan); border: 1.5px solid var(--c-cyan);
+  display: grid; place-items: center; box-shadow: 0 0 0 6px rgba(94, 231, 240, 0.14), 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 .cmp .tag {
-  position: absolute; top: 12px; font: 600 0.75rem/1 var(--font-mono); letter-spacing: 0.08em;
-  color: #ffffff; padding: 0.45rem 0.6rem; border-radius: 4px; pointer-events: none;
+  position: absolute; z-index: 3; top: 16px; font: 500 0.7rem/1 var(--font-mono); letter-spacing: 0.14em;
+  color: #fff; padding: 0.55rem 0.75rem; border-radius: 999px; pointer-events: none;
+  background: rgba(10, 16, 19, 0.72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
 }
-.cmp .tag-before { left: 12px; background: #33393f; }
-.cmp .tag-after { right: 12px; background: var(--accent); }
+.cmp .tag-before { left: 16px; }
+.cmp .tag-after { right: 16px; color: var(--c-cyan); box-shadow: inset 0 0 0 1px rgba(94, 231, 240, 0.4); }
 .cmp input[type="range"] {
-  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize;
+  position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize;
 }
-.cmp:has(input:focus-visible) .knob { outline: 3px solid var(--focus); outline-offset: 3px; }
+.cmp:has(input:focus-visible) .knob { outline: 2px solid #fff; outline-offset: 4px; }
+/* readouts under the stage: today on the left, the chosen level on the right, the sentence between */
+.cmp-read { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; border-top: 1px solid var(--c-hair); padding-top: 1.1rem; }
+.cmp-read .cap { display: grid; gap: 0.3rem; min-width: 0; }
+.cmp-read .cap b { font: 300 clamp(1.8rem, 3vw, 2.6rem)/1 Fraunces, var(--font-display); letter-spacing: -0.02em; }
+.cmp-read .cap span { font: 0.72rem/1.45 var(--font-mono); color: var(--c-muted); letter-spacing: 0.04em; }
+.cmp-read .cap-after { text-align: right; }
+.cmp-read .cap-after b { color: var(--c-cyan); }
+.cmp-stat { font: 0.95rem/1.6 var(--font-body); color: #b9cdd1; max-width: none; min-height: 3.2em; text-align: center; }
+.cmp-stat b { font: 400 1.25rem/1 Fraunces, var(--font-display); color: #fff; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+  .compare { padding-block: 2.5rem 9rem; }
+  .cmp { border-radius: 16px; }
+  .cmp-read { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .cmp-stat { grid-column: 1 / -1; grid-row: 2; text-align: left; }
+}
+.play {
+  display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--font-mono);
+  background: var(--ink); color: var(--bg); border-color: var(--ink);
+}
+.play:hover { border-color: var(--ink); opacity: 0.88; }
+.play svg { width: 0.8rem; height: 0.8rem; fill: currentColor; }
 /* stacked stills that cross-fade when the level changes */
 .stills { position: absolute; inset: 0; }
 .stills img { opacity: 0; }
@@ -267,15 +311,6 @@ code { font-family: var(--font-mono); font-size: 0.9em; }
 @media (prefers-reduced-motion: no-preference) {
   .stills img { transition: opacity 0.45s ease; }
 }
-.cmp-bar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
-.play {
-  display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--font-mono);
-  background: var(--ink); color: var(--bg); border-color: var(--ink);
-}
-.play:hover { border-color: var(--ink); opacity: 0.88; }
-.play svg { width: 0.8rem; height: 0.8rem; fill: currentColor; }
-.cmp-stat { font-family: var(--font-display); font-size: 1.1rem; line-height: 1.7; min-height: 3.6em; }
-.cmp-stat b { font-size: 1.7rem; font-weight: 400; color: var(--accent); font-variant-numeric: tabular-nums; }
 
 /* Your spot: tap the map, read the first level that floods it */
 .spot { display: grid; gap: 1rem; position: relative; }
@@ -351,7 +386,7 @@ code { font-family: var(--font-mono); font-size: 0.9em; }
   border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); overflow: hidden;
   display: grid; font-size: 0.9rem;
 }
-.lm-card img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block; position: static; height: auto; }
+.lm-card img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block; position: static; height: auto; mix-blend-mode: normal; }
 .lm-card .body { padding: 0.8rem 0.9rem 0.9rem; display: grid; gap: 0.3rem; }
 .lm-card h3 { font-size: 1.15rem; padding-right: 1.6rem; }
 .lm-card .lm-when { color: var(--muted); }
