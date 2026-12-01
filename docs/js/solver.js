@@ -221,7 +221,7 @@
     }).join("");
     bars();
     plot();
-    if (probed) openProbe(probed[0], probed[1]);
+    if (probed) openProbe(probed[0], probed[1], probed[2]);
   }
 
   function bars() {
@@ -264,33 +264,58 @@
   }
 
   // ---- landmarks and the probe ----
+  pins.append(probe);  // the card is placed in map fractions, so it lives in the layer sized to the map
+  var pinned = false;
   function buildPins() {
     sites = model.sites.map(function (s) {
-      var b = document.createElement("span");
+      var b = document.createElement("button");
+      b.type = "button";
       b.className = "pin";
-      b.title = s.name;
+      b.setAttribute("aria-label", s.name);
       pins.append(b);
-      return { name: s.name, fx: s.fx, fy: s.fy, el: b, cells: [], at: null };
+      var site = { name: s.name, fx: s.fx, fy: s.fy, floods: s.floods, el: b, cells: [], at: null };
+      // hover or focus shows the card; a click keeps it open
+      b.addEventListener("pointerenter", function () { if (!pinned) openProbe(siteX(site), siteY(site), site); });
+      b.addEventListener("pointerleave", function () { if (!pinned) closeProbe(); });
+      b.addEventListener("focus", function () { if (!pinned) openProbe(siteX(site), siteY(site), site); });
+      b.addEventListener("blur", function () { if (!pinned) closeProbe(); });
+      b.addEventListener("click", function (e) { e.stopPropagation(); pinned = true; openProbe(siteX(site), siteY(site), site); });
+      return site;
     });
   }
-  function openProbe(fx, fy) {
+  function siteX(s) { return (s.fx * model.W - grid.ox) / grid.W; }
+  function siteY(s) { return (s.fy * model.H - grid.oy) / grid.H; }
+  function closeProbe() { probe.hidden = true; probed = null; pinned = false; }
+  // fx, fy: fractions of the map (the solver grid); site: a landmark, read over the cells around it
+  function openProbe(fx, fy, site) {
     var x = Math.floor(fx * grid.nx), y = Math.floor(fy * grid.ny);
-    if (x < 0 || y < 0 || x >= grid.nx || y >= grid.ny || !(grid.flags[y * grid.nx + x] & F.ACTIVE)) { probe.hidden = true; probed = null; return; }
+    if (x < 0 || y < 0 || x >= grid.nx || y >= grid.ny || !(grid.flags[y * grid.nx + x] & F.ACTIVE)) { closeProbe(); return; }
     var c = y * grid.nx + x, l = grid.lvl[c], fl = grid.flags[c], d = st.h[c], a = st.arrive[c];
-    $("svp-name").textContent = fl & F.SEA ? "Open water" : fl & F.WATER ? "Pond" : grid.dx + " m cell";
-    $("svp-z").textContent = l === -1 ? "water, bed set at −1 m" : l === 99 ? "ground above +9 ft" : "ground +" + (l - 0.5) + " ft · floods at " + ft(l) + " once settled";
-    $("svp-d").textContent = "depth " + (d > 0.005 ? d.toFixed(2) + " m" : "dry") + (a >= 0 && !(fl & F.WATER) ? " · first water " + clock(a) : "");
+    if (site) {
+      d = 0; a = site.at == null ? -1 : site.at;
+      site.cells.forEach(function (k) { if (st.h[k] > d) d = st.h[k]; });
+      $("svp-name").textContent = site.name;
+      $("svp-z").textContent = site.floods == null ? "dry on the maps even at +9 ft" : site.floods === 0 ? "already under water at today's high tide" : "on the maps it floods from " + ft(site.floods);
+      $("svp-d").textContent = a === 0 ? "wet before the storm · deepest " + d.toFixed(2) + " m" :
+        a > 0 ? "first water " + clock(a) + " · now " + (d > 0.005 ? d.toFixed(2) + " m deep" : "drained") :
+        "no water yet at " + clock(simT) + (surge < (site.floods == null ? 99 : site.floods) ? " · this surge stays below its level" : "");
+    } else {
+      $("svp-name").textContent = fl & F.SEA ? "Open water" : fl & F.WATER ? "Pond" : grid.dx + " m cell";
+      $("svp-z").textContent = l === -1 ? "water, bed set at −1 m" : l === 99 ? "ground above +9 ft" : "ground +" + (l - 0.5) + " ft · floods at " + ft(l) + " once settled";
+      $("svp-d").textContent = "depth " + (d > 0.005 ? d.toFixed(2) + " m" : "dry") + (a >= 0 && !(fl & F.WATER) ? " · first water " + clock(a) : "");
+    }
     probe.style.left = fx * 100 + "%"; probe.style.top = fy * 100 + "%";
     probe.classList.toggle("flip", fx > 0.55);
     probe.hidden = false;
-    probed = [fx, fy];
+    probed = [fx, fy, site];
   }
   map.addEventListener("click", function (e) {
     if (opt.view === "check") return;
     var r = map.getBoundingClientRect();
+    pinned = true;
     openProbe((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
   });
-  probe.querySelector(".probe-x").addEventListener("click", function () { probe.hidden = true; probed = null; });
+  probe.querySelector(".probe-x").addEventListener("click", closeProbe);
   function fit() {
     var r = stage.getBoundingClientRect(), k = Math.min(r.width / grid.W, r.height / grid.H);
     var w = Math.floor(grid.W * k), h = Math.floor(grid.H * k);

@@ -798,7 +798,8 @@ body { overflow-x: clip; }
 .lg-depth i { background: linear-gradient(90deg, #7af3f7, #2fc2d6, #1782a8, #0d4a7c, #0a2e5c); }
 .lg-arrive i { background: linear-gradient(90deg, #ffe08a, #ff9a5c, #e8546a, #a43d8f, #5b3a8c); }
 .sv-legend em { width: 9px; height: 9px; border-radius: 2px; background: var(--c); margin-left: 0.7rem; }
-.sv-vp .pin { width: 10px; height: 10px; margin: -5px 0 0 -5px; pointer-events: none; }
+.sv-vp .pin { width: 12px; height: 12px; margin: -6px 0 0 -6px; padding: 0; cursor: pointer; }
+.sv-vp .pin:hover, .sv-vp .pin:focus-visible { transform: scale(1.35); border-color: var(--b-cyan); }
 
 
 .sv-side .pn-h + * { margin-bottom: 1rem; }
