@@ -1202,3 +1202,77 @@ body { overflow-x: clip; }
 .sw.cal-na { background: none; box-shadow: inset 0 0 0 1px var(--rule); }
 .cal-read { font-size: 0.95rem; max-width: 72ch; }
 .cal-read b { font-family: var(--font-mono); font-weight: 500; }
+
+/* 05 · Chronicle (js/chronicle.js): a night band; the globe and the city stay put while the cards scroll.
+   Colours: storm surge blue, tsunami orange (the validated pair), on its own dark in both themes. */
+.chron {
+  --c-ink: #eef2f5; --c-muted: #9aa8b3; --c-faint: #5d6b76; --c-hair: rgba(255, 255, 255, 0.09);
+  --k-surge: #4f93ea; --k-tsu: #e26c3c;
+  --g-sea0: #06121c; --g-sea1: #0f2a3d; --g-grid: rgba(150, 190, 220, 0.09); --g-land: #1f2f38; --g-coast: rgba(190, 215, 230, 0.35);
+  --g-city: #ffffff; --g-rim: rgba(150, 200, 235, 0.35);
+  width: 100vw; margin-left: calc(50% - 50vw); color: var(--c-ink);
+  background: radial-gradient(60rem 40rem at 30% 30%, #0b1a26, transparent 70%), #05090d;
+}
+.ch-in { max-width: calc(76rem + 2 * clamp(20px, 5vw, 72px)); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 0 3rem;
+  padding: 0 max(clamp(20px, 5vw, 72px), env(safe-area-inset-right, 0px)) 0 max(clamp(20px, 5vw, 72px), env(safe-area-inset-left, 0px)); }
+.ch-stage { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; place-items: center; }
+.ch-globe { position: absolute; inset: 6vh 0 6vh 0; }
+.ch-globe canvas { display: block; }
+.ch-inset { position: absolute; right: 0; bottom: 6vh; margin: 0; width: clamp(9.5rem, 15vw, 13rem); padding: 0.6rem 0.6rem 0.5rem; border-radius: 12px;
+  background: rgba(8, 18, 26, 0.78); border: 1px solid var(--c-hair); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.ch-inset canvas { display: block; width: 100%; aspect-ratio: 820 / 1147; }
+.ch-inset figcaption { display: grid; gap: 0.1rem; margin-top: 0.4rem; font: 0.62rem/1.3 var(--font-mono); color: var(--c-muted); }
+.ch-inset figcaption b { font: 500 0.78rem var(--font-body); color: var(--c-ink); }
+.ch-flow { position: relative; z-index: 1; min-width: 0; }
+.ch-intro { min-height: 100vh; display: grid; align-content: center; gap: 1rem; padding: 10vh 0; }
+.chron .num { color: var(--k-tsu); }
+.chron h2 { font: 300 clamp(2.4rem, 4.8vw, 4rem)/1.02 Fraunces, var(--font-display); letter-spacing: -0.03em; color: #fff; }
+.chron h2 em { color: var(--k-surge); font-style: italic; }
+.ch-lede { font-size: 1.15rem; line-height: 1.6; color: #d6dee4; max-width: 34rem; }
+.ch-how { font-size: 0.88rem; line-height: 1.6; color: var(--c-muted); max-width: 34rem; }
+.ch-how .k-tsu, .ch-key .k-tsu { color: var(--k-tsu); }
+.ch-how .k-surge, .ch-key .k-surge { color: var(--k-surge); }
+.ch-scroll { font: 0.68rem var(--font-mono); letter-spacing: 0.2em; text-transform: uppercase; color: var(--c-faint); margin-top: 2rem; }
+.ch-scroll::after { content: ""; display: block; width: 1px; height: 3rem; margin-top: 0.6rem; background: linear-gradient(var(--c-faint), transparent); }
+.ch-cards { display: grid; gap: 0; }
+.ch-card { min-height: 78vh; display: grid; align-content: center; gap: 0.5rem; padding: 2rem 0; opacity: 0.28; transition: opacity 0.5s ease; }
+.ch-card.on { opacity: 1; }
+.ch-k { font: 500 0.68rem var(--font-mono); letter-spacing: 0.2em; text-transform: uppercase; color: var(--k-surge); }
+.ch-card.k-tsunami .ch-k, .ch-card.k-meteotsunami .ch-k { color: var(--k-tsu); }
+.ch-card h3 { font: 300 clamp(1.8rem, 3vw, 2.6rem)/1.05 Fraunces, var(--font-display); letter-spacing: -0.02em; }
+.ch-n { font: 500 1.05rem var(--font-body); color: #fff; }
+.ch-l { color: #c5d0d8; line-height: 1.6; max-width: 32rem; }
+.ch-big { display: grid; gap: 0.3rem; margin-top: 0.8rem; padding-top: 0.9rem; border-top: 1px solid var(--c-hair); max-width: 32rem; }
+.ch-h { font: 300 clamp(3.2rem, 6vw, 4.6rem)/1 Fraunces, var(--font-display); letter-spacing: -0.03em; color: var(--k-surge); }
+.ch-card.k-tsunami .ch-h, .ch-card.k-meteotsunami .ch-h { color: var(--k-tsu); }
+.ch-h small { font: 400 1.1rem var(--font-mono); color: var(--c-muted); margin-left: 0.3rem; letter-spacing: 0; }
+.ch-h.na { font-size: 1.6rem; color: var(--c-muted) !important; }
+.ch-big span { font-size: 0.85rem; color: var(--c-muted); line-height: 1.5; }
+.ch-x { font-size: 0.9rem; color: #c5d0d8; }
+.ch-x b { color: var(--k-tsu); font-family: var(--font-mono); font-weight: 500; }
+.ch-outro { min-height: 100vh; display: grid; align-content: center; gap: 1rem; padding: 12vh 0; }
+.ch-outro h3 { font: 300 2rem/1.1 Fraunces, var(--font-display); }
+.ch-key { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; font-size: 0.78rem; }
+.ch-key i { display: inline-block; width: 12px; height: 8px; border-radius: 2px; background: currentColor; margin-right: 0.4rem; }
+.ch-key .x i { opacity: 0.35; }
+.ch-rank { display: grid; gap: 0.45rem; }
+.rk { display: grid; grid-template-columns: 11rem minmax(0, 1fr) 5.4rem; gap: 0.7rem; align-items: center; font-size: 0.8rem; }
+.rk-n { color: #d6dee4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk-b { position: relative; height: 10px; }
+.rk-b i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 3px 3px 0; background: var(--k-surge); }
+.rk.k-tsunami .rk-b i, .rk.k-meteotsunami .rk-b i { background: var(--k-tsu); }
+.rk-b .rk-x { opacity: 0.35; }
+.rk-v { font: 0.76rem var(--font-mono); text-align: right; color: var(--c-muted); }
+.ch-note { font-size: 0.8rem; color: var(--c-muted); line-height: 1.6; max-width: 36rem; }
+@media (max-width: 900px) {
+  .ch-in { grid-template-columns: minmax(0, 1fr); }
+  .ch-stage { height: 52vh; height: 52svh; z-index: 0; }
+  .ch-flow { margin-top: -52vh; margin-top: -52svh; }
+  .ch-intro { min-height: 80vh; padding-top: 54vh; }
+  .ch-card { min-height: 70vh; padding: 52vh 0 2rem; opacity: 1; }
+  .ch-card > * { background: rgba(5, 9, 13, 0.82); }
+  .ch-card { background: linear-gradient(transparent 52vh, rgba(5, 9, 13, 0.92) 54vh); }
+  .ch-inset { width: 6.5rem; bottom: 1rem; }
+  .rk { grid-template-columns: 7.5rem minmax(0, 1fr) 4.6rem; }
+}
+@media (prefers-reduced-motion: reduce) { .ch-card { transition: none; } }

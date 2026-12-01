@@ -76,6 +76,7 @@ covers: venv
 	$(PY) scripts/covers/storms.py
 	$(PY) scripts/covers/tides.py
 	$(PY) scripts/covers/tides_daily.py
+	$(PY) scripts/covers/chronicle.py
 	$(PY) scripts/covers/people.py
 	$(PY) scripts/covers/roads.py
 	$(PY) scripts/covers/landmark_photos.py

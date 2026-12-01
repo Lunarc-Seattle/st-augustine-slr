@@ -54,6 +54,16 @@ SOURCES = {
         "glob": "frozen/osm_roads.meta.json",
         "url": "https://overpass-api.de/api/interpreter",
     },
+    "ncei": {
+        "label": "Tsunami run-ups and their sources",
+        "publisher": "NOAA NCEI Global Historical Tsunami Database",
+        "glob": "cache/chronicle/ncei_*.meta.json",
+    },
+    "naturalearth": {
+        "label": "World land, 1:110m",
+        "publisher": "Natural Earth",
+        "glob": "cache/chronicle/ne_*.meta.json",
+    },
     "hurdat2": {
         "label": "Atlantic hurricane tracks",
         "publisher": "NOAA NHC HURDAT2",
@@ -110,6 +120,11 @@ STEPS = {
         "writes": ["figures/scene/ground.png", "figures/scene/buildings.json"],
     },
     "tides": {"run": "scripts/covers/tides.py", "reads": ["coops", "hurdat2"], "writes": ["figures/tides.json"]},
+    "chronicle": {
+        "run": "scripts/covers/chronicle.py",
+        "reads": ["ncei", "tides", "hurdat2", "naturalearth"],
+        "writes": ["figures/chronicle.json"],
+    },
     "tides_daily": {
         "run": "scripts/covers/tides_daily.py",
         "reads": ["coops", "tides"],

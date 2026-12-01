@@ -1,6 +1,6 @@
 {
- "built_utc": "2026-12-01T23:18:47+00:00",
- "commit": "61c868c766f5e4080b526feb2fdd89444b72c0f3",
+ "built_utc": "2026-12-01T23:38:40+00:00",
+ "commit": "dc7e2262f9665213439488636ecd16666ea9e662",
  "repo": "Lunarc-Seattle/st-augustine-slr",
  "sources": [
   {
@@ -60,6 +60,34 @@
      "osm_roads_nodes.geojson": "2bac05def54cb3f8b4ab546558b0813e7583803d089bee21a19de6b3334c0a7c",
      "osm_roads_edges.geojson": "772ded3a96cd8572ff3d725ad8ecc634bce2438541f354dca1f5991404d07423"
     }
+   ]
+  },
+  {
+   "id": "ncei",
+   "label": "Tsunami run-ups and their sources",
+   "publisher": "NOAA NCEI Global Historical Tsunami Database",
+   "files": 7,
+   "url": "https://www.ngdc.noaa.gov/hazel/hazard-service/api/v1/tsunamis/events/1765",
+   "fetched": "2026-12-01",
+   "sha256": [
+    "f81aabea02f6281c3f9282b7a85cf9ab40e65b04b6c9d31812beffcaa337ff25",
+    "85195cac72a529c528b939ef5c01f44d549791dabd7903e1b2e5f3f8fbb82a09",
+    "2e7fcba399e06276e0f3eab8c9aa0aa355145119718ad24356ee8f23c49d8fa7",
+    "68276c1e9f251feef34660ab5a4fde84cf186d2242832819a829053233b0c537",
+    "b353d4de68f58b88432f7269ced3e3639d312ec16ba84d538c2c04558fd27787",
+    "395237f67c77fac4e130a62ff2552271edc8f141a5e15a80b74b933501f05f18",
+    "7227d355b7c78d7585f1b7d4c0298fbb392a715e45db5239925b4655a8385db3"
+   ]
+  },
+  {
+   "id": "naturalearth",
+   "label": "World land, 1:110m",
+   "publisher": "Natural Earth",
+   "files": 1,
+   "url": "https://naciscdn.org/naturalearth/110m/physical/ne_110m_land.zip",
+   "fetched": "2026-12-01",
+   "sha256": [
+    "1926c621afd6ac67c3f36639bb1236134a48d82226dc675d3e3df53d02d2a3de"
    ]
   },
   {
@@ -238,6 +266,16 @@
    ]
   },
   {
+   "id": "chronicle",
+   "run": "scripts/covers/chronicle.py",
+   "reads": [
+    "ncei",
+    "tides",
+    "hurdat2",
+    "naturalearth"
+   ]
+  },
+  {
    "id": "tides_daily",
    "run": "scripts/covers/tides_daily.py",
    "reads": [
@@ -386,6 +424,15 @@
    ]
   },
   {
+   "path": "figures/chronicle.json",
+   "bytes": 48101,
+   "sha256": "a2fa3dbb172b578f3c1885b1bac460e19a99f11e2281605e7387813595accc7c",
+   "step": "chronicle",
+   "used_by": [
+    "js/chronicle.js"
+   ]
+  },
+  {
    "path": "figures/tide_days.json",
    "bytes": 51218,
    "sha256": "24265ad8469ec1b863d4ab2118c482d6a69b7486612cf8083435d39d90d97f9f",
@@ -462,6 +509,10 @@
   }
  ],
  "modules": [
+  {
+   "path": "js/chronicle.js",
+   "bytes": 15026
+  },
   {
    "path": "js/compare.js",
    "bytes": 15350

@@ -1,4 +1,4 @@
-// 04 · Measured and 06 · People: the two sections that are not the flood scenarios.
+// 04 · Measured and 07 · People: the two sections that are not the flood scenarios.
 // Measured reads figures/tides.json (scripts/covers/tides.py): NOAA gauges, trends, flood days, storm peaks.
 // People reads figures/people.json (scripts/covers/people.py): 2020 Census blocks shared out over buildings.
 // Charts are plain SVG with a hover layer; colours come from the sections' CSS tokens so dark mode follows.
