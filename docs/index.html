@@ -60,12 +60,70 @@
       <li><i style="--c:#ff7a59"></i>Under water today</li>
       <li><i style="--c:#3a86a6"></i>Open water</li>
     </ul>
-    <a class="hero-scroll" href="#compare-title"><span class="staff" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b id="hero-staff"></b></span>Scroll to raise the water</a>
+    <a class="hero-scroll" href="#bench-title"><span class="staff" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b id="hero-staff"></b></span>Scroll to raise the water</a>
   </header>
+
+  <section class="bench" id="bench" aria-labelledby="bench-title">
+    <div class="bench-in">
+      <div class="bench-top">
+        <div class="bench-head">
+          <span class="num">01 · Simulator</span>
+          <h2 id="bench-title">Set a sea level. <em>Read the city.</em></h2>
+          <p class="note">Pick a level, switch layers, or click anywhere on the map to probe a 10 m cell: the first sea level that floods it and the level at which the open sea reaches it.</p>
+        </div>
+        <div class="bench-act">
+          <span class="pill" id="bench-ver"><i aria-hidden="true"></i>loading data</span>
+          <button type="button" class="pill" id="bench-share">Copy link</button>
+          <button type="button" class="run" id="bench-run" aria-pressed="false">Run sweep 1–9 ft</button>
+        </div>
+      </div>
+      <div class="bench-wb">
+        <div class="pn bench-left">
+          <h3 class="pn-h">Scenario <span>% of land</span></h3>
+          <div class="lv-list" id="bench-levels" role="group" aria-label="Sea level"></div>
+          <h3 class="pn-h">Layers</h3>
+          <div class="layers" id="bench-layers" role="group" aria-label="Map layers">
+            <button type="button" data-layer="new" aria-pressed="true"><i style="--c:#4fd1c5"></i>New water</button>
+            <button type="button" data-layer="today" aria-pressed="true"><i style="--c:#ff7a59"></i>Under water today</button>
+            <button type="button" data-layer="later" aria-pressed="true"><i style="--c:#6d8a90"></i>Floods later</button>
+            <button type="button" data-layer="sites" aria-pressed="true"><i style="--c:#5ee7f0"></i>Landmarks</button>
+          </div>
+        </div>
+        <div class="pn bench-vp">
+          <div class="vp-h"><span id="bench-cap">Plan view · +3 ft · UTM 17N</span>
+            <div class="seg" role="group" aria-label="View"><button type="button" data-view="plan" aria-pressed="true">Plan</button><button type="button" data-view="iso" aria-pressed="false">2.5D</button></div>
+          </div>
+          <div class="vp-stage" id="bench-stage">
+            <canvas id="bench-map" role="img" aria-label="Dot map of St. Augustine at the chosen sea level"></canvas>
+            <img class="vp-iso" id="bench-iso" alt="" hidden>
+            <div class="vp-pins" id="bench-pins"></div>
+            <div class="probe" id="bench-probe" hidden aria-live="polite"><button type="button" class="probe-x" aria-label="Close probe">×</button><b id="probe-name"></b><span id="probe-xy"></span><em id="probe-a"></em><em id="probe-b"></em></div>
+          </div>
+          <div class="vp-scale" id="bench-scale"><i></i>1 km</div>
+          <div class="vp-north" aria-hidden="true"><svg width="10" height="14" viewBox="0 0 10 14"><path d="M5 0l5 14-5-4-5 4z" fill="currentColor"/></svg>N</div>
+        </div>
+        <div class="pn bench-right">
+          <h3 class="pn-h">Sea level <span>above MHHW</span></h3>
+          <output class="big" id="bench-out" for="bench-level">+3<small>ft</small></output>
+          <input type="range" id="bench-level" min="0" max="9" step="1" value="3" aria-label="Sea level above today's high tide, feet">
+          <h3 class="pn-h">Result</h3>
+          <dl class="res">
+            <div><dt>Land under</dt><dd id="res-pct" class="c">21.5%</dd></div>
+            <div><dt>New wet cells</dt><dd id="res-cells">57,118</dd></div>
+            <div><dt>Under water today</dt><dd id="res-today">5.68 km²</dd></div>
+            <div><dt>Landmarks reached</dt><dd id="res-sites">–</dd></div>
+          </dl>
+          <h3 class="pn-h">Sweep 0–9 ft <span>% of land</span></h3>
+          <svg class="sweep" id="bench-sweep" viewBox="0 0 260 96" role="img" aria-label="Share of land under water at each level"></svg>
+        </div>
+      </div>
+      <div class="bench-status"><span id="bench-stat"><b>●</b> loading</span><span id="bench-mesh"></span></div>
+    </div>
+  </section>
 
   <section class="compare" aria-labelledby="compare-title">
     <div class="compare-head">
-      <span class="num">01 · Compare</span>
+      <span class="num">02 · Compare</span>
       <h2 id="compare-title">Drag <em>today</em> against the rising sea</h2>
       <p class="note">The old town today against the same streets after sea-level rise. Drag the handle (or focus it and use the arrow keys), pick a level, press play to watch the water rise a foot at a time, or tap a red ring for a landmark's story. 2.5D view up the bayfront from the south; heights and water exaggerated five times.</p>
     </div>
@@ -92,7 +150,7 @@
 
   <section class="story" aria-labelledby="story-title" id="story" hidden>
     <div class="compare-head">
-      <span class="num">02 · Rising</span>
+      <span class="num">03 · Rising</span>
       <h2 id="story-title">Raise the water, <em>one step at a time</em></h2>
       <p class="note">Press <b>Raise</b>, tap the picture, or use the arrow keys: six steps from today to +9 ft. Each card says how much of the city goes under and which landmarks the water reaches, from the same tables as the rest of the page.</p>
     </div>
@@ -121,7 +179,7 @@
 
   <section class="cut" aria-labelledby="cut-title" id="cut" hidden>
     <div class="compare-head">
-      <span class="num">03 · Section</span>
+      <span class="num">04 · Section</span>
       <h2 id="cut-title">Cut through the town: <em>where the water stands</em></h2>
       <p class="note">An east–west section, as a landscape architect would draw it: real ground from USGS 3DEP lidar, today's high tide from the NOAA tide gauge in the Matanzas River, and the water at each level coloured the way NOAA's flood layers classify it.</p>
     </div>
@@ -137,7 +195,7 @@
 
   <section class="spot" aria-labelledby="spot-title" id="spot" hidden>
     <div class="compare-head">
-      <span class="num">04 · Your spot</span>
+      <span class="num">05 · Your spot</span>
       <h2 id="spot-title">Tap anywhere: <em>when does it go under?</em></h2>
       <p class="note">Every patch of city land, coloured by the first level from 1 to 9 ft that floods it. Tap a street you know, or a red landmark ring. The map is 10 m per pixel, so treat a single building as approximate.</p>
     </div>
@@ -174,7 +232,7 @@
 
   <section class="gauge" aria-labelledby="gauge-title">
     <div class="gauge-head">
-      <span class="num">05 · Land</span>
+      <span class="num">06 · Land</span>
       <h2 id="gauge-title">New inundation by <em>sea-level rise</em></h2>
       <p class="note">Share of the city's 24.63 km² of land that floods at each level, not counting the 5.68 km² (mostly tidal marsh) already below today's mean higher high water. Click a level to see it in the comparison.</p>
     </div>
@@ -210,7 +268,7 @@
 
   <section class="when" aria-labelledby="when-title" id="when" hidden>
     <div class="compare-head">
-      <span class="num">06 · When</span>
+      <span class="num">07 · When</span>
       <h2 id="when-title">When could the water <em>get this high?</em></h2>
       <p class="note">NOAA's 2022 sea-level-rise scenarios for the one-degree cell over St. Augustine. Pick a scenario: each dot marks the year a level is reached (median), the band is the 17th–83rd percentile range. Click a level to see it in the comparison.</p>
     </div>
@@ -227,7 +285,7 @@
 
   <section class="storms" aria-labelledby="storms-title" id="storms" hidden>
     <div class="compare-head">
-      <span class="num">07 · Storms</span>
+      <span class="num">08 · Storms</span>
       <h2 id="storms-title">Storms that have <em>already come close</em></h2>
       <p class="note" id="storms-note"></p>
     </div>
@@ -242,7 +300,7 @@
 
   <section class="plates" aria-labelledby="plates-title">
     <div class="compare-head">
-      <span class="num">08 · Figures</span>
+      <span class="num">09 · Figures</span>
       <h2 id="plates-title">Maps and charts, <em>in vector</em></h2>
     </div>
     <article class="plate" data-pdf="pdf/fig1_inundation_small_multiples.pdf">
@@ -302,7 +360,9 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="js/pdf-viewer.js"></script>
+<script src="js/dots.js"></script>
 <script src="js/hero.js"></script>
+<script src="js/bench.js"></script>
 <script src="js/compare.js"></script>
 <script src="js/explore.js"></script>
 </body>

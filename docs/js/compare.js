@@ -149,9 +149,9 @@
     if (byFt(asked)) window.slrShow(asked);  // a shared link opens on its level
   }
 
-  // shareable state in the URL: #ft=5 (comparison level), #spot=fx,fy (map pin), #water=4 (plan view)
+  // shareable state in the URL: #ft=5 (comparison level), #spot=fx,fy (map pin), #water=4 (plan view), #lv=3 (simulator)
   window.slrHash = {
-    keys: ["ft", "spot", "water"],
+    keys: ["ft", "spot", "water", "lv"],
     get: function () {
       var o = {}, keys = this.keys;
       location.hash.replace(/^#/, "").split("&").forEach(function (kv) {
