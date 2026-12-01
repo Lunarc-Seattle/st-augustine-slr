@@ -34,9 +34,13 @@
 
   // ---- the chart: 1900-2150, measured then projected ----
   var svg = $("fu-chart"), W, H = 340, m = { l: 40, r: 120, t: 14, b: 26 }, X0 = 1897, X1 = 2150, YMIN = -1.5, YMAX = 9.5;
+  var labels = { "Intermediate-Low": "Int.-Low", "Intermediate": "Int.", "Intermediate-High": "Int.-High" };
   var x, y, marker, mDots = [], tip = $("fu-tip");
   function build() {
-    W = Math.max(560, Math.round(svg.parentNode.clientWidth));
+    // drawn at the box's own width so its text stays legible on a phone; narrow boxes get short scenario names
+    W = Math.max(300, Math.round(svg.parentNode.clientWidth));
+    var narrow = W < 560;
+    m.r = narrow ? 64 : 120; m.l = narrow ? 30 : 40; H = narrow ? 300 : 340;
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     svg.innerHTML = "";
     x = function (v) { return m.l + (v - X0) / (X1 - X0) * (W - m.l - m.r); };
@@ -49,7 +53,7 @@
     [1900, 1950, 2000, 2050, 2100, 2150].forEach(function (v) { el("text", { x: x(v), y: H - 8, "text-anchor": "middle" }, g).textContent = v; });
     el("line", { x1: x(2025), x2: x(2025), y1: m.t, y2: H - m.b, "class": "fu-now" }, svg);
     el("text", { x: x(2025) + 5, y: m.t + 10, "class": "rc-lab" }, svg).textContent = "now";
-    el("text", { x: m.l + 4, y: y(9) - 5, "class": "rc-lab" }, svg).textContent = "ft above today's high tide · the maps stop at +9";
+    el("text", { x: m.l + 4, y: y(9) - 5, "class": "rc-lab" }, svg).textContent = narrow ? "ft above today's high tide" : "ft above today's high tide · the maps stop at +9";
     var clip = el("clipPath", { id: "fu-clip" }, el("defs", {}, svg));
     el("rect", { x: m.l, y: y(YMAX), width: W - m.l - m.r, height: y(YMIN) - y(YMAX) }, clip);
     var plot = el("g", { "clip-path": "url(#fu-clip)" }, svg);
@@ -66,7 +70,7 @@
       var bb = band(s), endY = bb.mid[bb.mid.length - 1], ly, lx;
       if (endY <= YMAX) { lx = x(X1) + 6; ly = y(endY) + 3; } else { var c = crossing(Y.years, bb.mid, YMAX); lx = x(c) + 4; ly = y(YMAX) + 10; }
       var t = el("text", { x: lx, y: ly, "class": "fu-name" + (s === scen ? " on" : "") }, svg);
-      t.textContent = s;
+      t.textContent = narrow ? labels[s] || s : s;
     });
     // the record: Fernandina's annual mean on the same base, in feet
     var fern = T.stations[0], ep = fern.annual.filter(function (a) { return a.year >= 1983 && a.year <= 2001; });

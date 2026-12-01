@@ -1209,3 +1209,19 @@ body { overflow-x: clip; }
   .toc a span { max-width: none; opacity: 1; font-size: 0.85rem; }
 }
 @media (prefers-reduced-motion: reduce) { .toc, .toc a span { transition: none; } }
+/* the calendar keeps its day cells legible on a phone by scrolling sideways inside its own box */
+.cal-box { overflow-x: auto; overscroll-behavior-x: contain; }
+@media (max-width: 560px) {
+  .fa, .fa-scale { grid-template-columns: 2.8rem minmax(0, 1fr) 6.4rem; gap: 0.5rem; }
+  .fa-v { white-space: normal; line-height: 1.25; }
+  .fa-v small { display: block; }
+}
+/* full-bleed bands never widen the page, whatever a child does at phone width */
+.bench, .chron, .hood { overflow-x: clip; }
+@media (max-width: 560px) {
+  .hood-t th:nth-child(4), .hood-t td:nth-child(4) { display: none; }  /* the hash prefix: the tick says it matched */
+  .hood-h { flex-wrap: wrap; }
+}
+/* the depth scene is drawn to scale in feet: on a phone it keeps its width and scrolls rather than shrink its words */
+.dp-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
+@media (max-width: 560px) { .dp-stage { width: 640px; max-width: none; } }

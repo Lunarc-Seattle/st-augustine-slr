@@ -271,7 +271,7 @@
     var maxFlood = Math.max.apply(null, flood);
     var geo = {};
     function draw() {
-      var W = Math.max(520, box.clientWidth), dpr = Math.min(2, window.devicePixelRatio || 1), H = TOP + n * ROW + 4;
+      var W = Math.max(520, box.clientWidth), dpr  // under 520 px the box scrolls (style.css .cal-box) = Math.min(2, window.devicePixelRatio || 1), H = TOP + n * ROW + 4;
       cv.style.width = W + "px"; cv.style.height = H + "px"; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       var cx = cv.getContext("2d"), cw = (W - LAB - BAR - 12) / 366;
       cx.setTransform(dpr, 0, 0, dpr, 0, 0);
