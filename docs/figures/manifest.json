@@ -1,6 +1,6 @@
 {
- "built_utc": "2026-12-01T22:56:21+00:00",
- "commit": "ead3e79fb5a692d2ecdd5c3961e53e90b2a16feb",
+ "built_utc": "2026-12-01T23:00:36+00:00",
+ "commit": "b1d94f62e2518c03a2d731dbd9679f2d905cb100",
  "repo": "Lunarc-Seattle/st-augustine-slr",
  "sources": [
   {
@@ -281,7 +281,8 @@
    "step": "years",
    "used_by": [
     "js/dots.js",
-    "js/explore.js"
+    "js/explore.js",
+    "js/futures.js"
    ]
   },
   {
@@ -326,6 +327,7 @@
    "sha256": "34c020e8ec7cc5a7dcc10ea03ee14c93ca1a6b6cf9e3d9b4c4fea7b37ce428ad",
    "step": "tides",
    "used_by": [
+    "js/futures.js",
     "js/record.js"
    ]
   },
@@ -335,6 +337,7 @@
    "sha256": "6a9c675229a417c44a8cd79510c47c9909d055d0bf33013d186747efad577110",
    "step": "people",
    "used_by": [
+    "js/futures.js",
     "js/record.js",
     "js/roads.js"
    ]
@@ -345,6 +348,7 @@
    "sha256": "9d828a6673df5bdd4f6685ddbfb02367425d2c64911d75d9b6bb4d96e148235b",
    "step": "roads",
    "used_by": [
+    "js/futures.js",
     "js/roads.js"
    ]
   },
@@ -399,12 +403,16 @@
    "bytes": 35990
   },
   {
+   "path": "js/futures.js",
+   "bytes": 12659
+  },
+  {
    "path": "js/record.js",
    "bytes": 18787
   },
   {
    "path": "js/roads.js",
-   "bytes": 11704
+   "bytes": 11729
   },
   {
    "path": "js/scene.js",
@@ -445,6 +453,8 @@
    "tests/js/flood_core.test.mjs::the C kernel (WASM) and the JS kernel agree step for step",
    "tests/js/flood_core.test.mjs::mass is conserved: the volume gained equals the volume in from the sea",
    "tests/js/flood_core.test.mjs::the time-stepped storm settles on the priority-flood steady state",
+   "tests/js/futures.test.mjs::median crossing years match years.json to the year (years.py works in cm, the page in ft)",
+   "tests/js/futures.test.mjs::interpolation passes through the file's decades and the band stays ordered",
    "tests/js/page_manifest.test.mjs::every page file matches its manifest hash (rebuild with make manifest)",
    "tests/js/page_manifest.test.mjs::every file a page module loads is in the manifest, and the graph is closed",
    "tests/js/roads_core.test.mjs::BFS in the browser matches the Python union-find at every level",

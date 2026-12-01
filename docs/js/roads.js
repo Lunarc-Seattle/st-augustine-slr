@@ -1,4 +1,4 @@
-// 06 · Roads: dry homes on a road network that floods (figures/roads.json from scripts/covers/roads.py).
+// 07 · Roads: dry homes on a road network that floods (figures/roads.json from scripts/covers/roads.py).
 // Connectivity and the weakest links are recomputed here (js/roads-core.js) whenever the level changes or the
 // reader closes a road: a BFS for who still gets out, Tarjan's bridges for which single road strands the most.
 (function () {

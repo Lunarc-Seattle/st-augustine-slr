@@ -254,9 +254,39 @@
     </div>
   </section>
 
+  <section class="rec futures" id="futures" aria-labelledby="futures-title">
+    <div class="rec-head">
+      <span class="num">05 · Futures</span>
+      <h2 id="futures-title">When does each map come true? <em>A range, not a date.</em></h2>
+      <p class="note">The measured record and NOAA's 2022 scenarios on one axis, both above the 1983–2001 average that every map here is drawn from. No one knows which scenario the world is on, and NOAA gives none of them a probability, so pick one; the band is its 17th to 83rd percentile. Drag along the future to pick a year, and the range is carried through to the people and roads below.</p>
+    </div>
+    <div class="fu-bar">
+      <div class="seg-l" id="fu-scen" role="group" aria-label="NOAA 2022 scenario"></div>
+      <label class="fu-yl"><span class="eyebrow">Year</span><input type="range" id="fu-year" min="2025" max="2150" step="5" value="2070" aria-label="Year"></label>
+    </div>
+    <figure class="rc">
+      <div class="rc-box"><svg id="fu-chart" class="rc-svg" role="img" aria-label="Measured sea level at Fernandina Beach since 1897 and NOAA's 2022 scenarios to 2150, in feet above the 1983 to 2001 average"></svg><div class="rc-tip" id="fu-tip" hidden></div></div>
+    </figure>
+    <div class="rc-two">
+      <div class="fu-year">
+        <p class="fu-head"><span id="fu-yr">2070</span><output id="fu-sea">–</output></p>
+        <p class="rc-note" id="fu-range"></p>
+        <table class="fu-t" id="fu-impact"></table>
+        <button type="button" class="pill-btn" id="fu-go">Show the maps</button>
+        <p class="rc-note">A map is a whole foot: a year's low, median and high each count as the deepest map they fully reach. The impact numbers are those maps' own (06 · People, 07 · Roads).</p>
+      </div>
+      <figure class="rc">
+        <figcaption><h3>When each map arrives</h3><span class="rc-key"><span><i class="sw fa-key-r"></i>17th–83rd percentile</span><span><i class="sw fa-key-m"></i>median</span></span></figcaption>
+        <div class="fa-list" id="fu-arrive" role="group" aria-label="Years each level is reached under the chosen scenario"></div>
+        <div class="fa-scale" aria-hidden="true"><span></span><span class="fa-ticks"><i style="left:0">2020</i><i style="left:23.08%">2050</i><i style="left:61.54%">2100</i><i style="left:100%">2150</i></span><span></span></div>
+        <p class="rc-note">Under the chosen scenario. Years between the file's decades are interpolated, so read them as "around".</p>
+      </figure>
+    </div>
+  </section>
+
   <section class="rec people" id="people" aria-labelledby="people-title">
     <div class="rec-head">
-      <span class="num">05 · People</span>
+      <span class="num">06 · People</span>
       <h2 id="people-title">Land is not people. <em>Count who lives there.</em></h2>
       <p class="note">The share of land under water says little about who is affected: much of it is marsh. These are the 2020 Census counts for every block in the city, placed on the buildings they live in. One dot is ten residents; a dot turns blue when the ground under its home floods.</p>
     </div>
@@ -285,7 +315,7 @@
 
   <section class="rec roads" id="roads" aria-labelledby="roads-title">
     <div class="rec-head">
-      <span class="num">06 · Roads</span>
+      <span class="num">07 · Roads</span>
       <h2 id="roads-title">A dry house can still be <em>cut off.</em></h2>
       <p class="note">Every drivable road in OpenStreetMap, checked every 5 m along its centreline against the flood map: a road is cut once 10 m of it is under water, ankle-deep at most, and six inches stalls a car. Orange dots are residents whose home stays dry but who can no longer drive out of the city. Hover a road for when it floods; click it to close it and see who that strands.</p>
     </div>
@@ -325,7 +355,7 @@
     <div class="hood-in">
       <div class="hood-top">
         <div class="rec-head">
-          <span class="num">07 · Under the hood</span>
+          <span class="num">08 · Under the hood</span>
           <h2 id="hood-title">Every number here is traced, <em>and checked in your browser.</em></h2>
           <p class="note">One manifest (<code>scripts/covers/page_manifest.py</code>) records where each file this page loads came from and its SHA-256. Below, the graph is drawn from it, your browser re-hashes every file it was sent, and the latest CI run is read live from GitHub.</p>
         </div>
@@ -362,7 +392,7 @@
 
   <section class="story" aria-labelledby="story-title" id="story" hidden>
     <div class="compare-head">
-      <span class="num">08 · Rising</span>
+      <span class="num">09 · Rising</span>
       <h2 id="story-title">Raise the water, <em>one step at a time</em></h2>
       <p class="note">Press <b>Raise</b>, tap the picture, or use the arrow keys: six steps from today to +9 ft. Each card says how much of the city goes under and which landmarks the water reaches, from the same tables as the rest of the page.</p>
     </div>
@@ -391,7 +421,7 @@
 
   <section class="cut" aria-labelledby="cut-title" id="cut" hidden>
     <div class="compare-head">
-      <span class="num">09 · Section</span>
+      <span class="num">10 · Section</span>
       <h2 id="cut-title">Cut through the town: <em>where the water stands</em></h2>
       <p class="note">An east–west section, as a landscape architect would draw it: real ground from USGS 3DEP lidar, today's high tide from the NOAA tide gauge in the Matanzas River, and the water at each level coloured the way NOAA's flood layers classify it.</p>
     </div>
@@ -407,7 +437,7 @@
 
   <section class="spot" aria-labelledby="spot-title" id="spot" hidden>
     <div class="compare-head">
-      <span class="num">10 · Your spot</span>
+      <span class="num">11 · Your spot</span>
       <h2 id="spot-title">Tap anywhere: <em>when does it go under?</em></h2>
       <p class="note">Every patch of city land, coloured by the first level from 1 to 9 ft that floods it. Tap a street you know, or a red landmark ring. The map is 10 m per pixel, so treat a single building as approximate.</p>
     </div>
@@ -444,7 +474,7 @@
 
   <section class="gauge" aria-labelledby="gauge-title">
     <div class="gauge-head">
-      <span class="num">11 · Land</span>
+      <span class="num">12 · Land</span>
       <h2 id="gauge-title">New inundation by <em>sea-level rise</em></h2>
       <p class="note">Share of the city's 24.63 km² of land that floods at each level, not counting the 5.68 km² (mostly tidal marsh) already below today's mean higher high water. Click a level to see it in the comparison.</p>
     </div>
@@ -480,7 +510,7 @@
 
   <section class="when" aria-labelledby="when-title" id="when" hidden>
     <div class="compare-head">
-      <span class="num">12 · When</span>
+      <span class="num">13 · When</span>
       <h2 id="when-title">When could the water <em>get this high?</em></h2>
       <p class="note">NOAA's 2022 sea-level-rise scenarios for the one-degree cell over St. Augustine. Pick a scenario: each dot marks the year a level is reached (median), the band is the 17th–83rd percentile range. Click a level to see it in the comparison.</p>
     </div>
@@ -497,7 +527,7 @@
 
   <section class="storms" aria-labelledby="storms-title" id="storms" hidden>
     <div class="compare-head">
-      <span class="num">13 · Storms</span>
+      <span class="num">14 · Storms</span>
       <h2 id="storms-title">Storms that have <em>already come close</em></h2>
       <p class="note" id="storms-note"></p>
     </div>
@@ -512,7 +542,7 @@
 
   <section class="plates" aria-labelledby="plates-title">
     <div class="compare-head">
-      <span class="num">14 · Figures</span>
+      <span class="num">15 · Figures</span>
       <h2 id="plates-title">Maps and charts, <em>in vector</em></h2>
     </div>
     <article class="plate" data-pdf="pdf/fig1_inundation_small_multiples.pdf">
@@ -581,6 +611,7 @@
 <script src="js/solver.js"></script>
 <script src="js/compare.js"></script>
 <script src="js/record.js"></script>
+<script src="js/futures.js"></script>
 <script src="js/roads-core.js"></script>
 <script src="js/roads.js"></script>
 <script src="js/hood.js"></script>
