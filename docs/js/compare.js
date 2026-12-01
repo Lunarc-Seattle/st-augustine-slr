@@ -181,6 +181,7 @@
       ftEl.textContent = f === 0 ? "Today" : "+" + f + " ft";
       pctEl.textContent = f === 0 ? "the old town at today's high tide"
         : l && l.pct != null ? l.pct.toFixed(1) + "% of the city's land newly under water" : "";
+      badge.style.setProperty("--p", f === 0 || !l || l.pct == null ? 0 : l.pct / 100);
       badge.hidden = false;
     }
     if (reduce) { paint(seq[seq.length - 1]); return; }

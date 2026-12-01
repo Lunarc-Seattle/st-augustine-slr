@@ -21,18 +21,30 @@
 <body>
 <div class="wrap">
   <header class="hero">
-    <div class="hero-media" aria-hidden="true">
-      <div class="stills" id="hero-stills"><img class="on" src="figures/compare/7ft.jpg" alt=""></div>
-      <div class="hero-badge" id="hero-badge" hidden><b id="hero-ft">Today</b><span id="hero-pct"></span></div>
-    </div>
     <div class="hero-text">
-      <span class="eyebrow">St. Augustine, Florida · NOAA SLR scenarios above MHHW</span>
+      <span class="eyebrow"><i class="pulse" aria-hidden="true"></i>St. Augustine, Florida · NOAA sea-level-rise scenarios</span>
       <h1>St. Augustine <em>under rising water</em></h1>
       <svg class="tide" viewBox="0 0 352 14" preserveAspectRatio="none" aria-hidden="true"><path d="M1 8c22-9 44-9 66 0s44 9 66 0 44-9 66 0 44 9 66 0 44-9 66 0" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
       <p class="lede">At just 2 ft of sea-level rise, low-lying ground at the Castillo de San Marcos is already under water. At 3 ft, a fifth of the city's land floods beyond today's high-tide line, and the sea reaches the Plaza de la Constitución.</p>
-      <p class="meta">A reproducible pipeline built from NOAA, U.S. Census and OpenStreetMap data. Source code: <a href="https://github.com/Lunarc-Seattle/st-augustine-slr">github.com/Lunarc-Seattle/st-augustine-slr</a></p>
-      <a class="hero-cue" href="#compare-title">Drag to compare <span aria-hidden="true">↓</span></a>
+      <dl class="hero-stats">
+        <div><dt>+2 ft</dt><dd>the Castillo's low ground floods</dd></div>
+        <div><dt>21.5%</dt><dd>of city land under water at +3 ft</dd></div>
+        <div><dt>69.4%</dt><dd>of city land under water at +9 ft</dd></div>
+      </dl>
+      <div class="hero-actions">
+        <a class="hero-cue" href="#compare-title">Drag to compare <span aria-hidden="true">↓</span></a>
+        <a class="hero-link" href="https://github.com/Lunarc-Seattle/st-augustine-slr">Source on GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="meta">A reproducible Python pipeline built from NOAA, USGS, U.S. Census and OpenStreetMap data.</p>
     </div>
+    <figure class="hero-media" aria-hidden="true">
+      <div class="hero-frame">
+        <div class="stills" id="hero-stills"><img class="on" src="figures/compare/7ft.jpg" alt=""></div>
+        <span class="hero-coord">29.89° N · 81.31° W</span>
+        <div class="hero-badge" id="hero-badge" hidden><b id="hero-ft">Today</b><span id="hero-pct"></span><i class="hero-meter"><i></i></i></div>
+      </div>
+      <figcaption>The old town, 2.5D view up the bayfront from the south · heights and water ×5</figcaption>
+    </figure>
   </header>
 
   <section class="compare" aria-labelledby="compare-title">
