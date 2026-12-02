@@ -37,17 +37,28 @@
     "  if (r < 1.5) return 1.0;",
     "  if (r > 9.5 && r < 19.5 && r - 10.0 <= L && L > 0.0) return 1.0;",
     "  return 0.0; }",
-    // bilinear blend of the four nearest cells, sharpened: smooth shorelines from a 10 m grid
-    "float wet(vec2 w, float L) { vec2 p = w / 10.0 - 0.5; vec2 i = floor(p), f = p - i;",
+    // shorelines from a 10 m grid: a bilinear blend of the four nearest cells, averaged over a 2 x 2 cell
+    // neighbourhood (four blends half a cell apart), then sharpened. The wider kernel turns the grid's
+    // staircase into smooth diagonals and curves, where one blend alone leaves rounded steps.
+    "float wetB(vec2 w, float L) { vec2 p = w / 10.0 - 0.5; vec2 i = floor(p), f = p - i;",
     "  float a = wetAt(i, L), b = wetAt(i + vec2(1, 0), L), c = wetAt(i + vec2(0, 1), L), d = wetAt(i + vec2(1, 1), L);",
-    "  return smoothstep(0.3, 0.7, mix(mix(a, b, f.x), mix(c, d, f.x), f.y)); }",
+    "  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y); }",
+    "float wet(vec2 w, float L) {",
+    "  float s = wetB(w + vec2(-5.0, -5.0), L) + wetB(w + vec2(5.0, -5.0), L) + wetB(w + vec2(-5.0, 5.0), L) + wetB(w + vec2(5.0, 5.0), L);",
+    "  return smoothstep(0.32, 0.68, s * 0.25); }",
     "float freshAt1(vec2 p) { float r = cell(p).r; return r > 10.5 && r < 19.5 ? 1.0 : 0.0; }",
-    "float freshAt(vec2 w) { vec2 p = w / 10.0 - 0.5; vec2 i = floor(p), f = p - i;",
+    "float freshB(vec2 w) { vec2 p = w / 10.0 - 0.5; vec2 i = floor(p), f = p - i;",
     "  return mix(mix(freshAt1(i), freshAt1(i + vec2(1, 0)), f.x), mix(freshAt1(i + vec2(0, 1)), freshAt1(i + vec2(1, 1)), f.x), f.y); }",
+    "float freshAt(vec2 w) {",
+    "  float s = freshB(w + vec2(-5.0, -5.0)) + freshB(w + vec2(5.0, -5.0)) + freshB(w + vec2(-5.0, 5.0)) + freshB(w + vec2(5.0, 5.0));",
+    "  return smoothstep(0.15, 0.85, s * 0.25); }",
     "float landAt(vec2 p) { vec3 c = cell(p); return c.r < 0.5 ? (c.b > 200.0 ? 1.0 : 0.0) : (c.r < 1.5 ? 0.0 : 1.0); }",
-    "float land(vec2 w) { vec2 p = w / 10.0 - 0.5; vec2 i = floor(p), f = p - i;",
+    "float landB(vec2 w) { vec2 p = w / 10.0 - 0.5; vec2 i = floor(p), f = p - i;",
     "  float a = landAt(i), b = landAt(i + vec2(1, 0)), c = landAt(i + vec2(0, 1)), d = landAt(i + vec2(1, 1));",
-    "  return smoothstep(0.3, 0.7, mix(mix(a, b, f.x), mix(c, d, f.x), f.y)); }"
+    "  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y); }",
+    "float land(vec2 w) {",
+    "  float s = landB(w + vec2(-5.0, -5.0)) + landB(w + vec2(5.0, -5.0)) + landB(w + vec2(-5.0, 5.0)) + landB(w + vec2(5.0, 5.0));",
+    "  return smoothstep(0.32, 0.68, s * 0.25); }"
   ].join("\n");
   // world x = metres east of the grid's west edge; world z = -(metres north of its south edge). Texture row 0 is north.
   var VERT_PLANE = [
@@ -184,8 +195,33 @@
       l.el.style.transform = "translate(" + sx.toFixed(1) + "px," + sy.toFixed(1) + "px)";
       l.el.style.setProperty("--stem", Math.max(0, Math.min(90, gy - sy)).toFixed(1) + "px");
       l.el.classList.toggle("wet", wetNow);
-      l.el.querySelector("em").textContent = l.site.floods == null ? "dry at +9 ft" : l.site.floods === 0 ? "wet today" : (wetNow ? "under water · " : "floods at ") + "+" + l.site.floods + " ft";
+      var txt = l.site.floods == null ? "dry at +9 ft" : l.site.floods === 0 ? "wet today" : (wetNow ? "under water · " : "floods at ") + "+" + l.site.floods + " ft";
+      if (txt !== l.txt) { l.txt = txt; l.el.querySelector("em").textContent = txt; l.bw = 0; }  // re-measure only when it changes
       l.el._fx = sx / w; l.el._fy = sy / h;
+      l.sx = sx; l.sy = sy;
+    });
+    declutter();
+  }
+  // keep the labels legible on a narrow frame: a box that would run off the right of the picture opens to the
+  // left of its dot, and one that would overlap a label nearer the camera folds to its dot (it still opens the card)
+  function declutter() {
+    var lr = layer.getBoundingClientRect(), br = box.getBoundingClientRect();
+    var left = br.left - lr.left + 6, right = br.right - lr.left - 6, placed = [];
+    labels.slice().filter(function (l) { return !l.el.hidden; }).sort(function (a, b) { return b.sy - a.sy; }).forEach(function (l) {
+      var t = l.el.querySelector(".t");
+      if (!l.bw) { l.el.classList.remove("dot", "flip"); l.bw = t.offsetWidth; l.bh = t.offsetHeight; }
+      // try the right of the dot, then the left; keep the first that fits the frame and meets no placed label
+      var y0 = l.sy - 15, pick = null;
+      [false, true].some(function (flip) {
+        var x0 = flip ? l.sx - 15 - l.bw : l.sx + 15, r = { x0: x0, y0: y0, x1: x0 + l.bw, y1: y0 + l.bh, flip: flip };
+        if (r.x0 < left || r.x1 > right) return false;
+        if (placed.some(function (q) { return r.x0 < q.x1 && q.x0 < r.x1 && r.y0 < q.y1 && q.y0 < r.y1; })) return false;  // the boxes carry their own padding: touching is fine
+        pick = r;
+        return true;
+      });
+      l.el.classList.toggle("flip", !!(pick && pick.flip));
+      l.el.classList.toggle("dot", !pick);
+      if (pick) placed.push(pick);
     });
   }
 

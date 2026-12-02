@@ -1225,3 +1225,8 @@ body { overflow-x: clip; }
 /* the depth scene is drawn to scale in feet: on a phone it keeps its width and scrolls rather than shrink its words */
 .dp-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
 @media (max-width: 560px) { .dp-stage { width: 640px; max-width: none; } }
+/* the 3D labels make room for each other (scene.js declutter): open to the left near the right edge, fold to the dot on a clash */
+.scene-lab.flip .t { left: auto; right: 15px; }
+.scene-lab.dot .t { visibility: hidden; }
+.scene-lab.dot:hover .t, .scene-lab.dot:focus-visible .t { visibility: visible; z-index: 2; }
+@media (max-width: 560px) { .scene-lab em { display: none; } }  /* names only on a phone, so more of them fit; the card has the rest */
