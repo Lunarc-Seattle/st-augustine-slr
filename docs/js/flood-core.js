@@ -1,4 +1,4 @@
-// The numerical core of 02 · Solver, with no DOM so Node can test it (scripts/test_flood_core.mjs).
+// The numerical core of 03 · Solver, with no DOM so Node can test it (scripts/test_flood_core.mjs).
 //
 // - build(): the solver grid from floodmap-data.png's codes. Elevation is only known to the foot (a cell coded
 //   "floods at +L ft" lies between L-1 and L ft above today's high tide), so it sits at L - 0.5 ft.

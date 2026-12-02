@@ -1,4 +1,4 @@
-// 02 · Solver: a storm surge stepped in the browser on the flood map's grid (js/flood-core.js).
+// 03 · Solver: a storm surge stepped in the browser on the flood map's grid (js/flood-core.js).
 // The C kernel (wasm/flood.c) and its JavaScript twin share one WebAssembly memory, so the engine can be
 // switched mid-run, timed side by side and diffed. The map shows depth, arrival time, or the check against NOAA.
 (function () {

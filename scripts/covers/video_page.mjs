@@ -109,12 +109,12 @@ const scenes = [
   `__dir.wait(2300)`, `__dir.slide('#hero-level', 6, 1300)`, `__dir.wait(400)`,
   // 01 workbench: a few feet of the sweep, then stop and leave the page at +4 ft
   ...go('#bench', 0, 1000), `__dir.click('#bench-run')`, `__dir.wait(2300)`, `__dir.click('#bench-run')`, `window.slrDots.setLevel(4, 'video')`,
-  // 02 solver: the storm runs as it comes into view; switch to arrival time
-  ...go('#solver', 0, 1000), `__dir.wait(1300)`, `__dir.click('#solver .seg[data-k=view] [data-v=arrive]')`, `__dir.wait(1200)`,
-  // 03 compare: drag the divider across the 3D scene
-  ...go('#compare', 20, 1000), `__dir.wait(500)`, `__dir.slide('#cmp-range', 24, 1100)`, `__dir.slide('#cmp-range', 70, 1300)`,
-  // 05 chronicle: Matthew's track to the city
+  // 02 chronicle: Matthew's track to the city
   ...go('#chronicle', 0, 1100), `__dir.need('.ch-card[data-i="8"]')`, `__dir.scrollTo('.ch-card[data-i="8"]', 220, 1000)`, `__dir.wait(2100)`,
+  // 03 solver: the storm runs as it comes into view; switch to arrival time
+  ...go('#solver', 0, 1000), `__dir.wait(1300)`, `__dir.click('#solver .seg[data-k=view] [data-v=arrive]')`, `__dir.wait(1200)`,
+  // 04 compare: drag the divider across the 3D scene
+  ...go('#compare', 20, 1000), `__dir.wait(500)`, `__dir.slide('#cmp-range', 24, 1100)`, `__dir.slide('#cmp-range', 70, 1300)`,
   // 08 roads: close the weakest link and watch who is stranded
   ...go('#roads', 10, 1100), `__dir.wait(400)`, `__dir.click('#rd-weak li:first-child button')`, `__dir.wait(1400)`,
   // 09 depth: raise the water on a person

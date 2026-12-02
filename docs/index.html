@@ -122,11 +122,37 @@
     </div>
   </section>
 
+  <section class="chron" id="chronicle" aria-labelledby="chronicle-title">
+    <div class="ch-in">
+      <div class="ch-stage" aria-hidden="true">
+        <div class="ch-globe"><canvas id="ch-globe"></canvas></div>
+        <figure class="ch-inset"><canvas id="ch-city"></canvas><figcaption><b>St. Augustine</b><span id="ch-city-cap">today's high tide</span></figcaption></figure>
+      </div>
+      <div class="ch-flow">
+        <header class="ch-intro" id="ch-intro">
+          <span class="num">02 · Chronicle</span>
+          <h2 id="chronicle-title">Every wave on record <em>at this coast.</em></h2>
+          <p class="ch-lede">Tsunamis have reached this shore: from an earthquake in South Carolina, two in the Caribbean, the Sumatra quake of 2004 and the Tonga eruption of 2022, and once a wave pushed up by a line of storms. Hurricanes have brought far more water. Scroll through both, in the order they came.</p>
+          <p class="ch-how"><span class="k-tsu">Tsunami</span> heights are how high a wave ran up the beach, for seconds. <span class="k-surge">Storm surge</span> heights are still water at the Fernandina Beach gauge, above today's high tide, for hours. Both are measured, neither is modelled: NOAA's tsunami database and its tide gauge, with tracks from NOAA's HURDAT2.</p>
+          <p class="ch-scroll" aria-hidden="true">Scroll</p>
+        </header>
+        <div class="ch-cards" id="ch-cards"></div>
+        <footer class="ch-outro" id="ch-outro">
+          <h3>Every measured height, side by side</h3>
+          <div class="ch-key"><span class="k-surge"><i></i>storm surge, still water above MHHW</span><span class="k-tsu"><i></i>tsunami run-up, nearest report</span><span class="k-tsu x"><i></i>highest run-up in reach</span></div>
+          <div class="ch-rank" id="ch-rank"></div>
+          <p class="ch-note" id="ch-none"></p>
+          <p class="ch-note">The tallest bar is a wave of seconds on a beach 80 km south; the surges stood for hours across the whole city. The sea-level rise in the maps on this page is water that does not go back out.</p>
+        </footer>
+      </div>
+    </div>
+  </section>
+
   <section class="bench solver" id="solver" aria-labelledby="solver-title">
     <div class="bench-in">
       <div class="bench-top">
         <div class="bench-head">
-          <span class="num">02 · Solver</span>
+          <span class="num">03 · Solver</span>
           <h2 id="solver-title">Let the sea in. <em>Watch it travel.</em></h2>
           <p class="note">The other views show where the water stands once it settles. This one solves how it gets there: a storm surge rising over an hour, stepped through the shallow-water equations on the same 10 m grid, live in your browser. The kernel is C compiled to WebAssembly, with a JavaScript twin on the same memory: switch engines mid-run, benchmark them, and check the result against NOAA.</p>
         </div>
@@ -199,7 +225,7 @@
   <section class="compare" aria-labelledby="compare-title">
     <div class="cmp-top">
       <div class="compare-head">
-        <span class="num">03 · Compare</span>
+        <span class="num">04 · Compare</span>
         <h2 id="compare-title">Drag <em>today</em> against the rising sea</h2>
         <p class="note">The old town today against the same streets after sea-level rise. Drag the handle (or focus it and use the arrow keys), pick a level, press play to watch the water rise a foot at a time, or tap a ring for a landmark's story. 2.5D view up the bayfront from the south; heights and water exaggerated five times.</p>
       </div>
@@ -231,9 +257,9 @@
 
   <section class="rec" id="measured" aria-labelledby="measured-title">
     <div class="rec-head">
-      <span class="num">04 · Measured</span>
+      <span class="num">05 · Measured</span>
       <h2 id="measured-title">The water is already rising. <em>Here is the record.</em></h2>
-      <p class="note">Everything above is a scenario. This is what NOAA's tide gauges have measured at the two long records nearest the city: Fernandina Beach (since 1897, 90 km north) and Mayport (55 km north). St. Augustine's own gauge ran only 1992–2002. Heights are above mean higher high water, the same datum as every map on this page.</p>
+      <p class="note">The simulator, the solver and the comparison above are scenarios. This is what NOAA's tide gauges have measured at the two long records nearest the city: Fernandina Beach (since 1897, 90 km north) and Mayport (55 km north). St. Augustine's own gauge ran only 1992–2002. Heights are above mean higher high water, the same datum as every map on this page.</p>
     </div>
     <div class="facts rec-facts" id="rec-facts"></div>
     <figure class="rc">
@@ -259,32 +285,6 @@
       <p class="cal-read" id="cal-read"></p>
       <p class="rc-note" id="cal-note"></p>
     </figure>
-  </section>
-
-  <section class="chron" id="chronicle" aria-labelledby="chronicle-title">
-    <div class="ch-in">
-      <div class="ch-stage" aria-hidden="true">
-        <div class="ch-globe"><canvas id="ch-globe"></canvas></div>
-        <figure class="ch-inset"><canvas id="ch-city"></canvas><figcaption><b>St. Augustine</b><span id="ch-city-cap">today's high tide</span></figcaption></figure>
-      </div>
-      <div class="ch-flow">
-        <header class="ch-intro" id="ch-intro">
-          <span class="num">05 · Chronicle</span>
-          <h2 id="chronicle-title">Every wave on record <em>at this coast.</em></h2>
-          <p class="ch-lede">Tsunamis have reached this shore: from an earthquake in South Carolina, two in the Caribbean, the Sumatra quake of 2004 and the Tonga eruption of 2022, and once a wave pushed up by a line of storms. Hurricanes have brought far more water. Scroll through both, in the order they came.</p>
-          <p class="ch-how"><span class="k-tsu">Tsunami</span> heights are how high a wave ran up the beach, for seconds. <span class="k-surge">Storm surge</span> heights are still water at the Fernandina Beach gauge, above today's high tide, for hours. Both are measured, neither is modelled: NOAA's tsunami database and its tide gauge, with tracks from NOAA's HURDAT2.</p>
-          <p class="ch-scroll" aria-hidden="true">Scroll</p>
-        </header>
-        <div class="ch-cards" id="ch-cards"></div>
-        <footer class="ch-outro" id="ch-outro">
-          <h3>Every measured height, side by side</h3>
-          <div class="ch-key"><span class="k-surge"><i></i>storm surge, still water above MHHW</span><span class="k-tsu"><i></i>tsunami run-up, nearest report</span><span class="k-tsu x"><i></i>highest run-up in reach</span></div>
-          <div class="ch-rank" id="ch-rank"></div>
-          <p class="ch-note" id="ch-none"></p>
-          <p class="ch-note">The tallest bar is a wave of seconds on a beach 80 km south; the surges stood for hours across the whole city. The sea-level rise in the maps on this page is water that does not go back out.</p>
-        </footer>
-      </div>
-    </div>
   </section>
 
   <section class="rec futures" id="futures" aria-labelledby="futures-title">

@@ -69,10 +69,10 @@ and the page checks those files itself (section 11).
 | # | Section | What it answers | How |
 |---|---|---|---|
 | 01 | Simulator | What floods at each foot, and when does this street go under? | The NOAA layers baked into one 10 m grid (`floodmap-data.png`), drawn as a hex dot matrix; probe any cell |
-| 02 | Solver | How does a storm surge actually travel into town? | The local inertial shallow-water scheme (Bates et al. 2010), stepped live; one kernel in C compiled to a 1.7 KB WebAssembly module and its JavaScript twin on the same memory, benchmarked and diffed against each other |
-| 03 | Compare | What does the old town look like at +N ft? | A three.js scene built from the grid and 8,943 OSM footprints, split today vs. the chosen level |
-| 04 | Measured | Is the sea already rising here? | NOAA tide gauges since 1897: the trend refit NOAA's way (0.91 in/decade, as NOAA publishes; 2.6 since 2000), flood days a year, and a calendar of every day's high tide since 1990 |
-| 05 | Chronicle | What water has this coast actually seen? | Every tsunami (NOAA NCEI) and the largest surges (tide gauge + HURDAT2 tracks), measured, in order, on a globe drawn without a mapping library |
+| 02 | Chronicle | What water has this coast actually seen? | Every tsunami (NOAA NCEI) and the largest surges (tide gauge + HURDAT2 tracks), measured, in order, on a globe drawn without a mapping library |
+| 03 | Solver | How does a storm surge actually travel into town? | The local inertial shallow-water scheme (Bates et al. 2010), stepped live; one kernel in C compiled to a 1.7 KB WebAssembly module and its JavaScript twin on the same memory, benchmarked and diffed against each other |
+| 04 | Compare | What does the old town look like at +N ft? | A three.js scene built from the grid and 8,943 OSM footprints, split today vs. the chosen level |
+| 05 | Measured | Is the sea already rising here? | NOAA tide gauges since 1897: the trend refit NOAA's way (0.91 in/decade, as NOAA publishes; 2.6 since 2000), flood days a year, and a calendar of every day's high tide since 1990 |
 | 06 | Futures | When does each map come true? | NOAA's 2022 scenarios on the same axis as the record, as a 17th–83rd percentile range carried through to the impacts |
 | 07 | People | Who lives on the ground that floods? | 2020 Census blocks (checked to sum to the city's own count) shared out over OSM homes by floor area |
 | 08 | Roads | Who stays dry but is cut off? | The drivable OSM network sampled every 5 m: reverse union-find for when each intersection loses its way out, Tarjan's bridges for the single roads that strand the most; close any road and it recomputes |

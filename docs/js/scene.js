@@ -1,4 +1,4 @@
-// 03 · Compare as a live 3D scene (three.js r128): the old town seen low from over the Matanzas, the
+// 04 · Compare as a live 3D scene (three.js r128): the old town seen low from over the Matanzas, the
 // coast running away north into the haze. Ground and water come from figures/scene/ground.png (the flood
 // map's 10 m grid: R first level that floods a cell, B context ground outside the city); buildings from
 // figures/scene/buildings.json (OSM footprints). Water is a surface lifted to the chosen level, so the rise

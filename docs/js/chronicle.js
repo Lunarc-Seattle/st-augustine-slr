@@ -1,4 +1,4 @@
-// 05 · Chronicle: every wave on record at this coast, tsunamis and storm surges side by side
+// 02 · Chronicle: every wave on record at this coast, tsunamis and storm surges side by side
 // (figures/chronicle.json from scripts/covers/chronicle.py). A scrolling story: each card turns an orthographic
 // globe (no library: rotation, back-face clamp and great-circle arcs are done here) to the event's source, draws the
 // tsunami's path or the hurricane's track to St. Augustine, and floods the city inset to the water it brought.
@@ -8,6 +8,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var globe = $("ch-globe"), inset = $("ch-city"), cards = $("ch-cards");
+  var stars = null;
   var D = null, model = null, events = [], active = -1, view = { lat: 29.9, lon: -81.3, zoom: 1 }, goal = view, raf = 0, t0 = 0;
   var R2D = 180 / Math.PI, D2R = Math.PI / 180, ADULT = 5.75;
   var BODY = [[0.06, "over the ankles"], [0.29, "up to the knees"], [0.5, "up to the hips"], [0.74, "up to the chest"], [1, "up to the head"]];
@@ -27,7 +28,7 @@
   }
   // orthographic projection about view.lat/lon; z < 0 is the far side, clamped to the rim
   function projector(W, H) {
-    var r0 = Math.min(W, H) * 0.46, r = r0 * view.zoom, cx = W / 2, cy = H / 2;
+    var r0 = Math.min(W * 0.5, H * 0.47), r = r0 * view.zoom, cx = W / 2, cy = H / 2;
     var p0 = view.lat * D2R, l0 = view.lon * D2R, sp0 = Math.sin(p0), cp0 = Math.cos(p0);
     return {
       r: r, r0: r0, cx: cx, cy: cy,
@@ -48,6 +49,13 @@
     var cx = globe.getContext("2d"), P = projector(W, H);
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     cx.clearRect(0, 0, W, H);
+    // space: a few fixed stars, and the atmosphere glowing past the rim
+    if (!stars) { var seed = 1513; stars = Array.from({ length: 140 }, function () { seed = (seed * 16807) % 2147483647; var a = seed / 2147483647; seed = (seed * 16807) % 2147483647; var b = seed / 2147483647; seed = (seed * 16807) % 2147483647; return [a, b, seed / 2147483647]; }); }
+    stars.forEach(function (st) { cx.fillStyle = "rgba(210, 225, 240," + (0.12 + st[2] * 0.35) + ")"; cx.fillRect(st[0] * W, st[1] * H, st[2] > 0.85 ? 1.6 : 1, st[2] > 0.85 ? 1.6 : 1); });
+    var rim = Math.min(P.r, P.r0);
+    var halo = cx.createRadialGradient(P.cx, P.cy, rim * 0.96, P.cx, P.cy, rim * 1.16);
+    halo.addColorStop(0, "rgba(90, 170, 255, 0.32)"); halo.addColorStop(0.35, "rgba(70, 140, 230, 0.12)"); halo.addColorStop(1, "rgba(70, 140, 230, 0)");
+    cx.fillStyle = halo; cx.beginPath(); cx.arc(P.cx, P.cy, rim * 1.16, 0, 2 * Math.PI); cx.fill();
     // the sea: a lit sphere
     var g = cx.createRadialGradient(P.cx - P.r * 0.35, P.cy - P.r * 0.4, P.r * 0.1, P.cx, P.cy, P.r);
     g.addColorStop(0, token("--g-sea1")); g.addColorStop(1, token("--g-sea0"));
@@ -85,8 +93,17 @@
         // the tsunami's path: the great circle from source to the city, and rings spreading from the source
         var pts = [];
         for (var k = 0; k <= 96; k++) pts.push(slerp(e.source, city, k / 96 * (reduce ? 1 : s)));
-        cx.strokeStyle = col; cx.lineWidth = 2; cx.setLineDash([5, 5]); cx.lineDashOffset = reduce ? 0 : -now / 40;
-        line(cx, P, pts); cx.setLineDash([]);
+        cx.strokeStyle = col; cx.lineWidth = 1.6; cx.globalAlpha = 0.6; cx.setLineDash([4, 5]); cx.lineDashOffset = reduce ? 0 : -now / 40;
+        line(cx, P, pts); cx.setLineDash([]); cx.globalAlpha = 1;
+        // the wave crossing the ocean: a bright stretch running from the source to the city, again and again
+        if (!reduce && s >= 1) {
+          var ph2 = (now / 3200) % 1, seg = [];
+          for (var q2 = 0; q2 <= 24; q2++) seg.push(slerp(e.source, city, Math.max(0, ph2 - 0.14 + q2 / 24 * 0.14)));
+          cx.shadowColor = col; cx.shadowBlur = 12; cx.lineWidth = 3; cx.strokeStyle = col;
+          line(cx, P, seg); cx.shadowBlur = 0;
+          var hd2 = slerp(e.source, city, ph2), hp = P.p(hd2[0], hd2[1]);
+          if (hp[2] > 0) { cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(hp[0], hp[1], 2.6, 0, 2 * Math.PI); cx.fill(); }
+        }
         var src = P.p(e.source[0], e.source[1]);
         if (src[2] > 0) {
           cx.fillStyle = col; cx.beginPath(); cx.arc(src[0], src[1], 4, 0, 2 * Math.PI); cx.fill();
