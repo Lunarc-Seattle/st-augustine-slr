@@ -67,6 +67,7 @@
       }
     } else if (m.type === "grid") {
       geo = m;
+      unbench();
       sites.forEach(function (s, i) { s.el.style.left = m.sites[i][0] * 100 + "%"; s.el.style.top = m.sites[i][1] * 100 + "%"; });
       $("sv-mesh").textContent = "Mesh " + m.nx + " × " + m.ny + " · " + m.dx + " m · " + fmt(m.active) + " active cells · " +
         (m.bytes / 1048576).toFixed(1) + " MB state in one WebAssembly.Memory · computed in " + (where === "worker" ? "a Web Worker" : "the page");
@@ -169,7 +170,11 @@
     $("sv-sites").innerHTML = list.map(function (x) {
       return "<li" + (x.at != null ? " class=\"wet\"" : "") + "><span>" + x.name + "</span><em>" + (x.at === 0 ? "today" : x.at != null ? clock(x.at) : "dry") + "</em></li>";
     }).join("");
-    bars(s.msStep);
+    // after a benchmark the panel holds its result, so the bars and the speedup come from the same timing (both
+    // engines from one state); before one, only the running engine's live cost shows, as in the status line below
+    // (the other engine's last figure may come from another grid, and set beside this one it would mislead)
+    var live = {}; live[opt.engine] = s.msStep[opt.engine];
+    bars(benchMs || live);
     plot();
     if (s.probe) showProbe(s.probe);
   }
@@ -182,10 +187,21 @@
       root.querySelector(".bar-" + e + " em").textContent = v ? v.toFixed(2) + " ms" : "–";
     });
   }
+  var benchMs = null;
+  // a benchmark holds for the grid it ran on: a new grid clears it and the panel goes back to live timings
+  function unbench() {
+    if (!benchMs) return;
+    benchMs = null;
+    $("sv-speedup").textContent = "–";
+    $("sv-diff").textContent = "Same kernel, same arrays, timed from the same state.";
+    $("sv-bench").textContent = "Benchmark";
+  }
   function benched(m) {
     var b = $("sv-bench");
     b.disabled = false;
     if (m.wasm == null) { b.textContent = "WASM unavailable"; return; }
+    benchMs = { js: m.js, wasm: m.wasm };
+    bars(benchMs);
     $("sv-speedup").textContent = (m.js / m.wasm).toFixed(1) + "×";
     $("sv-diff").textContent = m.steps + " steps from the same state · max |h_JS − h_WASM| = " + (m.diff * 1e6).toFixed(1) + " µm";
     b.textContent = "Benchmark again";
