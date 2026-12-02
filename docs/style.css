@@ -851,7 +851,7 @@ body { overflow-x: clip; }
 .hood {
   --h-ink: #e8f0f7; --h-muted: #93a9bf; --h-faint: #5f7891; --h-line: rgba(180, 210, 240, 0.16); --h-cyan: #7fd8ff;
   --h-pass: #6fe3a5; --h-fail: #ff8a7a; --h-box: rgba(10, 32, 56, 0.85);
-  width: 100vw; margin-left: calc(50% - 50vw); color: var(--h-ink);
+  width: 100vw; margin-left: calc(50% - 50vw); margin-top: -3rem; color: var(--h-ink);  /* closes the page's gap to the dark solver above */
   background:
     linear-gradient(#0a1013, rgba(10, 16, 19, 0) 14rem),  /* the solver's dark, which comes before, fading into the blueprint */
     linear-gradient(rgba(127, 216, 255, 0.05) 1px, transparent 1px) 0 0 / 24px 24px,

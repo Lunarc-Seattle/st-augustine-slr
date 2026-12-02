@@ -59,6 +59,8 @@ const run = async (expr) => {
 await page("Runtime.enable");
 await page("Page.enable");
 await page("Emulation.setDeviceMetricsOverride", { width: VIEW_W, height: VIEW_H, deviceScaleFactor: SCALE, mobile: false });
+// the light theme, whatever the recording machine's own appearance: it is what most readers see
+await page("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] });
 
 // the director: a cursor, eased scrolls and drags, run inside the page so they are smooth on screen
 const DIRECTOR = String.raw`
