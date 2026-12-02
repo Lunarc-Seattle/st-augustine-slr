@@ -363,12 +363,14 @@ body { overflow-x: clip; }
 .hero.ready .hero-wet .hero-map { opacity: 0.42; filter: saturate(0.7) brightness(0.9); transform: translate(3px, 5px); }
 .hero-title {
   position: absolute; left: calc(var(--h-left) - 6px); top: 28.5%; margin: 0; white-space: nowrap; color: var(--h-ink);
-  font: 500 clamp(84px, 10.5vw, 152px)/0.9 Fraunces, var(--font-display); letter-spacing: -0.05em;
+  font: 500 clamp(52px, 8.2vw, 124px)/0.9 Fraunces, var(--font-display); letter-spacing: -0.05em;
 }
 .hero-wet .hero-title { color: #7fe3ea; opacity: 0.55; transform: translateX(6px) skewX(-3deg); }
-.hero-copy { position: absolute; z-index: 4; left: var(--h-left); top: 11%; display: grid; gap: 1.1rem; max-width: 34rem; }
+.hero-copy { position: absolute; z-index: 4; left: var(--h-left); top: 11%; display: grid; gap: 1.1rem; max-width: calc(100vw - 2 * var(--h-left)); }
 .hero-eb { font: 500 0.75rem/1.5 var(--font-mono); letter-spacing: 0.18em; text-transform: uppercase; color: var(--h-teal); }
 .hero-sub { font: 300 clamp(1.25rem, 1.9vw, 1.65rem)/1.35 Fraunces, var(--font-display); color: var(--h-sub); max-width: 30ch; }
+/* wide screens: the line and the title each on one line */
+@media (min-width: 1100px) { .hero-sub { max-width: none; white-space: nowrap; } }
 .hero-tag {
   position: absolute; z-index: 4; top: calc(var(--wl) - 12px); left: 60%;
   font: 500 0.7rem/1 var(--font-mono); letter-spacing: 0.1em; color: #061a20; background: var(--h-cyan); padding: 6px 9px; border-radius: 3px;
@@ -1229,6 +1231,31 @@ body { overflow-x: clip; }
 .scene-lab.flip .t { left: auto; right: 15px; }
 .scene-lab.dot .t { visibility: hidden; }
 .scene-lab.dot:hover .t, .scene-lab.dot:focus-visible .t { visibility: visible; z-index: 2; }
-@media (max-width: 560px) { .scene-lab em { display: none; } }  /* names only on a phone, so more of them fit; the card has the rest */
+@media (max-width: 560px) { .scene-lab em { display: none; } }
+/* on touch, a folded label is just its 11 px dot: give it a finger-sized hit area so a tap opens the card and not the divider */
+@media (pointer: coarse) {
+  .scene-lab i::before { content: ""; position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; transform: translate(-50%, -50%); border-radius: 50%; }
+}
 .ch-inset.away { opacity: 0; transform: translateY(10px); pointer-events: none; }  /* storms: the map shows the city itself */
 @media (prefers-reduced-motion: reduce) { .ch-inset { transition: none; } }
+
+/* ---- phone pass: reading and touch. Small caps labels no smaller than ~11.5 px, controls at least 36 px tall,
+   map pins with a finger-sized hit area (the visible ring stays its size), and the chronicle's opening text on
+   its own dark ground so it never runs over the sticky globe and city inset. ---- */
+@media (max-width: 760px) {
+  .hero-ro dt, .res dt, .ppl-read dt, .rec dt, .pn-h, .ch-k, .ch-scroll, .ch-inset figcaption { font-size: 0.72rem; }
+  .hero-inst-h label, .hero-scroll, .hero-ro small { font-size: 0.75rem; }
+  .ch-inset figcaption b { font-size: 0.85rem; }
+  .ch-how, .ch-big span, .ch-note, .ch-key, .rk, .rk-v { font-size: 0.9rem; }
+  .bench .seg button, .solver .seg button { min-height: 36px; padding: 0.45rem 0.85rem; font-size: 0.78rem; }
+  .bench .lv { min-height: 40px; font-size: 0.85rem; }
+  .bench .pill, .solver .pill { min-height: 40px; }
+  .levels button { min-height: 40px; }
+  #cut-level, #sv-surge { height: 32px; }
+  .hood-h > span, .hood-h > a { font-size: 0.75rem; }
+  .hood-btn { min-height: 36px; }
+  .bench .pin::before, .sv-vp .pin::before { content: ""; position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; transform: translate(-50%, -50%); border-radius: 50%; }
+}
+@media (max-width: 900px) {
+  .ch-intro { position: relative; background: linear-gradient(transparent 52vh, #05090d 54vh); }
+}
