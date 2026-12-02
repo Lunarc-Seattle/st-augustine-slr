@@ -1,4 +1,4 @@
-// Landmark cards (used across the page) and 10 · Section, the cross-sections through the old town.
+// Landmark cards (used across the page) and 11 · Section, the cross-sections through the old town.
 // Every number comes from a JSON file written by make covers; nothing here is typed in by hand.
 (function () {
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

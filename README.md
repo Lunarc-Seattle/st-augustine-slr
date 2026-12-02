@@ -72,12 +72,12 @@ and the page checks those files itself (section 04).
 | 02 | Compare | What does the old town look like at +N ft? | A three.js scene built from the grid and 8,943 OSM footprints, split today vs. the chosen level |
 | 03 | Solver | How does a storm surge actually travel into town? | The local inertial shallow-water scheme (Bates et al. 2010), stepped live; one kernel in C compiled to a 1.7 KB WebAssembly module and its JavaScript twin on the same memory, benchmarked and diffed against each other |
 | 04 | Under the hood | Can I trust these numbers? | A manifest of every file the page loads (its maker, inputs and SHA-256); the browser re-hashes them, draws the dependency graph and reads CI live |
-| 05 | Measured | Is the sea already rising here? | NOAA tide gauges since 1897: the trend refit NOAA's way (0.91 in/decade, as NOAA publishes; 2.6 since 2000), flood days a year, and a calendar of every day's high tide since 1990 |
-| 06 | Futures | When does each map come true? | NOAA's 2022 scenarios on the same axis as the record, as a 17th–83rd percentile range carried through to the impacts |
-| 07 | People | Who lives on the ground that floods? | 2020 Census blocks (checked to sum to the city's own count) shared out over OSM homes by floor area |
-| 08 | Roads | Who stays dry but is cut off? | The drivable OSM network sampled every 5 m: reverse union-find for when each intersection loses its way out, Tarjan's bridges for the single roads that strand the most; close any road and it recomputes |
-| 09 | Depth | How deep is it, on a person? | USGS 3DEP ground at each landmark against the level, drawn at true scale beside a door, an adult, a child and a car |
-| 10 | Chronicle | What water has this coast actually seen? | Every tsunami (NOAA NCEI) and the largest surges (tide gauge + HURDAT2 tracks), measured, in order, on a globe drawn without a mapping library |
+| 05 | Chronicle | What water has this coast actually seen? | Every tsunami (NOAA NCEI) and the largest surges (tide gauge + HURDAT2 tracks), measured, in order, on a globe drawn without a mapping library |
+| 06 | Measured | Is the sea already rising here? | NOAA tide gauges since 1897: the trend refit NOAA's way (0.91 in/decade, as NOAA publishes; 2.6 since 2000), flood days a year, and a calendar of every day's high tide since 1990 |
+| 07 | Futures | When does each map come true? | NOAA's 2022 scenarios on the same axis as the record, as a 17th–83rd percentile range carried through to the impacts |
+| 08 | People | Who lives on the ground that floods? | 2020 Census blocks (checked to sum to the city's own count) shared out over OSM homes by floor area |
+| 09 | Roads | Who stays dry but is cut off? | The drivable OSM network sampled every 5 m: reverse union-find for when each intersection loses its way out, Tarjan's bridges for the single roads that strand the most; close any road and it recomputes |
+| 10 | Depth | How deep is it, on a person? | USGS 3DEP ground at each landmark against the level, drawn at true scale beside a door, an adult, a child and a car |
 | 11 | Section | Where does the water stand across town? | East–west cross-sections from 3DEP elevations and the NOAA tide datum |
 | 12 | Figures | — | The pipeline's publication figures as zoomable vector PDFs |
 

@@ -1,4 +1,4 @@
-// 10 · Chronicle: every wave on record at this coast, tsunamis and storm surges side by side
+// 05 · Chronicle: every wave on record at this coast, tsunamis and storm surges side by side
 // (figures/chronicle.json from scripts/covers/chronicle.py). A scrolling story: each card turns an orthographic
 // globe (no library: rotation, back-face clamp and great-circle arcs are done here) to the event's source, draws the
 // tsunami's path or the hurricane's track to St. Augustine, and floods the city inset to the water it brought.
@@ -189,11 +189,13 @@
     return "rgb(" + a.map(function (v, i) { return Math.round(v + (b[i] - v) * t); }).join(",") + ")";
   }
   function category(kt) { return kt >= 137 ? "Cat 5" : kt >= 113 ? "Cat 4" : kt >= 96 ? "Cat 3" : kt >= 83 ? "Cat 2" : kt >= 64 ? "Cat 1" : kt >= 34 ? "tropical storm" : "depression"; }
+  // a view holding the city and a point q (km) together
+  function frame(q) { var d = Math.hypot(q[0], q[1]); return { cx: q[0] * 0.5, cy: q[1] * 0.5 - Math.max(40, d) * 0.15, span: Math.max(320, d * 4.2) }; }
   function raim(e) {
     // the whole track first, then the pass by the city
     if (e.kind === "surge" && e.track) {
-      var k = nearestFix(e.track), q = km(e.track[k][0], e.track[k][1]), d = Math.hypot(q[0], q[1]);
-      return { cx: q[0] * 0.5, cy: q[1] * 0.5 - Math.max(40, d) * 0.15, span: Math.max(320, d * 4.2) };
+      var k = nearestFix(e.track);
+      return frame(km(e.track[k][0], e.track[k][1]));
     }
     if (e.kind === "meteotsunami") { var m = km(e.source[0], e.source[1]); return { cx: m[0] * 0.5, cy: m[1] * 0.5 - 20, span: 300 }; }
     return { cx: 0, cy: -20, span: 260 };
@@ -205,6 +207,22 @@
     if (!xs.length) return { cx: 0, cy: 0, span: 1400 };
     var x0 = Math.min.apply(null, xs.concat(0)), x1 = Math.max.apply(null, xs.concat(0)), y0 = Math.min.apply(null, ys.concat(0)), y1 = Math.max.apply(null, ys.concat(0));
     return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 - (y1 - y0) * 0.1, span: Math.min(2600, Math.max(700, (x1 - x0) * 1.25, (y1 - y0) * 1.4)) };
+  }
+  // The storm's clock on its card: it comes in slowly and then hard, gathering speed for 1.9 s until it is level
+  // with the city; there it all but stops for half a second while the city takes the hit, then goes on its way.
+  // Not one speed, so the eye is drawn to the pass; and the camera lands on the pass as the storm does.
+  var APPROACH = 1900, DWELL = 550, LEAVE = 1400;
+  function pace(track, kn, ms) {
+    var n = track.length;
+    if (reduce) return { u: n - 1, hit: 1e9 };
+    // the clock starts where the storm comes into the wide view, not out in the Atlantic
+    var u0 = 0;
+    while (u0 < kn && (function (q) { return Math.abs(q[0]) > 1200 || Math.abs(q[1]) > 1200; })(km(track[u0][0], track[u0][1]))) u0++;
+    var lin = Math.min(0.8, n - 1 - kn), u;
+    if (ms < APPROACH) { var f = ms / APPROACH; u = u0 + (kn - u0) * (0.25 * f + 0.75 * Math.pow(f, 2.6)); }
+    else if (ms < APPROACH + DWELL) u = kn + lin * (1 - Math.pow(1 - (ms - APPROACH) / DWELL, 3));
+    else { var h = Math.min(1, (ms - APPROACH - DWELL) / LEAVE); u = kn + lin + (n - 1 - kn - lin) * h * h * (3 - 2 * h); }
+    return { u: u, hit: ms - APPROACH };
   }
   function drawRegion(cx, W, H, now, alpha) {
     var e = events[active], P = rproj(W, H), font = getComputedStyle(document.body).getPropertyValue("--font-mono");
@@ -250,13 +268,15 @@
     cx.textAlign = "right"; cx.font = "500 12px " + font; cx.fillStyle = "#fff";
     cx.fillText("St. Augustine", c0[0] - 12, c0[1] + 4);  // to the west of the city: the storms come from the sea
     if (!e) { cx.restore(); return; }
-    var s = Math.min(1, (now - t0) / 2600);
     if (e.kind === "surge" && e.track) {
-      var tr = e.track.map(function (p) { return km(p[0], p[1]); }), n = tr.length, upto = reduce ? n - 1 : Math.max(1, Math.round((n - 1) * s));
-      // the whole path, faint; then lit up to now, wide where the wind was strong
+      var tr = e.track.map(function (p) { return km(p[0], p[1]); }), n = tr.length, kn = nearestFix(e.track);
+      var go = pace(e.track, kn, now - t0), u = go.u, K = Math.min(n - 1, Math.floor(u)), fr = u - K;
+      var at = function (k, f) { var a = tr[k], b = tr[Math.min(n - 1, k + 1)]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
+      var kt = Math.round(e.track[K][2] + ((e.track[Math.min(n - 1, K + 1)][2]) - e.track[K][2]) * fr);
+      // the whole path, faint; then lit up to the storm, wide where the wind was strong
       cx.strokeStyle = "rgba(120, 170, 230, 0.18)"; cx.lineWidth = 1.2; rpath(cx, P, tr); cx.stroke();
-      for (var k = 1; k <= upto; k++) {
-        var a = P(tr[k - 1][0], tr[k - 1][1]), b = P(tr[k][0], tr[k][1]), w = e.track[k][2];
+      for (var k = 1; k <= K + 1 && k < n; k++) {
+        var a = P(tr[k - 1][0], tr[k - 1][1]), q2 = k <= K ? tr[k] : at(K, fr), b = P(q2[0], q2[1]), w = e.track[k][2];
         var width = Math.min(5.5, (1.2 + w / 34) / Math.max(0.7, (a[2] + b[2]) / 2));  // wider when strong; near ones capped
         cx.strokeStyle = windCol(w); cx.lineCap = "round";
         cx.globalAlpha = alpha * 0.25; cx.lineWidth = width * 3.2; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke();
@@ -264,31 +284,54 @@
       }
       // a dot every six hours, a date once a day
       cx.font = "10px " + font; cx.textAlign = "left";
-      for (var j = 0; j <= upto; j++) {
+      for (var j = 0; j <= K; j++) {
         var v = P(tr[j][0], tr[j][1]);
         cx.fillStyle = windCol(e.track[j][2]); cx.beginPath(); cx.arc(v[0], v[1], 2.2 / Math.max(0.6, v[2]), 0, 2 * Math.PI); cx.fill();
         if (/ 00h$/.test(e.track[j][3])) { cx.fillStyle = "rgba(220, 235, 245, 0.6)"; cx.fillText(e.track[j][3].slice(0, 5).replace("-", "/"), v[0] + 7, v[1] + 3); }
       }
-      // the closest pass: a dashed tie to the city and the distance
-      var kn = nearestFix(e.track);
-      if (upto >= kn) {
-        var pn = P(tr[kn][0], tr[kn][1]);
-        cx.strokeStyle = "#ffffff"; cx.globalAlpha = alpha * 0.8; cx.setLineDash([4, 4]); cx.lineWidth = 1.2;
-        cx.beginPath(); cx.moveTo(c0[0], c0[1]); cx.lineTo(pn[0], pn[1]); cx.stroke(); cx.setLineDash([]); cx.globalAlpha = alpha;
+      // the closest pass: the city takes the hit (a shock running out over the water, the city flaring), then a
+      // dashed tie to where the eye was and the distance
+      if (go.hit >= 0) {
+        var pn = P(tr[kn][0], tr[kn][1]), hit = go.hit;
+        if (hit < 1600) {
+          for (var r = 0; r < 2; r++) {
+            var ph = (hit - r * 220) / 1300;
+            if (ph <= 0 || ph >= 1) continue;
+            var ease = 1 - Math.pow(1 - ph, 3);
+            cx.strokeStyle = windCol(e.track[kn][2]); cx.globalAlpha = alpha * (1 - ph) * 0.9; cx.lineWidth = 2.6 * (1 - ph) + 0.6;
+            rpath(cx, P, ring(4 + ease * Math.max(60, e.storm_km * 1.4))); cx.stroke();
+          }
+          var flare = Math.exp(-hit / 380);
+          cx.globalAlpha = alpha * flare; cx.fillStyle = "#fff"; cx.shadowColor = "#fff"; cx.shadowBlur = 30 * flare;
+          D.region.city.forEach(function (rr) { var pts = []; for (var i = 0; i < rr.length; i += 2) pts.push(km(rr[i + 1], rr[i])); rpath(cx, P, pts, true); cx.fill(); });
+          cx.beginPath(); cx.arc(c0[0], c0[1], 3 + 10 * flare, 0, 2 * Math.PI); cx.fill();
+          cx.shadowBlur = 0; cx.globalAlpha = alpha;
+        }
+        var tie = Math.min(1, hit / 260);
+        cx.strokeStyle = "#ffffff"; cx.globalAlpha = alpha * (0.8 + 0.2 * Math.exp(-hit / 300)); cx.setLineDash([4, 4]); cx.lineWidth = 1.2 + 1.2 * Math.exp(-hit / 300);
+        cx.beginPath(); cx.moveTo(c0[0], c0[1]); cx.lineTo(c0[0] + (pn[0] - c0[0]) * tie, c0[1] + (pn[1] - c0[1]) * tie); cx.stroke(); cx.setLineDash([]); cx.globalAlpha = alpha;
         // the distance sits beside the tie, nudged off it so it never covers the city or the track
-        var dxp = pn[0] - c0[0], dyp = pn[1] - c0[1], L = Math.hypot(dxp, dyp) || 1;
-        var mx = (c0[0] + pn[0]) / 2 - dyp / L * 16, my = (c0[1] + pn[1]) / 2 + dxp / L * 16;
+        var dxp = pn[0] - c0[0], dyp = pn[1] - c0[1], Lt = Math.hypot(dxp, dyp) || 1;
+        var nx = -dyp / Lt, ny = dxp / Lt;
+        if (ny < 0) { nx = -nx; ny = -ny; }  // the lower side of the tie: the city's name is level with the city
+        var mx = (c0[0] + pn[0]) / 2 + nx * 16, my = (c0[1] + pn[1]) / 2 + ny * 16 + (Math.abs(ny) < 0.3 ? 8 : 0);
+        var pop = 1 + 0.35 * Math.exp(-hit / 200);
+        cx.save(); cx.translate(mx, my); cx.scale(pop, pop); cx.globalAlpha = alpha * tie;
         cx.font = "500 13px " + font; var lab = e.storm_km + " km";
         var tw = cx.measureText(lab).width;
-        cx.fillStyle = "rgba(5, 12, 18, 0.85)"; cx.fillRect(mx - tw / 2 - 7, my - 11, tw + 14, 21);
-        cx.fillStyle = "#fff"; cx.textAlign = "center"; cx.fillText(lab, mx, my + 4.5);
+        cx.fillStyle = "rgba(5, 12, 18, 0.85)"; cx.fillRect(-tw / 2 - 7, -11, tw + 14, 21);
+        cx.fillStyle = "#fff"; cx.textAlign = "center"; cx.fillText(lab, 0, 4.5);
+        cx.restore();
       }
       // the storm now: its eye and its strength
-      var hd = P(tr[upto][0], tr[upto][1]), kt = e.track[upto][2];
+      var hq = K < n - 1 ? at(K, fr) : tr[n - 1], hd = P(hq[0], hq[1]);
       spiral(cx, hd[0], hd[1], now, windCol(kt));
       cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(hd[0], hd[1], 3.5, 0, 2 * Math.PI); cx.fill();
       cx.font = "11px " + font; cx.textAlign = "left"; cx.fillStyle = "#e9f2f8";
-      cx.fillText(e.name === "Unnamed" ? category(kt) + " · " + kt + " kt" : e.name + " · " + category(kt) + " · " + kt + " kt", hd[0] + 14, hd[1] - 10);
+      // beside the eye on the side away from the city, so it never sits on the city's name
+      var west = hd[0] < c0[0] - 20;
+      cx.textAlign = west ? "right" : "left";
+      cx.fillText(e.name === "Unnamed" ? category(kt) + " · " + kt + " kt" : e.name + " · " + category(kt) + " · " + kt + " kt", hd[0] + (west ? -14 : 14), hd[1] - 10);
     } else if (e.kind === "meteotsunami") {
       var m = km(e.source[0], e.source[1]), mp = P(m[0], m[1]), col = token("--k-tsu");
       for (var q = 0; q < 3; q++) {
@@ -323,9 +366,23 @@
     view = { lat: view.lat + (goal.lat - view.lat) * k, lon: view.lon + dl * k, zoom: view.zoom + (goal.zoom - view.zoom) * k };
     // the storms' camera: from the whole track to the pass by the city, over the first seconds of the card
     if (rmode) {
-      var e = events[active], s = Math.min(1, (now - t0) / 2600), es = s * s * (3 - 2 * s);
-      var w = rwide(e), c = rgoal;
-      RV = reduce ? c : { cx: w.cx + (c.cx - w.cx) * es, cy: w.cy + (c.cy - w.cy) * es, span: w.span * Math.pow(c.span / w.span, es) };
+      // the camera rides with the storm: it frames the eye and the city together, so it is wide while the storm is
+      // far and closes in as the storm does, landing on the pass at the moment of the hit, with a short jolt
+      var e = events[active], w = rwide(e), c = rgoal, ms = now - t0;
+      if (reduce) RV = c;
+      else if (e.track) {
+        var go = pace(e.track, nearestFix(e.track), ms);
+        if (go.hit >= 0) RV = { cx: c.cx, cy: c.cy, span: c.span * (1 - 0.06 * Math.exp(-go.hit / 240)) };
+        else {
+          var K = Math.floor(go.u), fr = go.u - K, A = km(e.track[K][0], e.track[K][1]), B = e.track[K + 1] ? km(e.track[K + 1][0], e.track[K + 1][1]) : A;
+          var f = frame([A[0] + (B[0] - A[0]) * fr, A[1] + (B[1] - A[1]) * fr]), k = Math.min(1, ms / 500), ek = k * k * (3 - 2 * k);
+          f.span = Math.min(f.span, w.span);
+          RV = { cx: w.cx + (f.cx - w.cx) * ek, cy: w.cy + (f.cy - w.cy) * ek, span: w.span * Math.pow(f.span / w.span, ek) };
+        }
+      } else {
+        var s = Math.min(1, ms / 2600), es = s * s * (3 - 2 * s);
+        RV = { cx: w.cx + (c.cx - w.cx) * es, cy: w.cy + (c.cy - w.cy) * es, span: w.span * Math.pow(c.span / w.span, es) };
+      }
     }
     rfade = reduce ? (rmode ? 1 : 0) : Math.max(0, Math.min(1, rfade + (rmode ? 0.06 : -0.06)));
     drawGlobe(now);
@@ -400,6 +457,15 @@
       seen[k] = { k: k, n: 1 }; list.push(seen[k]);
     });
     $("ch-none").textContent = list.length ? "Also on record, with no height measured: " + list.map(function (x) { return x.k + (x.n > 1 ? " (" + x.n + " events)" : ""); }).join("; ") + "." : "";
+    // storms with no track to follow have no card, only their bar and a line here
+    var quiet = events.filter(function (e) { return e.kind === "surge" && !e.track; });
+    if (quiet.length) {
+      var q = document.createElement("p");
+      q.className = "ch-note";
+      q.textContent = quiet.map(function (e) { return "The " + e.year + " " + e.name.toLowerCase(); }).join(" and the ") +
+        " is a bar here but has no card: there was no tropical cyclone that month to track. Wind from the northeast and the autumn king tides piled the water up.";
+      $("ch-none").after(q);
+    }
   }
   function show(i) {
     if (i === active) return;
@@ -418,7 +484,7 @@
     Promise.all([window.slrJSON("figures/chronicle.json"), window.slrDots ? window.slrDots.ready : Promise.resolve(null)]).then(function (r) {
       D = r[0]; model = r[1];
       events = D.events;
-      cards.innerHTML = events.map(cardHTML).join("");
+      cards.innerHTML = events.map(function (e, i) { return e.kind === "surge" && !e.track ? "" : cardHTML(e, i); }).join("");
       ranking();
       // a card takes the globe as it crosses the reading line: mid-screen beside the globe, and on a phone, where
       // the map band covers the top half and the text slides up under it, lower down, so the globe turns as the

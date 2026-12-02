@@ -269,9 +269,35 @@
     </div>
   </section>
 
+  <section class="chron" id="chronicle" aria-labelledby="chronicle-title">
+    <div class="ch-in">
+      <div class="ch-stage" aria-hidden="true">
+        <div class="ch-globe"><canvas id="ch-globe"></canvas></div>
+        <figure class="ch-inset"><canvas id="ch-city"></canvas><figcaption><b>St. Augustine</b><span id="ch-city-cap">today's high tide</span></figcaption></figure>
+      </div>
+      <div class="ch-flow">
+        <header class="ch-intro" id="ch-intro">
+          <span class="num">05 · Chronicle</span>
+          <h2 id="chronicle-title">Every wave on record <em>at this coast.</em></h2>
+          <p class="ch-lede">Tsunamis have reached this shore: from an earthquake in South Carolina, two in the Caribbean, the Sumatra quake of 2004 and the Tonga eruption of 2022, and once a wave pushed up by a line of storms. Hurricanes have brought far more water. Scroll through both, in the order they came.</p>
+          <p class="ch-how"><span class="k-tsu">Tsunami</span> heights are how high a wave ran up the beach, for seconds. <span class="k-surge">Storm surge</span> heights are still water at the Fernandina Beach gauge, above today's high tide, for hours. Both are measured, neither is modelled: NOAA's tsunami database and its tide gauge, with tracks from NOAA's HURDAT2.</p>
+          <p class="ch-scroll" aria-hidden="true">Scroll</p>
+        </header>
+        <div class="ch-cards" id="ch-cards"></div>
+        <footer class="ch-outro" id="ch-outro">
+          <h3>Every measured height, side by side</h3>
+          <div class="ch-key"><span class="k-surge"><i></i>storm surge, still water above MHHW</span><span class="k-tsu"><i></i>tsunami run-up, nearest report</span><span class="k-tsu x"><i></i>highest run-up in reach</span></div>
+          <div class="ch-rank" id="ch-rank"></div>
+          <p class="ch-note" id="ch-none"></p>
+          <p class="ch-note">The tallest bar is a wave of seconds on a beach 80 km south; the surges stood for hours across the whole city. The sea-level rise in the maps on this page is water that does not go back out.</p>
+        </footer>
+      </div>
+    </div>
+  </section>
+
   <section class="rec" id="measured" aria-labelledby="measured-title">
     <div class="rec-head">
-      <span class="num">05 · Measured</span>
+      <span class="num">06 · Measured</span>
       <h2 id="measured-title">The water is already rising. <em>Here is the record.</em></h2>
       <p class="note">The simulator, the solver and the comparison above are scenarios. This is what NOAA's tide gauges have measured at the two long records nearest the city: Fernandina Beach (since 1897, 90 km north) and Mayport (55 km north). St. Augustine's own gauge ran only 1992–2002. Heights are above mean higher high water, the same datum as every map on this page.</p>
     </div>
@@ -303,7 +329,7 @@
 
   <section class="rec futures" id="futures" aria-labelledby="futures-title">
     <div class="rec-head">
-      <span class="num">06 · Futures</span>
+      <span class="num">07 · Futures</span>
       <h2 id="futures-title">When does each map come true? <em>A range, not a date.</em></h2>
       <p class="note">The measured record and NOAA's 2022 scenarios on one axis, both above the 1983–2001 average that every map here is drawn from. No one knows which scenario the world is on, and NOAA gives none of them a probability, so pick one; the band is its 17th to 83rd percentile. Drag along the future to pick a year, and the range is carried through to the people and roads below.</p>
     </div>
@@ -320,7 +346,7 @@
         <p class="rc-note" id="fu-range"></p>
         <table class="fu-t" id="fu-impact"></table>
         <button type="button" class="pill-btn" id="fu-go">Show the maps</button>
-        <p class="rc-note">A map is a whole foot: a year's low, median and high each count as the deepest map they fully reach. The impact numbers are those maps' own (07 · People, 08 · Roads).</p>
+        <p class="rc-note">A map is a whole foot: a year's low, median and high each count as the deepest map they fully reach. The impact numbers are those maps' own (08 · People, 09 · Roads).</p>
       </div>
       <figure class="rc">
         <figcaption><h3>When each map arrives</h3><span class="rc-key"><span><i class="sw fa-key-r"></i>17th–83rd percentile</span><span><i class="sw fa-key-m"></i>median</span></span></figcaption>
@@ -333,7 +359,7 @@
 
   <section class="rec people" id="people" aria-labelledby="people-title">
     <div class="rec-head">
-      <span class="num">07 · People</span>
+      <span class="num">08 · People</span>
       <h2 id="people-title">Land is not people. <em>Count who lives there.</em></h2>
       <p class="note">The share of land under water says little about who is affected: much of it is marsh. These are the 2020 Census counts for every block in the city, placed on the buildings they live in. One dot is ten residents; a dot turns blue when the ground under its home floods.</p>
     </div>
@@ -362,7 +388,7 @@
 
   <section class="rec roads" id="roads" aria-labelledby="roads-title">
     <div class="rec-head">
-      <span class="num">08 · Roads</span>
+      <span class="num">09 · Roads</span>
       <h2 id="roads-title">A dry house can still be <em>cut off.</em></h2>
       <p class="note">Every drivable road in OpenStreetMap, checked every 5 m along its centreline against the flood map: a road is cut once 10 m of it is under water, ankle-deep at most, and six inches stalls a car. Orange dots are residents whose home stays dry but who can no longer drive out of the city. Hover or tap a road for when it floods, and close it to see who that strands.</p>
     </div>
@@ -400,7 +426,7 @@
 
   <section class="rec depth" id="depth" aria-labelledby="depth-title">
     <div class="rec-head">
-      <span class="num">09 · Depth</span>
+      <span class="num">10 · Depth</span>
       <h2 id="depth-title">How deep is a foot of sea-level rise? <em>Stand in it.</em></h2>
       <p class="note">The maps say when a place floods; this says how deep it gets there. Ground is USGS 3DEP bare-earth elevation at each landmark, on the same high-tide datum as the maps. Water appears once the map floods that spot and stands as deep as the level less that ground. The car thresholds are the National Weather Service's: six inches stalls a car, a foot floats many, two feet sweeps most away.</p>
     </div>
@@ -415,32 +441,6 @@
     </div>
     <div class="dp-scroll"><svg class="dp-stage" id="dp-stage" role="img" aria-label="A house front, an adult, a child and a car at the chosen landmark, with the water at its depth there"></svg></div>
     <div class="dp-tiles" id="dp-tiles" role="group" aria-label="Water on an adult at each landmark; pick one for the scene above"></div>
-  </section>
-
-  <section class="chron" id="chronicle" aria-labelledby="chronicle-title">
-    <div class="ch-in">
-      <div class="ch-stage" aria-hidden="true">
-        <div class="ch-globe"><canvas id="ch-globe"></canvas></div>
-        <figure class="ch-inset"><canvas id="ch-city"></canvas><figcaption><b>St. Augustine</b><span id="ch-city-cap">today's high tide</span></figcaption></figure>
-      </div>
-      <div class="ch-flow">
-        <header class="ch-intro" id="ch-intro">
-          <span class="num">10 · Chronicle</span>
-          <h2 id="chronicle-title">Every wave on record <em>at this coast.</em></h2>
-          <p class="ch-lede">Tsunamis have reached this shore: from an earthquake in South Carolina, two in the Caribbean, the Sumatra quake of 2004 and the Tonga eruption of 2022, and once a wave pushed up by a line of storms. Hurricanes have brought far more water. Scroll through both, in the order they came.</p>
-          <p class="ch-how"><span class="k-tsu">Tsunami</span> heights are how high a wave ran up the beach, for seconds. <span class="k-surge">Storm surge</span> heights are still water at the Fernandina Beach gauge, above today's high tide, for hours. Both are measured, neither is modelled: NOAA's tsunami database and its tide gauge, with tracks from NOAA's HURDAT2.</p>
-          <p class="ch-scroll" aria-hidden="true">Scroll</p>
-        </header>
-        <div class="ch-cards" id="ch-cards"></div>
-        <footer class="ch-outro" id="ch-outro">
-          <h3>Every measured height, side by side</h3>
-          <div class="ch-key"><span class="k-surge"><i></i>storm surge, still water above MHHW</span><span class="k-tsu"><i></i>tsunami run-up, nearest report</span><span class="k-tsu x"><i></i>highest run-up in reach</span></div>
-          <div class="ch-rank" id="ch-rank"></div>
-          <p class="ch-note" id="ch-none"></p>
-          <p class="ch-note">The tallest bar is a wave of seconds on a beach 80 km south; the surges stood for hours across the whole city. The sea-level rise in the maps on this page is water that does not go back out.</p>
-        </footer>
-      </div>
-    </div>
   </section>
 
   <section class="cut" aria-labelledby="cut-title" id="cut" hidden>

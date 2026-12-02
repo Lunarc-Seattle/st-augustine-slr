@@ -1,4 +1,4 @@
-// 05 · Measured and 07 · People: the two sections that are not the flood scenarios.
+// 06 · Measured and 08 · People: the two sections that are not the flood scenarios.
 // Measured reads figures/tides.json (scripts/covers/tides.py): NOAA gauges, trends, flood days, storm peaks.
 // People reads figures/people.json (scripts/covers/people.py): 2020 Census blocks shared out over buildings.
 // Charts are plain SVG with a hover layer; colours come from the sections' CSS tokens so dark mode follows.
@@ -75,7 +75,7 @@
     return function (x) { return my + b * (x - mx); };
   }
 
-  // ======================= 04 · Measured =======================
+  // ======================= 06 · Measured =======================
   function measured(d) {
     var root = $("measured");
     var fern = d.stations[0], may = d.stations[1];
@@ -172,7 +172,7 @@
     root.classList.add("ready");
   }
 
-  // ======================= 05 · People =======================
+  // ======================= 08 · People =======================
   function people(d, model) {
     var root = $("people"), map = $("ppl-map"), input = $("ppl-level");
     var level = Number(input.value), dots = d.dots, rows = d.levels;

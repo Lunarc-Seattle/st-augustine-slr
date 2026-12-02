@@ -1,4 +1,4 @@
-// The graph core of 08 · Roads, with no DOM so Node can test it against scripts/covers/roads.py
+// The graph core of 09 · Roads, with no DOM so Node can test it against scripts/covers/roads.py
 // (tests/js/roads_core.test.mjs).
 //
 // - graph(): adjacency in CSR form (offsets + flat neighbour and edge-id arrays) from figures/roads.json.

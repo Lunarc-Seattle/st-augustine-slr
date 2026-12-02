@@ -1,4 +1,4 @@
-// 06 · Futures: the record and NOAA's 2022 scenarios on one axis, and a year's range carried through to people.
+// 07 · Futures: the record and NOAA's 2022 scenarios on one axis, and a year's range carried through to people.
 // figures/years.json (scripts/covers/years.py): five scenarios, 17th / 50th / 83rd percentiles, heights above
 // MHHW on the 1983-2001 epoch, the datum of every map here. figures/tides.json gives the measured years on the
 // same base (Fernandina's 1983-2001 average). A chosen year's low / median / high become the deepest whole-foot

@@ -1,4 +1,4 @@
-// 09 · Depth: the water at a landmark against a doorway, an adult, a child and a car (figures/human.json from
+// 10 · Depth: the water at a landmark against a doorway, an adult, a child and a car (figures/human.json from
 // scripts/covers/human.py). Water appears once the map floods the sampled point (or, where that cell has no level,
 // the site) and is as deep as the level less the USGS 3DEP ground there. Car thresholds are the US National Weather Service's.
 (function () {
