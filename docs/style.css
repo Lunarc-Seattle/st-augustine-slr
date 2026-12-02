@@ -1231,7 +1231,7 @@ body { overflow-x: clip; }
 .scene-lab.flip .t { left: auto; right: 15px; }
 .scene-lab.dot .t { visibility: hidden; }
 .scene-lab.dot:hover .t, .scene-lab.dot:focus-visible .t { visibility: visible; z-index: 2; }
-@media (max-width: 560px) { .scene-lab em { display: none; } }
+@media (max-width: 560px) { .scene-lab em { display: none; } }  /* names only on a phone, so more of them fit; the card has the rest */
 /* on touch, a folded label is just its 11 px dot: give it a finger-sized hit area so a tap opens the card and not the divider */
 @media (pointer: coarse) {
   .scene-lab i::before { content: ""; position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; transform: translate(-50%, -50%); border-radius: 50%; }
