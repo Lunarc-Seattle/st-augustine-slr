@@ -61,7 +61,7 @@ p { margin: 0; max-width: 65ch; }
   text-transform: uppercase; color: var(--muted);
 }
 /* section numbers, as on a portfolio board */
-.num { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.1em; color: var(--accent); }
+.num { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.1em; color: var(--accent-ink, var(--accent)); }
 header { display: grid; gap: 1.1rem; padding-top: 1rem; }
 header .eyebrow { color: var(--accent); }
 .lede { font-size: 1.2rem; color: var(--ink); max-width: 52ch; }
@@ -305,7 +305,7 @@ code { font-family: var(--font-mono); font-size: 0.9em; }
 .storms { display: grid; gap: 1rem; }
 
 .storm-info { font-family: var(--font-display); font-size: 1.05rem; min-height: 1.7em; }
-.storm-info b { color: var(--accent); font-weight: 400; }
+.storm-info b { color: var(--accent-ink, var(--accent)); font-weight: 400; }
 
 /* landmark rings on the comparison, and the card they open */
 .cmp .hotspots { position: absolute; inset: 0; pointer-events: none; }
@@ -751,7 +751,7 @@ body { overflow-x: clip; }
 
 /* 04 · Measured and 05 · People (js/record.js): back on the page's paper, the record set like a
    data story. Two series colours, checked with the dataviz validator in both themes (blue / orange). */
-.rec { --s1: #2a78d6; --s2: #eb6834; --b1: #9fc2ee; --b2: #2a78d6; --p-land: #e6dccb; --p-water: #d3e2e3; --p-dry: #8f8a80;
+.rec { --s1-ink: #2873cd; --s2-ink: #b04e27; --s1: #2a78d6; --s2: #eb6834; --b1: #9fc2ee; --b2: #2a78d6; --p-land: #e6dccb; --p-water: #d3e2e3; --p-dry: #8f8a80;
   display: grid; gap: 1.6rem; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .rec { --s1: #4f93ea; --s2: #e26c3c; --b1: #2f5687; --b2: #4f93ea; --p-land: #273134; --p-water: #1c3036; --p-dry: #75807f; }
@@ -961,7 +961,7 @@ body { overflow-x: clip; }
 #rd-level:focus { outline: none; }
 #rd-level:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--focus); }
 .ppl-read dd.c1 { color: var(--s1); }
-.ppl-read dd.c2 { color: var(--s2); }
+.ppl-read dd.c2 { color: var(--s2-ink, var(--s2)); }
 .sw.b-s1, .sw.b-s2 { width: 10px; height: 10px; }
 .sw.b-s2 { background: var(--s2); }
 .rd-chart { display: block; width: 100%; height: auto; }
@@ -980,7 +980,7 @@ body { overflow-x: clip; }
 .rd-weak button::before { content: counter(w); font: 0.7rem var(--font-mono); color: var(--muted); }
 .rd-weak button:hover { background: var(--track); }
 .rd-weak span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rd-weak em { font: 500 0.8rem var(--font-mono); font-style: normal; color: var(--s2); }
+.rd-weak em { font: 500 0.8rem var(--font-mono); font-style: normal; color: var(--s2-ink, var(--s2)); }
 .rd-weak .none { font-size: 0.85rem; color: var(--muted); padding: 0.4rem 0.5rem; }
 .rd-closed { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem; font-size: 0.85rem; color: var(--muted); }
 .rd-closed button { font: 0.78rem var(--font-mono); border: 1px solid var(--ink); background: none; color: var(--ink); border-radius: 999px; padding: 0.3rem 0.7rem; cursor: pointer; }
@@ -996,7 +996,10 @@ body { overflow-x: clip; }
 .seg-l { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); }
 .seg-l button { font: 0.78rem/1 var(--font-mono); border: 0; background: none; color: var(--muted); padding: 0.5rem 0.8rem; border-radius: 999px; cursor: pointer; }
 .seg-l button:hover { color: var(--ink); }
-.seg-l button[aria-pressed="true"] { background: var(--s1); color: #fff; }
+/* the chosen scenario: white on a deeper blue in the light theme, dark on the lighter blue in the dark one (both >= 4.5:1) */
+.seg-l button[aria-pressed="true"] { background: #2974d0; color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .seg-l button[aria-pressed="true"] { background: var(--s1); color: #04121c; } }
+:root[data-theme="dark"] .seg-l button[aria-pressed="true"] { background: var(--s1); color: #04121c; }
 .fu-yl { display: inline-flex; align-items: center; gap: 0.8rem; flex: 1 1 18rem; max-width: 28rem; }
 #fu-year { --p: 36%; flex: 1; height: 26px; -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; }
 #fu-year::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--s1), var(--s1)) 0 0 / var(--p) 100% no-repeat, var(--track); }
@@ -1087,7 +1090,7 @@ body { overflow-x: clip; }
 .dp-tf svg { position: relative; height: 3.4rem; width: auto; fill: var(--ink); opacity: 0.8; }
 .dp-tw { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--s1); opacity: 0.45; transition: height 0.5s ease; z-index: 1; }
 .dp-tile b { font-weight: 500; font-size: 0.82rem; line-height: 1.25; }
-.dp-tile em { font: 500 1rem var(--font-mono); font-style: normal; color: var(--s1); }
+.dp-tile em { font: 500 1rem var(--font-mono); font-style: normal; color: var(--s1-ink, var(--s1)); }
 .dp-tile small { font-size: 0.72rem; color: var(--muted); min-height: 1em; }
 @media (max-width: 860px) {
   .dp-head { grid-template-columns: minmax(0, 1fr); }
@@ -1271,3 +1274,20 @@ body { overflow-x: clip; }
 .skip { position: absolute; z-index: 100; left: 12px; top: -60px; padding: 0.6rem 0.9rem; border-radius: 8px; background: #fff; color: #061a20;
   font: 600 0.9rem var(--font-body); text-decoration: none; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3); transition: top 0.15s; }
 .skip:focus { top: 12px; outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* text on the paper needs darker inks than the marks (WCAG 4.5:1 for small text): the accent and the two series
+   colours each get an -ink twin in the light theme; the dark theme's brighter ones already pass */
+:root { --accent-ink: #c43d25; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --accent-ink: var(--accent); } :root:not([data-theme="light"]) .rec { --s1-ink: var(--s1); --s2-ink: var(--s2); } }
+:root[data-theme="dark"] { --accent-ink: var(--accent); }
+:root[data-theme="dark"] .rec { --s1-ink: var(--s1); --s2-ink: var(--s2); }
+/* 11 · Section sits on the paper: its pills cannot borrow the dark compare's white-on-glass */
+.cut .levels { background: var(--surface); border-color: var(--rule); }
+.cut .levels button { color: var(--muted); }
+.cut .levels button:hover { background: var(--track); color: var(--ink); }
+.cut .levels button[aria-pressed="true"] { background: var(--teal); color: #fff; box-shadow: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cut .levels button[aria-pressed="true"] { color: #04121c; } }
+:root[data-theme="dark"] .cut .levels button[aria-pressed="true"] { color: #04121c; }
+/* the contents rail: a denser glass so its labels hold up over the paper sections too */
+.toc ol { background: rgba(8, 16, 20, 0.86); }
+.toc { --t-muted: #b4c3c9; }
