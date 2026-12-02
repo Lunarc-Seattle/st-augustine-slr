@@ -19,10 +19,10 @@ checks its own results.
 
 <img src="docs/figures/st-augustine-poster.png" alt="Poster: share of city land newly under water at 1, 3, 5, 7 and 9 ft (8%, 22%, 43%, 62%, 69%) and the landmarks reached at +1 ft and +3 ft, beside a 2.5D view of the old town at +5 ft" width="100%">
 
-<a href="docs/media/st-augustine-web.mp4"><img src="docs/media/st-augustine-web.webp" alt="20-second screen recording of the project page: dragging the today versus +7 ft divider, opening the Castillo card, raising the water on the section, tapping a street on the flood map, and typing a birth year" width="100%"></a>
+<a href="https://lunarc-seattle.github.io/st-augustine-slr/"><img src="docs/media/st-augustine-web.webp" alt="26-second screen recording of the project page: raising the sea on the dot-matrix hero, a sweep on the workbench, the storm-surge solver running in the browser, dragging the 3D comparison, Hurricane Matthew's track on the chronicle globe, closing a road to see who is stranded, the water rising on a person, and the page re-hashing its own files" width="100%"></a>
 
-<sub>Looping previews above. Click either one for the 20-second 1080p MP4
-([the rise](docs/media/st-augustine-rise.mp4) · [the page in use](docs/media/st-augustine-web.mp4)).</sub>
+<sub>Looping previews above: click the rise for its 20-second 1080p MP4 ([the rise](docs/media/st-augustine-rise.mp4)),
+or the page to open it.</sub>
 
 **[Explore it on the interactive project page →](https://lunarc-seattle.github.io/st-augustine-slr/)** Twelve sections,
 from the flood map to the people and roads it reaches: a simulator over the 10 m grid, a storm-surge

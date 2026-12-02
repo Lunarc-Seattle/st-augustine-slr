@@ -10,7 +10,7 @@ endif
 VENV := .venv
 PY := $(VENV)/$(BIN)/python
 
-.PHONY: venv data run test test-js wasm manifest lint format docs covers videos fixture clean
+.PHONY: venv data run test test-js wasm manifest video-page lint format docs covers videos fixture clean
 
 venv: $(VENV)/.installed
 
@@ -93,11 +93,18 @@ covers: venv
 	cp outputs/covers/st-augustine-poster.png outputs/covers/st-augustine-plan.png docs/figures/
 	$(PY) scripts/covers/page_manifest.py
 
-## The two 20 s MP4s in docs/media/ (after make covers). Needs ffmpeg with libx264 (set FFMPEG
-## if it is not on PATH) and Playwright with Chrome; neither is a project dependency.
+## The two previews in docs/media/ (after make covers): the 2.5D rise and the page in use. The MP4s need
+## ffmpeg with libx264 (set FFMPEG if it is not on PATH); the page recording needs Node 22+ and Chrome.
 videos: venv
 	$(PY) scripts/covers/video_rise.py
-	python3 scripts/covers/video_web.py
+	node scripts/covers/video_page.mjs
+	$(PY) scripts/covers/frames_to_media.py
+
+## The page-in-use preview (docs/media/st-augustine-web.webp, and its MP4 when ffmpeg is installed):
+## Chrome driven over the DevTools protocol, no Playwright needed (Node 22+ and Chrome).
+video-page: venv
+	node scripts/covers/video_page.mjs
+	$(PY) scripts/covers/frames_to_media.py
 
 ## Rebuild the test fixture and regression baseline (only on intended changes).
 fixture: venv
