@@ -1,4 +1,7 @@
 (function () {
+  // the page opens on its first screen: a restored scroll position lands somewhere else once the sections load
+  // (they build as they come into view), so the browser is told not to restore one; a #section link still jumps
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   var box = document.getElementById("cmp");
   if (!box) return;
   var range = document.getElementById("cmp-range");
@@ -153,7 +156,9 @@
     }
     show(byFt(7) || levels[levels.length - 1]);
     var asked = Number(window.slrHash.get().ft);
-    if (byFt(asked)) window.slrShow(asked);  // a shared link opens on its level
+    // a shared link opens on its level, without scrolling: the page still opens on its first screen, and the
+    // comparison is set when the reader gets there (scrolling at load also landed short, as sections below loaded)
+    if (byFt(asked)) window.slrShow(asked, { scroll: false });
   }
 
   // shareable state in the URL: #ft=5 (comparison level), #spot=fx,fy (map pin), #water=4 (plan view), #lv=3 (simulator)
@@ -176,13 +181,13 @@
   };
 
   // other sections (landmark cards, the explorers) open a level here
-  window.slrShow = function (ft) {
+  window.slrShow = function (ft, opts) {
     var level = byFt(ft);
     if (!level) return;
     idle();
     show(level);
     window.slrHash.set("ft", ft);
-    box.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    if (!(opts && opts.scroll === false)) box.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
   };
 
   // ---- landmark rings on the picture; each opens its card (window.slrCard, below) ----
