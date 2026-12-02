@@ -753,11 +753,15 @@ body { overflow-x: clip; }
 /* 04 · Measured and 05 · People (js/record.js): back on the page's paper, the record set like a
    data story. Two series colours, checked with the dataviz validator in both themes (blue / orange). */
 .rec { --s1-ink: #2873cd; --s2-ink: #b04e27; --s1: #2a78d6; --s2: #eb6834; --b1: #9fc2ee; --b2: #2a78d6; --p-land: #e6dccb; --p-water: #d3e2e3; --p-dry: #8f8a80;
+  --p-low: #cbdcd8; --p-road: #6d675c; --p-glow: none;  /* 08 · Roads: low-lying ground, the open road network, and no glow on paper */
   display: grid; gap: 1.6rem; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .rec { --s1: #4f93ea; --s2: #e26c3c; --b1: #2f5687; --b2: #4f93ea; --p-land: #273134; --p-water: #1c3036; --p-dry: #75807f; }
+  :root:not([data-theme="light"]) .rec { --s1: #4f93ea; --s2: #e26c3c; --b1: #2f5687; --b2: #4f93ea; --p-land: #273134; --p-water: #1c3036; --p-dry: #75807f; --p-low: #183a45; --p-road: #a9bac6; --p-glow: soft; }
 }
-:root[data-theme="dark"] .rec { --s1: #4f93ea; --s2: #e26c3c; --b1: #2f5687; --b2: #4f93ea; --p-land: #273134; --p-water: #1c3036; --p-dry: #75807f; }
+:root[data-theme="dark"] .rec { --s1: #4f93ea; --s2: #e26c3c; --b1: #2f5687; --b2: #4f93ea; --p-land: #273134; --p-water: #1c3036; --p-dry: #75807f; --p-low: #183a45; --p-road: #a9bac6; --p-glow: soft; }
+/* 08 · Roads on the dark: high ground lifted and open water sunk, so the low-ground relief reads between them */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .roads { --p-land: #323d40; --p-low: #15404b; --p-water: #0a161c; } }
+:root[data-theme="dark"] .roads { --p-land: #323d40; --p-low: #15404b; --p-water: #0a161c; }
 .rec-head { display: grid; gap: 0.5rem; }
 .rec h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); }
 .rec-facts .fact b small { font: 400 0.9rem var(--font-mono); color: var(--muted); margin-left: 0.3rem; }
@@ -797,6 +801,10 @@ body { overflow-x: clip; }
   background: var(--surface); border: 1px solid var(--rule); box-shadow: var(--shadow); font: 0.75rem/1.35 var(--font-mono); color: var(--ink); white-space: nowrap; }
 .rc-tip b { font-weight: 500; }
 .rc-tip span { display: flex; align-items: center; gap: 0.4rem; color: var(--muted); }
+/* a tapped road's tip holds its own button, so it takes the finger */
+.rc-tip.touch { pointer-events: auto; }
+.rc-tip-btn { justify-self: start; margin-top: 0.35rem; min-height: 36px; padding: 0.45rem 0.85rem; border-radius: 999px; cursor: pointer;
+  font: 600 0.82rem/1 var(--font-body); color: var(--s2); background: transparent; border: 1px solid var(--s2); }
 .rc-note { font-size: 0.8rem; color: var(--muted); max-width: 72ch; }
 .rc-note b { color: var(--ink); font-weight: 500; }
 .rc-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; }
