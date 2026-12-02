@@ -10,7 +10,8 @@ A block's people are not spread evenly over it. Where OSM has building footprint
 residential buildings by floor area (footprint x levels), and a building counts as flooded at the
 first level that floods the 10 m cell under its centroid (docs/figures/floodmap-data.png). Blocks
 with no footprint, or not wholly inside the frame OSM was queried for, fall back to areal
-weighting over their land cells. Areal weighting for every
+weighting over their land cells; the few populated blocks with no land cell on the 10 m grid (slivers,
+or blocks mostly on water cells) count on the land cell nearest their representative point. Areal weighting for every
 block is kept as well, to show how much the method moves the answer.
 
 The page also gets one dot per DOT_PEOPLE residents, placed on the buildings (or the land) they
@@ -99,6 +100,16 @@ def main() -> None:
     areal = np.zeros((10, nb))
     for L in range(10):
         areal[L] = np.bincount(lab[land & (level <= L)], minlength=nb + 1)[1:] / np.maximum(cells, 1)
+    # a populated block with no land cell on the 10 m grid (a sliver, or a block mostly on water cells) would
+    # drop its people: they go to the land cell nearest the block's representative point instead
+    land_r, land_c = np.nonzero(land)
+    nearest = {}
+    for i in np.nonzero((cells == 0) & (pop > 0))[0]:
+        pt = blocks.geometry.iloc[i].representative_point()
+        r0, c0 = (y1 - pt.y) / m, (pt.x - x0) / m
+        k = int(np.argmin((land_r - r0) ** 2 + (land_c - c0) ** 2))
+        nearest[i] = (land_r[k], land_c[k])
+        areal[:, i] = [1.0 if level[land_r[k], land_c[k]] <= L else 0.0 for L in range(10)]
 
     # residential buildings: floor area, block and flood level at the centroid cell
     b = gpd.read_file("data/frozen/osm_buildings.geojson").to_crs(26917)
@@ -133,7 +144,7 @@ def main() -> None:
 
     # dots: DOT_PEOPLE residents each, by largest remainder over a block's buildings (or random land cells)
     rng = np.random.default_rng(1513)
-    dots = []
+    dots, moved = [], []
     for i in range(nb):
         n = round(pop[i] / DOT_PEOPLE)
         if not n:
@@ -149,8 +160,9 @@ def main() -> None:
                     dots.append(((r.x + jx - x0) / (x1 - x0), (y1 - r.y - jy) / (y1 - y0), int(r.level)))
         else:
             ys, xs = np.nonzero((lab == i + 1) & land)
-            if not len(xs):
-                continue
+            if not len(xs):  # no land cell of its own: the nearest one (see above)
+                ys, xs = np.array([nearest[i][0]]), np.array([nearest[i][1]])
+                moved.append(int(pop[i]))
             for j in rng.choice(len(xs), n):
                 dots.append(((xs[j] + rng.random()) / W, (ys[j] + rng.random()) / H, int(level[ys[j], xs[j]])))
 
@@ -161,10 +173,12 @@ def main() -> None:
         "blocks": int(nb), "blocks_with_people": int((pop > 0).sum()),
         "share_by_buildings": round(float(pop[dasy].sum() / pop.sum()), 3),
         "buildings": len(homes), "dot_people": DOT_PEOPLE, "levels": levels,
+        "people_on_nearest_land": sum(moved),
         "dots": [[round(fx * 1e4), round(fy * 1e4), L] for fx, fy, L in dots],
     }  # fmt: skip
     PAGE.write_text(json.dumps(out, separators=(",", ":")))
     print(f"{nb} blocks, {pop.sum()} people, {hu.sum()} homes; {out['share_by_buildings']:.0%} placed on buildings")
+    print(f"dots: {len(dots) * DOT_PEOPLE} residents drawn; {sum(moved)} in {len(moved)} blocks on the nearest land")
     for r in levels:
         print(r)
 

@@ -1,6 +1,6 @@
 {
- "built_utc": "2026-12-02T00:35:28+00:00",
- "commit": "3f0e4d6bf48d514304a7598f07e0d70922a1589a",
+ "built_utc": "2026-12-02T01:53:07+00:00",
+ "commit": "332615cf30c49febf9fa5319aa23b975e9fa3bec",
  "repo": "Lunarc-Seattle/st-augustine-slr",
  "sources": [
   {
@@ -425,8 +425,8 @@
   },
   {
    "path": "figures/people.json",
-   "bytes": 21688,
-   "sha256": "6a9c675229a417c44a8cd79510c47c9909d055d0bf33013d186747efad577110",
+   "bytes": 22032,
+   "sha256": "1f6870e0cb8a2af17ccf9e1873eea2c502b4774d71e75ade8cb193d816136749",
    "step": "people",
    "used_by": [
     "js/futures.js",
@@ -436,8 +436,8 @@
   },
   {
    "path": "figures/roads.json",
-   "bytes": 349528,
-   "sha256": "9d828a6673df5bdd4f6685ddbfb02367425d2c64911d75d9b6bb4d96e148235b",
+   "bytes": 349626,
+   "sha256": "ee8c5574670f9e31e65a4c749a25c5ab71162f87dfc2893274c7fc8ee262885a",
    "step": "roads",
    "used_by": [
     "js/futures.js",
@@ -493,11 +493,11 @@
  "modules": [
   {
    "path": "js/chronicle.js",
-   "bytes": 27174
+   "bytes": 29383
   },
   {
    "path": "js/compare.js",
-   "bytes": 9556
+   "bytes": 11722
   },
   {
    "path": "js/dots.js",
@@ -521,15 +521,15 @@
   },
   {
    "path": "js/roads.js",
-   "bytes": 11780
+   "bytes": 16161
   },
   {
    "path": "js/scene.js",
-   "bytes": 20001
+   "bytes": 21603
   },
   {
    "path": "js/solver.js",
-   "bytes": 21848
+   "bytes": 22701
   }
  ],
  "tests": {
@@ -543,6 +543,19 @@
    "tests/test_analysis.py::test_checks_reject_shrinking_slr",
    "tests/test_analysis.py::test_checks_allow_shrinking_low",
    "tests/test_analysis.py::test_checks_reject_slr_low_overlap",
+   "tests/test_cover_scripts.py::test_fit_trend_recovers_a_known_slope_and_its_autocorrelation",
+   "tests/test_cover_scripts.py::test_fit_trend_widens_the_interval_for_autocorrelated_noise",
+   "tests/test_cover_scripts.py::test_fit_trend_since_keeps_only_the_later_years",
+   "tests/test_cover_scripts.py::test_a_road_is_cut_once_ten_metres_of_it_are_under_water",
+   "tests/test_cover_scripts.py::test_one_wet_cell_does_not_cut_a_road",
+   "tests/test_cover_scripts.py::test_open_water_under_a_road_is_skipped",
+   "tests/test_cover_scripts.py::test_a_road_is_cut_at_the_level_of_its_highest_low_stretch",
+   "tests/test_cover_scripts.py::test_union_find_joins_and_keeps_sets_apart",
+   "tests/test_cover_scripts.py::test_great_circle_distance",
+   "tests/test_cover_scripts.py::test_place_names_are_cased_and_the_database_typos_put_right[DAYTONA BEACH, FL-Daytona Beach, FL]",
+   "tests/test_cover_scripts.py::test_place_names_are_cased_and_the_database_typos_put_right[FERNADINA BEACH, FL-Fernandina Beach, FL]",
+   "tests/test_cover_scripts.py::test_place_names_are_cased_and_the_database_typos_put_right[ORMAND BEACH, FL-Ormond Beach, FL]",
+   "tests/test_cover_scripts.py::test_schedule_holds_each_frame_until_the_next_arrives",
    "tests/test_figures.py::test_all_figures_are_written_and_reproducible",
    "tests/test_io.py::test_fetch_downloads_once_and_records_provenance",
    "tests/test_io.py::test_fetch_without_sidecar_downloads_again",
@@ -551,6 +564,12 @@
    "tests/test_io.py::test_git_commit_reports_a_hash",
    "tests/test_io.py::test_cli_rejects_unknown_command",
    "tests/test_io.py::test_manifest_records_inputs_and_output_hashes",
+   "tests/test_page_data.py::test_people_counts_grow_with_the_water_and_stay_within_the_city",
+   "tests/test_page_data.py::test_roads_strand_people_without_flooding_more_than_the_city_has",
+   "tests/test_page_data.py::test_the_tide_trend_still_matches_noaa",
+   "tests/test_page_data.py::test_tide_calendar_is_complete_and_agrees_with_noaas_counts",
+   "tests/test_page_data.py::test_chronicle_events_are_in_order_and_well_formed",
+   "tests/test_page_data.py::test_landmark_ground_agrees_with_the_flood_map_to_a_foot",
    "tests/test_regression.py::test_inundated_area_never_shrinks[slr]",
    "tests/test_regression.py::test_inundated_area_never_shrinks[total]",
    "tests/test_regression.py::test_new_loss_is_zero_at_baseline",

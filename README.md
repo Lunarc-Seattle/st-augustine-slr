@@ -81,7 +81,7 @@ and the page checks those files itself (section 04).
 | 11 | Section | Where does the water stand across town? | East–west cross-sections from 3DEP elevations and the NOAA tide datum |
 | 12 | Figures | — | The pipeline's publication figures as zoomable vector PDFs |
 
-Findings the page adds to the land numbers above, at +3 ft: **1,464 residents** whose home's ground floods (2,448 if
+Findings the page adds to the land numbers above, at +3 ft: **1,597 residents** whose home's ground floods (2,581 if
 people were spread evenly over land, which counts marsh), and **2,300 more** whose home stays dry but who can no longer
 drive out of the city.
 
