@@ -1,6 +1,6 @@
 {
- "built_utc": "2026-12-01T23:59:27+00:00",
- "commit": "80e53a6a0f2e20ae19b4aceb4656b420b1732f0b",
+ "built_utc": "2026-12-02T00:35:28+00:00",
+ "commit": "3f0e4d6bf48d514304a7598f07e0d70922a1589a",
  "repo": "Lunarc-Seattle/st-augustine-slr",
  "sources": [
   {
@@ -83,10 +83,11 @@
    "id": "naturalearth",
    "label": "World land, 1:110m",
    "publisher": "Natural Earth",
-   "files": 1,
-   "url": "https://naciscdn.org/naturalearth/110m/physical/ne_110m_land.zip",
-   "fetched": "2026-12-01",
+   "files": 2,
+   "url": "https://naciscdn.org/naturalearth/10m/physical/ne_10m_land.zip",
+   "fetched": "2026-12-02",
    "sha256": [
+    "e547d749445eaa0964aba76738090ec88f5e63c4585122170f98c67a7ea922dc",
     "1926c621afd6ac67c3f36639bb1236134a48d82226dc675d3e3df53d02d2a3de"
    ]
   },
@@ -406,8 +407,8 @@
   },
   {
    "path": "figures/chronicle.json",
-   "bytes": 48101,
-   "sha256": "a2fa3dbb172b578f3c1885b1bac460e19a99f11e2281605e7387813595accc7c",
+   "bytes": 101216,
+   "sha256": "976cea6c1ea105f6f86b27a8bcb85118d953a2aa331129fa7b49e6deb356655f",
    "step": "chronicle",
    "used_by": [
     "js/chronicle.js"
@@ -492,7 +493,7 @@
  "modules": [
   {
    "path": "js/chronicle.js",
-   "bytes": 15077
+   "bytes": 27174
   },
   {
    "path": "js/compare.js",
@@ -524,7 +525,7 @@
   },
   {
    "path": "js/scene.js",
-   "bytes": 17582
+   "bytes": 20001
   },
   {
    "path": "js/solver.js",

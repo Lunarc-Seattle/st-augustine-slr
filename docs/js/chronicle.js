@@ -137,6 +137,155 @@
     cx.restore();
   }
 
+
+  // ---- the storms' bird's-eye view: the coast around the city, tilted, with the track passing the place ----
+  // A local plane in km about the city (x east, y north), seen from a camera pitched toward the north, so the
+  // near coast is large and the far one recedes. The camera moves from the whole track to its closest pass.
+  var RV = { cx: 0, cy: 0, span: 1400 }, rgoal = RV, rmode = false, rfade = 0, off = null;
+  var TILT = 52 * D2R;
+  function km(lat, lon) {
+    var la0 = D.city[0], lo0 = D.city[1];
+    return [(lon - lo0) * 111.32 * Math.cos(la0 * D2R), (lat - la0) * 110.57];
+  }
+  function rproj(W, H) {
+    var dist = RV.span * 0.95, f = W * dist / RV.span, st = Math.sin(TILT), ct = Math.cos(TILT), cx = W / 2, cy = H * 0.56;
+    return function (x, y) {
+      var dx = x - RV.cx, dy = y - RV.cy, z = dist + dy * st;
+      if (z < dist * 0.25) z = dist * 0.25;  // nothing behind the camera
+      return [cx + f * dx / z, cy - f * dy * ct / z, z / dist];
+    };
+  }
+  function rpath(cx, P, pts, close) {
+    cx.beginPath();
+    pts.forEach(function (q, k) { var v = P(q[0], q[1]); if (k) cx.lineTo(v[0], v[1]); else cx.moveTo(v[0], v[1]); });
+    if (close) cx.closePath();
+  }
+  function ring(r) { var out = []; for (var a = 0; a <= 64; a++) out.push([r * Math.cos(a / 64 * 2 * Math.PI), r * Math.sin(a / 64 * 2 * Math.PI)]); return out; }
+  function nearestFix(track) {
+    var best = 0, bd = 1e9;
+    track.forEach(function (p, i) { var q = km(p[0], p[1]), d = Math.hypot(q[0], q[1]); if (d < bd) { bd = d; best = i; } });
+    return best;
+  }
+  function windCol(kt) {  // one hue, lighter with wind: 30 kt deep blue, 130 kt pale
+    var t = Math.max(0, Math.min(1, (kt - 30) / 100));
+    var a = [43, 95, 153], b = [178, 220, 255];
+    return "rgb(" + a.map(function (v, i) { return Math.round(v + (b[i] - v) * t); }).join(",") + ")";
+  }
+  function category(kt) { return kt >= 137 ? "Cat 5" : kt >= 113 ? "Cat 4" : kt >= 96 ? "Cat 3" : kt >= 83 ? "Cat 2" : kt >= 64 ? "Cat 1" : kt >= 34 ? "tropical storm" : "depression"; }
+  function raim(e) {
+    // the whole track first, then the pass by the city
+    if (e.kind === "surge" && e.track) {
+      var k = nearestFix(e.track), q = km(e.track[k][0], e.track[k][1]), d = Math.hypot(q[0], q[1]);
+      return { cx: q[0] * 0.5, cy: q[1] * 0.5 - Math.max(40, d) * 0.15, span: Math.max(320, d * 4.2) };
+    }
+    if (e.kind === "meteotsunami") { var m = km(e.source[0], e.source[1]); return { cx: m[0] * 0.5, cy: m[1] * 0.5 - 20, span: 300 }; }
+    return { cx: 0, cy: -20, span: 260 };
+  }
+  function rwide(e) {
+    if (!(e.kind === "surge" && e.track)) return { cx: RV.cx, cy: RV.cy, span: 900 };
+    var xs = [], ys = [];
+    e.track.forEach(function (p) { var q = km(p[0], p[1]); if (Math.abs(q[0]) < 1500 && Math.abs(q[1]) < 1500) { xs.push(q[0]); ys.push(q[1]); } });
+    if (!xs.length) return { cx: 0, cy: 0, span: 1400 };
+    var x0 = Math.min.apply(null, xs.concat(0)), x1 = Math.max.apply(null, xs.concat(0)), y0 = Math.min.apply(null, ys.concat(0)), y1 = Math.max.apply(null, ys.concat(0));
+    return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 - (y1 - y0) * 0.1, span: Math.min(2600, Math.max(700, (x1 - x0) * 1.25, (y1 - y0) * 1.4)) };
+  }
+  function drawRegion(cx, W, H, now, alpha) {
+    var e = events[active], P = rproj(W, H), font = getComputedStyle(document.body).getPropertyValue("--font-mono");
+    cx.save(); cx.globalAlpha = alpha;
+    // the sea is the night of the section itself (no rectangle to show an edge); a faint glow of water near the city
+    var c00 = P(0, 0), glow = cx.createRadialGradient(c00[0], c00[1], 0, c00[0], c00[1], Math.max(W, H) * 0.55);
+    glow.addColorStop(0, "rgba(28, 74, 104, 0.55)"); glow.addColorStop(1, "rgba(28, 74, 104, 0)");
+    cx.fillStyle = glow; cx.fillRect(0, 0, W, H);
+    // a 1 degree graticule on the plane
+    cx.strokeStyle = "rgba(150, 190, 220, 0.07)"; cx.lineWidth = 0.7;
+    var B = D.region.box;
+    // inside the data's box only: its own edges would draw a hard line at the horizon
+    for (var lo = Math.floor(B[0]) + 1; lo < B[2]; lo++) { rpath(cx, P, [km(B[1], lo), km(B[3] - 2, lo)]); cx.stroke(); }
+    for (var la = Math.floor(B[1]) + 1; la < B[3] - 2; la++) { rpath(cx, P, Array.from({ length: 17 }, function (_, k) { return km(la, B[0] + (B[2] - B[0]) * k / 16); })); cx.stroke(); }
+    // land: Natural Earth 1:10m, filled, the coastline lit
+    cx.fillStyle = "#132530"; cx.strokeStyle = "rgba(170, 215, 235, 0.42)"; cx.lineWidth = 0.9; cx.lineJoin = "round";
+    D.region.land.forEach(function (r) {
+      var pts = [];
+      for (var i = 0; i < r.length; i += 2) pts.push(km(r[i + 1], r[i]));
+      rpath(cx, P, pts, true); cx.fill(); cx.stroke();
+    });
+    // the haze: far land fades out toward the horizon (erased, not painted over, so it leaves no band)
+    cx.save(); cx.globalCompositeOperation = "destination-out";
+    var fog = cx.createLinearGradient(0, 0, 0, H * 0.6);
+    fog.addColorStop(0, "rgba(0, 0, 0, 1)"); fog.addColorStop(0.55, "rgba(0, 0, 0, 1)"); fog.addColorStop(1, "rgba(0, 0, 0, 0)");
+    cx.fillStyle = fog; cx.fillRect(0, 0, W, H * 0.6); cx.restore();
+    // distance rings about the city
+    cx.font = "10px " + font; cx.textAlign = "center";
+    [50, 100, 200].forEach(function (r) {
+      cx.strokeStyle = "rgba(220, 235, 245, 0.22)"; cx.setLineDash([3, 5]); cx.lineWidth = 1;
+      rpath(cx, P, ring(r)); cx.stroke(); cx.setLineDash([]);
+      var t = P(0, -r); cx.fillStyle = "rgba(220, 235, 245, 0.55)"; cx.fillText(r + " km", t[0], t[1] + 13);
+    });
+    // the city itself, at its true shape
+    cx.fillStyle = "rgba(255, 255, 255, 0.92)"; cx.shadowColor = "rgba(255, 255, 255, 0.7)"; cx.shadowBlur = 14;
+    D.region.city.forEach(function (r) {
+      var pts = [];
+      for (var i = 0; i < r.length; i += 2) pts.push(km(r[i + 1], r[i]));
+      rpath(cx, P, pts, true); cx.fill();
+    });
+    cx.shadowBlur = 0;
+    var c0 = P(0, 0);
+    cx.textAlign = "right"; cx.font = "500 12px " + font; cx.fillStyle = "#fff";
+    cx.fillText("St. Augustine", c0[0] - 12, c0[1] + 4);  // to the west of the city: the storms come from the sea
+    if (!e) { cx.restore(); return; }
+    var s = Math.min(1, (now - t0) / 2600);
+    if (e.kind === "surge" && e.track) {
+      var tr = e.track.map(function (p) { return km(p[0], p[1]); }), n = tr.length, upto = reduce ? n - 1 : Math.max(1, Math.round((n - 1) * s));
+      // the whole path, faint; then lit up to now, wide where the wind was strong
+      cx.strokeStyle = "rgba(120, 170, 230, 0.18)"; cx.lineWidth = 1.2; rpath(cx, P, tr); cx.stroke();
+      for (var k = 1; k <= upto; k++) {
+        var a = P(tr[k - 1][0], tr[k - 1][1]), b = P(tr[k][0], tr[k][1]), w = e.track[k][2];
+        var width = Math.min(5.5, (1.2 + w / 34) / Math.max(0.7, (a[2] + b[2]) / 2));  // wider when strong; near ones capped
+        cx.strokeStyle = windCol(w); cx.lineCap = "round";
+        cx.globalAlpha = alpha * 0.25; cx.lineWidth = width * 3.2; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke();
+        cx.globalAlpha = alpha; cx.lineWidth = width; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke();
+      }
+      // a dot every six hours, a date once a day
+      cx.font = "10px " + font; cx.textAlign = "left";
+      for (var j = 0; j <= upto; j++) {
+        var v = P(tr[j][0], tr[j][1]);
+        cx.fillStyle = windCol(e.track[j][2]); cx.beginPath(); cx.arc(v[0], v[1], 2.2 / Math.max(0.6, v[2]), 0, 2 * Math.PI); cx.fill();
+        if (/ 00h$/.test(e.track[j][3])) { cx.fillStyle = "rgba(220, 235, 245, 0.6)"; cx.fillText(e.track[j][3].slice(0, 5).replace("-", "/"), v[0] + 7, v[1] + 3); }
+      }
+      // the closest pass: a dashed tie to the city and the distance
+      var kn = nearestFix(e.track);
+      if (upto >= kn) {
+        var pn = P(tr[kn][0], tr[kn][1]);
+        cx.strokeStyle = "#ffffff"; cx.globalAlpha = alpha * 0.8; cx.setLineDash([4, 4]); cx.lineWidth = 1.2;
+        cx.beginPath(); cx.moveTo(c0[0], c0[1]); cx.lineTo(pn[0], pn[1]); cx.stroke(); cx.setLineDash([]); cx.globalAlpha = alpha;
+        // the distance sits beside the tie, nudged off it so it never covers the city or the track
+        var dxp = pn[0] - c0[0], dyp = pn[1] - c0[1], L = Math.hypot(dxp, dyp) || 1;
+        var mx = (c0[0] + pn[0]) / 2 - dyp / L * 16, my = (c0[1] + pn[1]) / 2 + dxp / L * 16;
+        cx.font = "500 13px " + font; var lab = e.storm_km + " km";
+        var tw = cx.measureText(lab).width;
+        cx.fillStyle = "rgba(5, 12, 18, 0.85)"; cx.fillRect(mx - tw / 2 - 7, my - 11, tw + 14, 21);
+        cx.fillStyle = "#fff"; cx.textAlign = "center"; cx.fillText(lab, mx, my + 4.5);
+      }
+      // the storm now: its eye and its strength
+      var hd = P(tr[upto][0], tr[upto][1]), kt = e.track[upto][2];
+      spiral(cx, hd[0], hd[1], now, windCol(kt));
+      cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(hd[0], hd[1], 3.5, 0, 2 * Math.PI); cx.fill();
+      cx.font = "11px " + font; cx.textAlign = "left"; cx.fillStyle = "#e9f2f8";
+      cx.fillText(e.name === "Unnamed" ? category(kt) + " · " + kt + " kt" : e.name + " · " + category(kt) + " · " + kt + " kt", hd[0] + 14, hd[1] - 10);
+    } else if (e.kind === "meteotsunami") {
+      var m = km(e.source[0], e.source[1]), mp = P(m[0], m[1]), col = token("--k-tsu");
+      for (var q = 0; q < 3; q++) {
+        var ph = reduce ? 0.5 : ((now / 1600 + q / 3) % 1);
+        cx.strokeStyle = col; cx.globalAlpha = alpha * (1 - ph); cx.lineWidth = 1.4;
+        rpath(cx, P, ring(4 + ph * 30).map(function (r) { return [r[0] + m[0], r[1] + m[1]]; })); cx.stroke();
+      }
+      cx.globalAlpha = alpha; cx.fillStyle = col; cx.beginPath(); cx.arc(mp[0], mp[1], 4, 0, 2 * Math.PI); cx.fill();
+      cx.font = "11px " + font; cx.textAlign = "left"; cx.fillText((e.max_at || e.name).replace(", FL", "") + " · " + e.max_ft.toFixed(1) + " ft run-up", mp[0] + 12, mp[1] + 4);
+    }  // a month with no tropical cyclone: the coast and the rings only, the card says why
+    cx.restore();
+  }
+  function regional(e) { return e && (e.kind === "surge" || e.kind === "meteotsunami"); }
+
   // ---- where the camera goes for each event ----
   function aim(e) {
     if (!e) return { lat: 22, lon: -60, zoom: 1 };
@@ -155,7 +304,33 @@
     var k = reduce ? 1 : 0.07;
     var dl = ((goal.lon - view.lon + 540) % 360) - 180;
     view = { lat: view.lat + (goal.lat - view.lat) * k, lon: view.lon + dl * k, zoom: view.zoom + (goal.zoom - view.zoom) * k };
+    // the storms' camera: from the whole track to the pass by the city, over the first seconds of the card
+    if (rmode) {
+      var e = events[active], s = Math.min(1, (now - t0) / 2600), es = s * s * (3 - 2 * s);
+      var w = rwide(e), c = rgoal;
+      RV = reduce ? c : { cx: w.cx + (c.cx - w.cx) * es, cy: w.cy + (c.cy - w.cy) * es, span: w.span * Math.pow(c.span / w.span, es) };
+    }
+    rfade = reduce ? (rmode ? 1 : 0) : Math.max(0, Math.min(1, rfade + (rmode ? 0.06 : -0.06)));
     drawGlobe(now);
+    if (rfade > 0) {
+      // drawn off screen, then laid over the globe through a soft oval, so the map melts into the night
+      var dpr = Math.min(2, window.devicePixelRatio || 1), W = globe.width / dpr, H = globe.height / dpr;
+      if (!off || off.width !== globe.width || off.height !== globe.height) { off = document.createElement("canvas"); off.width = globe.width; off.height = globe.height; }
+      var ox = off.getContext("2d");
+      ox.setTransform(dpr, 0, 0, dpr, 0, 0); ox.globalCompositeOperation = "source-over"; ox.globalAlpha = 1; ox.clearRect(0, 0, W, H);
+      drawRegion(ox, W, H, now, 1);
+      // an oval as wide and tall as the stage: solid in the middle, gone at the edges
+      ox.globalCompositeOperation = "destination-in";
+      ox.save(); ox.translate(W / 2, H * 0.56); ox.scale(W * 0.5, H * 0.48);
+      var m = ox.createRadialGradient(0, 0, 0, 0, 0, 1);
+      m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(0.55, "rgba(0,0,0,1)"); m.addColorStop(0.97, "rgba(0,0,0,0)");
+      ox.fillStyle = m; ox.fillRect(-1, -1, 2, 2); ox.restore();
+      ox.globalCompositeOperation = "source-over";
+      var cv = globe.getContext("2d");
+      cv.save(); cv.setTransform(1, 0, 0, 1, 0, 0); cv.globalAlpha = rfade;
+      if (rfade >= 1) cv.clearRect(0, 0, globe.width, globe.height);  // the globe gives way entirely once the map is in
+      cv.drawImage(off, 0, 0); cv.restore();
+    }
     if (!reduce || Math.abs(dl) > 0.01) raf = requestAnimationFrame(tick);
   }
   function wake() { if (!raf) raf = requestAnimationFrame(tick); }
@@ -214,6 +389,8 @@
     active = i;
     t0 = performance.now();
     goal = aim(events[i]);
+    rmode = regional(events[i]);
+    if (rmode) rgoal = raim(events[i]);
     cards.querySelectorAll(".ch-card").forEach(function (c) { c.classList.toggle("on", Number(c.dataset.i) === i); });
     city(events[i]);
     wake();
@@ -231,7 +408,7 @@
       cards.querySelectorAll(".ch-card").forEach(function (c) { io.observe(c); });
       // the intro and the outro hand the globe back to the Atlantic
       var edge = new IntersectionObserver(function (es) {
-        es.forEach(function (x) { if (x.isIntersecting) { active = -1; goal = aim(null); cards.querySelectorAll(".ch-card").forEach(function (c) { c.classList.remove("on"); }); city(null); wake(); } });
+        es.forEach(function (x) { if (x.isIntersecting) { active = -1; goal = aim(null); rmode = false; cards.querySelectorAll(".ch-card").forEach(function (c) { c.classList.remove("on"); }); city(null); wake(); } });
       }, { rootMargin: "-45% 0px -45% 0px" });
       edge.observe($("ch-intro")); edge.observe($("ch-outro"));
       city(null);

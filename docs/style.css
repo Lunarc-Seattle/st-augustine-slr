@@ -1176,7 +1176,7 @@ body { overflow-x: clip; }
   .ch-card { min-height: 70vh; padding: 52vh 0 2rem; opacity: 1; }
   .ch-card > * { background: rgba(5, 9, 13, 0.82); }
   .ch-card { background: linear-gradient(transparent 52vh, rgba(5, 9, 13, 0.92) 54vh); }
-  .ch-inset { width: 6.5rem; bottom: 1rem; }
+  .ch-inset { width: 6.5rem; bottom: 1rem; right: auto; left: 0; }  /* storms come in from the sea, on the right: keep their tracks clear */
   .rk { grid-template-columns: 7.5rem minmax(0, 1fr) 4.6rem; }
 }
 @media (prefers-reduced-motion: reduce) { .ch-card { transition: none; } }
