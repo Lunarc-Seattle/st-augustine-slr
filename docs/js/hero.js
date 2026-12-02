@@ -26,7 +26,10 @@
     var hit = model.landmarks.filter(function (m) { return m.floods_at <= L; }).length;
     lmEl.innerHTML = hit + "<small> / " + model.landmarks.length + "</small>";
     var y = model.crossing[L];
-    yearEl.textContent = L === 0 ? "today" : y ? "~" + y : "after " + model.lastYear;
+    // "after" goes small, as the units do in the other readouts: at full size "after 2150" ran wider than its
+    // column and over the next one
+    if (L === 0 || y) yearEl.textContent = L === 0 ? "today" : "~" + y;
+    else yearEl.innerHTML = "<small>after </small>" + model.lastYear;
     cellsEl.textContent = (model.wetCells[L] || 0).toLocaleString("en-US");
   }
   function draw() { if (model) model.draw(dry, level, { copyTo: wet }); }
