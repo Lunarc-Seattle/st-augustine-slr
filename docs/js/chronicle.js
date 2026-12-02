@@ -391,6 +391,7 @@
     goal = aim(events[i]);
     rmode = regional(events[i]);
     if (rmode) rgoal = raim(events[i]);
+    inset.parentNode.classList.toggle("away", rmode);  // the bird's-eye view draws the city itself: the inset steps aside
     cards.querySelectorAll(".ch-card").forEach(function (c) { c.classList.toggle("on", Number(c.dataset.i) === i); });
     city(events[i]);
     wake();
@@ -408,7 +409,7 @@
       cards.querySelectorAll(".ch-card").forEach(function (c) { io.observe(c); });
       // the intro and the outro hand the globe back to the Atlantic
       var edge = new IntersectionObserver(function (es) {
-        es.forEach(function (x) { if (x.isIntersecting) { active = -1; goal = aim(null); rmode = false; cards.querySelectorAll(".ch-card").forEach(function (c) { c.classList.remove("on"); }); city(null); wake(); } });
+        es.forEach(function (x) { if (x.isIntersecting) { active = -1; goal = aim(null); rmode = false; inset.parentNode.classList.remove("away"); cards.querySelectorAll(".ch-card").forEach(function (c) { c.classList.remove("on"); }); city(null); wake(); } });
       }, { rootMargin: "-45% 0px -45% 0px" });
       edge.observe($("ch-intro")); edge.observe($("ch-outro"));
       city(null);
