@@ -70,8 +70,20 @@
       b.style.left = s.fx * 100 + "%";
       b.style.top = s.fy * 100 + "%";
       b.setAttribute("aria-label", s.name);
-      b.title = s.name;
-      b.addEventListener("click", function (e) { e.stopPropagation(); openProbe(s.fx, s.fy, s.name, s); });
+      // its name, always on: west of the old town's line of pins the label sits to the left, so the column reads
+      if (s.fx < 0.5) b.classList.add("lft");
+      var l = document.createElement("span");
+      l.className = "pin-l";
+      l.setAttribute("aria-hidden", "true");
+      // the full name, and a one-word one for a phone's narrow map
+      l.innerHTML = "<span>" + s.name.split(",")[0] + "</span><i>" + s.name.split(" ")[0] + "</i> <em>" + (s.floods == null ? "dry at +9" : s.floods === 0 ? "today" : "+" + s.floods + " ft") + "</em>";
+      b.append(l);
+      // hover or focus shows the card; a click keeps it open
+      b.addEventListener("pointerenter", function () { if (!pinned) openProbe(s.fx, s.fy, s.name, s); });
+      b.addEventListener("pointerleave", function () { if (!pinned) closeProbe(); });
+      b.addEventListener("focus", function () { if (!pinned) openProbe(s.fx, s.fy, s.name, s); });
+      b.addEventListener("blur", function () { if (!pinned) closeProbe(); });
+      b.addEventListener("click", function (e) { e.stopPropagation(); pinned = true; openProbe(s.fx, s.fy, s.name, s); });
       s.el = b;
       pins.append(b);
     });
@@ -98,9 +110,12 @@
     probe.hidden = false;
     probed = { fx: fx, fy: fy, name: name, site: site };
   }
-  probe.querySelector(".probe-x").addEventListener("click", function () { probe.hidden = true; probed = null; });
+  var pinned = false;
+  function closeProbe() { probe.hidden = true; probed = null; pinned = false; }
+  probe.querySelector(".probe-x").addEventListener("click", closeProbe);
   map.addEventListener("click", function (e) {
     var r = map.getBoundingClientRect();
+    pinned = true;
     openProbe((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, null, null);
   });
 

@@ -329,9 +329,11 @@
       cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(hd[0], hd[1], 3.5, 0, 2 * Math.PI); cx.fill();
       cx.font = "11px " + font; cx.textAlign = "left"; cx.fillStyle = "#e9f2f8";
       // beside the eye on the side away from the city, so it never sits on the city's name
-      var west = hd[0] < c0[0] - 20;
-      cx.textAlign = west ? "right" : "left";
-      cx.fillText(e.name === "Unnamed" ? category(kt) + " · " + kt + " kt" : e.name + " · " + category(kt) + " · " + kt + " kt", hd[0] + (west ? -14 : 14), hd[1] - 10);
+      var tag = e.name === "Unnamed" ? category(kt) + " · " + kt + " kt" : e.name + " · " + category(kt) + " · " + kt + " kt";
+      var west = hd[0] < c0[0] - 20, room = hd[0] - 14 - cx.measureText(tag).width > W * 0.08;
+      // west of the city: to the eye's left, or under it where the left would run off the map
+      cx.textAlign = west && room ? "right" : "left";
+      cx.fillText(tag, hd[0] + (west && room ? -14 : west ? -6 : 14), hd[1] + (west && !room ? 22 : -10));
     } else if (e.kind === "meteotsunami") {
       var m = km(e.source[0], e.source[1]), mp = P(m[0], m[1]), col = token("--k-tsu");
       for (var q = 0; q < 3; q++) {
@@ -479,6 +481,35 @@
     city(events[i]);
     wake();
   }
+
+  // ---- a way out: the chronicle is a long scroll, so while it fills the screen a small bar offers the section
+  // before it and the one after, named from their own numbers so a reorder keeps it right ----
+  (function () {
+    var prev = sec.previousElementSibling, next = sec.nextElementSibling;
+    while (prev && (prev.tagName !== "SECTION" || prev.hidden)) prev = prev.previousElementSibling;
+    while (next && (next.tagName !== "SECTION" || next.hidden)) next = next.nextElementSibling;
+    if (!prev && !next || !("IntersectionObserver" in window)) return;
+    var bar = document.createElement("nav");
+    bar.className = "ch-skip";
+    bar.setAttribute("aria-label", "Leave the chronicle");
+    function link(to, up) {
+      if (!to.id) return "";
+      var t = (to.querySelector(".num") || {}).textContent || "", k = t.split(" · ");
+      return "<a href=\"#" + to.id + "\" data-up=\"" + (up ? 1 : 0) + "\">" + (up ? "↑ " : "") + "<b>" + k[0] + "</b><span>" + (k[1] || "") + "</span>" + (up ? "" : " ↓") + "</a>";
+    }
+    bar.innerHTML = (prev ? link(prev, true) : "") + (next ? link(next, false) : "");
+    bar.addEventListener("click", function (e) {
+      var a = e.target.closest("a");
+      if (!a) return;
+      e.preventDefault();
+      var to = document.getElementById(a.getAttribute("href").slice(1));
+      // no smooth scroll back through the cards: that is the long ride this bar is here to skip
+      window.scrollTo(0, to.getBoundingClientRect().top + window.scrollY);
+      to.setAttribute("tabindex", "-1"); to.focus({ preventScroll: true });
+    });
+    document.body.append(bar);
+    new IntersectionObserver(function (es) { bar.classList.toggle("on", es[0].isIntersecting); }, { rootMargin: "-40% 0px -40% 0px" }).observe(sec);
+  })();
 
   window.slrNear(sec, function () {
     Promise.all([window.slrJSON("figures/chronicle.json"), window.slrDots ? window.slrDots.ready : Promise.resolve(null)]).then(function (r) {

@@ -85,7 +85,8 @@ window.slrDots = (function () {
     // landmarks: the four with a level in levels.json, plus the parks the flood map marks; levels read from the cell
     var known = {};
     (lv.landmarks || []).forEach(function (m) { known[m.name] = m; });
-    var sites = (info.landmarks || []).map(function (m) {
+    // a landmark outside the city's map (Anastasia State Park, across the inlet) has no level to read: left out
+    var sites = (info.landmarks || []).filter(function (m) { return known[m.name] || cellAt(m.fx, m.fy).kind !== "outside"; }).map(function (m) {
       var c = cellAt(m.fx, m.fy), k2 = known[m.name];
       return { name: m.name, fx: m.fx, fy: m.fy, floods: k2 ? k2.floods_at : c.floods != null ? c.floods : c.kind === "today" ? 0 : null,
         sea: k2 ? k2.sea_at : c.sea };
