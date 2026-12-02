@@ -109,18 +109,18 @@ const scenes = [
   `__dir.wait(2300)`, `__dir.slide('#hero-level', 6, 1300)`, `__dir.wait(400)`,
   // 01 workbench: a few feet of the sweep, then stop and leave the page at +4 ft
   ...go('#bench', 0, 1000), `__dir.click('#bench-run')`, `__dir.wait(2300)`, `__dir.click('#bench-run')`, `window.slrDots.setLevel(4, 'video')`,
-  // 02 chronicle: Matthew's track to the city
-  ...go('#chronicle', 0, 1100), `__dir.need('.ch-card[data-i="8"]')`, `__dir.scrollTo('.ch-card[data-i="8"]', 220, 1000)`, `__dir.wait(2100)`,
+  // 02 compare: drag the divider across the 3D scene
+  ...go('#compare', 20, 1000), `__dir.wait(500)`, `__dir.slide('#cmp-range', 24, 1100)`, `__dir.slide('#cmp-range', 70, 1300)`,
   // 03 solver: the storm runs as it comes into view; switch to arrival time
   ...go('#solver', 0, 1000), `__dir.wait(1300)`, `__dir.click('#solver .seg[data-k=view] [data-v=arrive]')`, `__dir.wait(1200)`,
-  // 04 compare: drag the divider across the 3D scene
-  ...go('#compare', 20, 1000), `__dir.wait(500)`, `__dir.slide('#cmp-range', 24, 1100)`, `__dir.slide('#cmp-range', 70, 1300)`,
+  // 04 under the hood: the browser re-hashes every file
+  ...go('#hood', 0, 1100), `__dir.wait(2200)`,
   // 08 roads: close the weakest link and watch who is stranded
   ...go('#roads', 10, 1100), `__dir.wait(400)`, `__dir.click('#rd-weak li:first-child button')`, `__dir.wait(1400)`,
   // 09 depth: raise the water on a person
   ...go('#depth', 10, 1000), `__dir.slide('#dp-level', 6, 1300)`, `__dir.wait(600)`,
-  // 11 under the hood: the browser re-hashes every file
-  ...go('#hood', 0, 1100), `__dir.hide()`, `__dir.wait(2400)`,
+  // 10 chronicle: Matthew's track to the city
+  ...go('#chronicle', 0, 1100), `__dir.need('.ch-card[data-i="8"]')`, `__dir.scrollTo('.ch-card[data-i="8"]', 220, 1000)`, `__dir.hide()`, `__dir.wait(2600)`,
 ];
 for (const s of scenes) {
   try { await run(s); } catch (e) { console.error("scene failed: " + s + "\n  " + e.message); throw e; }

@@ -1,4 +1,4 @@
-// 02 · Chronicle: every wave on record at this coast, tsunamis and storm surges side by side
+// 10 · Chronicle: every wave on record at this coast, tsunamis and storm surges side by side
 // (figures/chronicle.json from scripts/covers/chronicle.py). A scrolling story: each card turns an orthographic
 // globe (no library: rotation, back-face clamp and great-circle arcs are done here) to the event's source, draws the
 // tsunami's path or the hurricane's track to St. Augustine, and floods the city inset to the water it brought.

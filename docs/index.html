@@ -122,29 +122,36 @@
     </div>
   </section>
 
-  <section class="chron" id="chronicle" aria-labelledby="chronicle-title">
-    <div class="ch-in">
-      <div class="ch-stage" aria-hidden="true">
-        <div class="ch-globe"><canvas id="ch-globe"></canvas></div>
-        <figure class="ch-inset"><canvas id="ch-city"></canvas><figcaption><b>St. Augustine</b><span id="ch-city-cap">today's high tide</span></figcaption></figure>
+  <section class="compare" aria-labelledby="compare-title">
+    <div class="cmp-top">
+      <div class="compare-head">
+        <span class="num">02 · Compare</span>
+        <h2 id="compare-title">Drag <em>today</em> against the rising sea</h2>
+        <p class="note">The old town today against the same streets after sea-level rise. Drag the handle (or focus it and use the arrow keys), pick a level, press play to watch the water rise a foot at a time, or tap a ring for a landmark's story. 2.5D view up the bayfront from the south; heights and water exaggerated five times.</p>
       </div>
-      <div class="ch-flow">
-        <header class="ch-intro" id="ch-intro">
-          <span class="num">02 · Chronicle</span>
-          <h2 id="chronicle-title">Every wave on record <em>at this coast.</em></h2>
-          <p class="ch-lede">Tsunamis have reached this shore: from an earthquake in South Carolina, two in the Caribbean, the Sumatra quake of 2004 and the Tonga eruption of 2022, and once a wave pushed up by a line of storms. Hurricanes have brought far more water. Scroll through both, in the order they came.</p>
-          <p class="ch-how"><span class="k-tsu">Tsunami</span> heights are how high a wave ran up the beach, for seconds. <span class="k-surge">Storm surge</span> heights are still water at the Fernandina Beach gauge, above today's high tide, for hours. Both are measured, neither is modelled: NOAA's tsunami database and its tide gauge, with tracks from NOAA's HURDAT2.</p>
-          <p class="ch-scroll" aria-hidden="true">Scroll</p>
-        </header>
-        <div class="ch-cards" id="ch-cards"></div>
-        <footer class="ch-outro" id="ch-outro">
-          <h3>Every measured height, side by side</h3>
-          <div class="ch-key"><span class="k-surge"><i></i>storm surge, still water above MHHW</span><span class="k-tsu"><i></i>tsunami run-up, nearest report</span><span class="k-tsu x"><i></i>highest run-up in reach</span></div>
-          <div class="ch-rank" id="ch-rank"></div>
-          <p class="ch-note" id="ch-none"></p>
-          <p class="ch-note">The tallest bar is a wave of seconds on a beach 80 km south; the surges stood for hours across the whole city. The sea-level rise in the maps on this page is water that does not go back out.</p>
-        </footer>
+      <div class="cmp-bar">
+        <button type="button" class="play" id="cmp-play" aria-pressed="false"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 0l9 5-9 5z"/></svg><span>Play 1–9 ft</span></button>
+        <div class="levels" role="group" aria-label="Sea-level rise shown on the right"></div>
       </div>
+    </div>
+    <!-- a live 3D scene (js/scene.js) over the stage renders, which stay as the fallback without WebGL -->
+    <div class="cmp" id="cmp">
+      <canvas id="cmp-scene" aria-hidden="true"></canvas>
+      <div class="layer after-layer">
+        <div class="stills" id="cmp-stills"><img class="on" loading="lazy" src="figures/compare/stage/7ft.webp" alt="The old town at +7 ft: aqua water between white buildings, landmarks in red" draggable="false"></div>
+      </div>
+      <div class="layer before-layer">
+        <img class="before" loading="lazy" src="figures/compare/stage/today.webp" alt="The old town today, dry streets between white buildings" draggable="false">
+      </div>
+      <span class="tag tag-before">TODAY</span>
+      <span class="tag tag-after" id="cmp-tag">+7 FT</span>
+      <div class="blade"><span class="knob"><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M0 7 7 1v12zM22 7l-7 6V1z" fill="currentColor"/></svg></span></div>
+      <input type="range" min="0" max="100" step="0.5" value="50" id="cmp-range" aria-label="Divider position: left of it is today, right of it is the chosen sea-level rise">
+    </div>
+    <div class="cmp-read">
+      <div class="cap cap-before"><b>Today</b><span>old town at mean higher high water</span></div>
+      <p class="cmp-stat" id="cmp-stat" aria-live="polite"></p>
+      <div class="cap cap-after"><b id="cmp-cap-ft">+7 ft</b><span id="cmp-cap-pct">61.8% of the city's land newly under water</span></div>
     </div>
   </section>
 
@@ -222,36 +229,42 @@
     </div>
   </section>
 
-  <section class="compare" aria-labelledby="compare-title">
-    <div class="cmp-top">
-      <div class="compare-head">
-        <span class="num">04 · Compare</span>
-        <h2 id="compare-title">Drag <em>today</em> against the rising sea</h2>
-        <p class="note">The old town today against the same streets after sea-level rise. Drag the handle (or focus it and use the arrow keys), pick a level, press play to watch the water rise a foot at a time, or tap a ring for a landmark's story. 2.5D view up the bayfront from the south; heights and water exaggerated five times.</p>
+  <section class="hood" id="hood" aria-labelledby="hood-title">
+    <div class="hood-in">
+      <div class="hood-top">
+        <div class="rec-head">
+          <span class="num">04 · Under the hood</span>
+          <h2 id="hood-title">Every number here is traced, <em>and checked in your browser.</em></h2>
+          <p class="note">One manifest (<code>scripts/covers/page_manifest.py</code>) records where each file this page loads came from and its SHA-256. Below, the graph is drawn from it, your browser re-hashes every file it was sent, and the latest CI run is read live from GitHub.</p>
+        </div>
+        <div class="hood-stats" id="hood-stats"></div>
       </div>
-      <div class="cmp-bar">
-        <button type="button" class="play" id="cmp-play" aria-pressed="false"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 0l9 5-9 5z"/></svg><span>Play 1–9 ft</span></button>
-        <div class="levels" role="group" aria-label="Sea-level rise shown on the right"></div>
+      <div class="hood-pn hood-g">
+        <div class="hood-h"><span>Dependency graph</span><span id="hood-layout"></span></div>
+        <div class="hood-scroll"><svg id="hood-graph" role="img" aria-label="Graph from data sources through pipeline steps to the page's data files and the modules that load them"></svg></div>
+        <p class="hood-trace" id="hood-trace" aria-live="polite"></p>
       </div>
-    </div>
-    <!-- a live 3D scene (js/scene.js) over the stage renders, which stay as the fallback without WebGL -->
-    <div class="cmp" id="cmp">
-      <canvas id="cmp-scene" aria-hidden="true"></canvas>
-      <div class="layer after-layer">
-        <div class="stills" id="cmp-stills"><img class="on" loading="lazy" src="figures/compare/stage/7ft.webp" alt="The old town at +7 ft: aqua water between white buildings, landmarks in red" draggable="false"></div>
+      <div class="hood-two">
+        <div class="hood-pn">
+          <div class="hood-h"><span>Integrity · SHA-256 in this browser</span><button type="button" class="hood-btn" id="hood-verify">Verify</button></div>
+          <div class="hood-scroll"><table class="hood-t">
+            <thead><tr><th scope="col">File</th><th scope="col" class="r">Size</th><th scope="col" class="r">Load</th><th scope="col">Manifest hash</th><th scope="col"><span class="sr">Status</span></th></tr></thead>
+            <tbody id="hood-files"></tbody>
+          </table></div>
+          <p class="hood-sum" id="hood-sum" aria-live="polite">Waiting to scroll into view.</p>
+        </div>
+        <div class="hood-side">
+          <div class="hood-pn">
+            <div class="hood-h"><span>CI · latest run on main</span><a href="https://github.com/Lunarc-Seattle/st-augustine-slr/actions">Actions</a></div>
+            <div id="hood-ci"><p class="ci-meta">Asking GitHub…</p></div>
+          </div>
+          <div class="hood-pn">
+            <div class="hood-h"><span>Tests</span><span>pytest · node --test</span></div>
+            <div class="hood-tests" id="hood-tests"></div>
+          </div>
+        </div>
       </div>
-      <div class="layer before-layer">
-        <img class="before" loading="lazy" src="figures/compare/stage/today.webp" alt="The old town today, dry streets between white buildings" draggable="false">
-      </div>
-      <span class="tag tag-before">TODAY</span>
-      <span class="tag tag-after" id="cmp-tag">+7 FT</span>
-      <div class="blade"><span class="knob"><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M0 7 7 1v12zM22 7l-7 6V1z" fill="currentColor"/></svg></span></div>
-      <input type="range" min="0" max="100" step="0.5" value="50" id="cmp-range" aria-label="Divider position: left of it is today, right of it is the chosen sea-level rise">
-    </div>
-    <div class="cmp-read">
-      <div class="cap cap-before"><b>Today</b><span>old town at mean higher high water</span></div>
-      <p class="cmp-stat" id="cmp-stat" aria-live="polite"></p>
-      <div class="cap cap-after"><b id="cmp-cap-ft">+7 ft</b><span id="cmp-cap-pct">61.8% of the city's land newly under water</span></div>
+      <p class="hood-foot"><span id="hood-built"></span><span>Rebuild: <code>make covers</code> · check: <code>make test test-js</code> · CI fails if the manifest is stale</span></p>
     </div>
   </section>
 
@@ -403,9 +416,35 @@
     <div class="dp-tiles" id="dp-tiles" role="group" aria-label="Water on an adult at each landmark; pick one for the scene above"></div>
   </section>
 
+  <section class="chron" id="chronicle" aria-labelledby="chronicle-title">
+    <div class="ch-in">
+      <div class="ch-stage" aria-hidden="true">
+        <div class="ch-globe"><canvas id="ch-globe"></canvas></div>
+        <figure class="ch-inset"><canvas id="ch-city"></canvas><figcaption><b>St. Augustine</b><span id="ch-city-cap">today's high tide</span></figcaption></figure>
+      </div>
+      <div class="ch-flow">
+        <header class="ch-intro" id="ch-intro">
+          <span class="num">10 · Chronicle</span>
+          <h2 id="chronicle-title">Every wave on record <em>at this coast.</em></h2>
+          <p class="ch-lede">Tsunamis have reached this shore: from an earthquake in South Carolina, two in the Caribbean, the Sumatra quake of 2004 and the Tonga eruption of 2022, and once a wave pushed up by a line of storms. Hurricanes have brought far more water. Scroll through both, in the order they came.</p>
+          <p class="ch-how"><span class="k-tsu">Tsunami</span> heights are how high a wave ran up the beach, for seconds. <span class="k-surge">Storm surge</span> heights are still water at the Fernandina Beach gauge, above today's high tide, for hours. Both are measured, neither is modelled: NOAA's tsunami database and its tide gauge, with tracks from NOAA's HURDAT2.</p>
+          <p class="ch-scroll" aria-hidden="true">Scroll</p>
+        </header>
+        <div class="ch-cards" id="ch-cards"></div>
+        <footer class="ch-outro" id="ch-outro">
+          <h3>Every measured height, side by side</h3>
+          <div class="ch-key"><span class="k-surge"><i></i>storm surge, still water above MHHW</span><span class="k-tsu"><i></i>tsunami run-up, nearest report</span><span class="k-tsu x"><i></i>highest run-up in reach</span></div>
+          <div class="ch-rank" id="ch-rank"></div>
+          <p class="ch-note" id="ch-none"></p>
+          <p class="ch-note">The tallest bar is a wave of seconds on a beach 80 km south; the surges stood for hours across the whole city. The sea-level rise in the maps on this page is water that does not go back out.</p>
+        </footer>
+      </div>
+    </div>
+  </section>
+
   <section class="cut" aria-labelledby="cut-title" id="cut" hidden>
     <div class="compare-head">
-      <span class="num">10 · Section</span>
+      <span class="num">11 · Section</span>
       <h2 id="cut-title">Cut through the town: <em>where the water stands</em></h2>
       <p class="note">An east–west section, as a landscape architect would draw it: real ground from USGS 3DEP lidar, today's high tide from the NOAA tide gauge in the Matanzas River, and the water at each level coloured the way NOAA's flood layers classify it.</p>
     </div>
@@ -417,45 +456,6 @@
     <div class="cut-chart" id="cut-chart"></div>
     <p class="storm-info" id="cut-info" aria-live="polite"></p>
     <p class="note" id="cut-note"></p>
-  </section>
-
-  <section class="hood" id="hood" aria-labelledby="hood-title">
-    <div class="hood-in">
-      <div class="hood-top">
-        <div class="rec-head">
-          <span class="num">11 · Under the hood</span>
-          <h2 id="hood-title">Every number here is traced, <em>and checked in your browser.</em></h2>
-          <p class="note">One manifest (<code>scripts/covers/page_manifest.py</code>) records where each file this page loads came from and its SHA-256. Below, the graph is drawn from it, your browser re-hashes every file it was sent, and the latest CI run is read live from GitHub.</p>
-        </div>
-        <div class="hood-stats" id="hood-stats"></div>
-      </div>
-      <div class="hood-pn hood-g">
-        <div class="hood-h"><span>Dependency graph</span><span id="hood-layout"></span></div>
-        <div class="hood-scroll"><svg id="hood-graph" role="img" aria-label="Graph from data sources through pipeline steps to the page's data files and the modules that load them"></svg></div>
-        <p class="hood-trace" id="hood-trace" aria-live="polite"></p>
-      </div>
-      <div class="hood-two">
-        <div class="hood-pn">
-          <div class="hood-h"><span>Integrity · SHA-256 in this browser</span><button type="button" class="hood-btn" id="hood-verify">Verify</button></div>
-          <div class="hood-scroll"><table class="hood-t">
-            <thead><tr><th scope="col">File</th><th scope="col" class="r">Size</th><th scope="col" class="r">Load</th><th scope="col">Manifest hash</th><th scope="col"><span class="sr">Status</span></th></tr></thead>
-            <tbody id="hood-files"></tbody>
-          </table></div>
-          <p class="hood-sum" id="hood-sum" aria-live="polite">Waiting to scroll into view.</p>
-        </div>
-        <div class="hood-side">
-          <div class="hood-pn">
-            <div class="hood-h"><span>CI · latest run on main</span><a href="https://github.com/Lunarc-Seattle/st-augustine-slr/actions">Actions</a></div>
-            <div id="hood-ci"><p class="ci-meta">Asking GitHub…</p></div>
-          </div>
-          <div class="hood-pn">
-            <div class="hood-h"><span>Tests</span><span>pytest · node --test</span></div>
-            <div class="hood-tests" id="hood-tests"></div>
-          </div>
-        </div>
-      </div>
-      <p class="hood-foot"><span id="hood-built"></span><span>Rebuild: <code>make covers</code> · check: <code>make test test-js</code> · CI fails if the manifest is stale</span></p>
-    </div>
   </section>
 
   <section class="plates" aria-labelledby="plates-title">
