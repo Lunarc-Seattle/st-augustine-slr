@@ -420,14 +420,18 @@
       events = D.events;
       cards.innerHTML = events.map(cardHTML).join("");
       ranking();
+      // a card takes the globe as it crosses the reading line: mid-screen beside the globe, and on a phone, where
+      // the map band covers the top half and the text slides up under it, lower down, so the globe turns as the
+      // card's title comes out from under the band and not while it is still hidden
+      var band = window.matchMedia("(max-width: 900px)").matches ? "-67% 0px -23% 0px" : "-45% 0px -45% 0px";
       var io = new IntersectionObserver(function (es) {
         es.forEach(function (x) { if (x.isIntersecting) show(Number(x.target.dataset.i)); });
-      }, { rootMargin: "-45% 0px -45% 0px" });
+      }, { rootMargin: band });
       cards.querySelectorAll(".ch-card").forEach(function (c) { io.observe(c); });
       // the intro and the outro hand the globe back to the Atlantic
       var edge = new IntersectionObserver(function (es) {
         es.forEach(function (x) { if (x.isIntersecting) { active = -1; goal = aim(null); rmode = false; inset.parentNode.classList.remove("away"); cards.querySelectorAll(".ch-card").forEach(function (c) { c.classList.remove("on"); }); city(null); wake(); } });
-      }, { rootMargin: "-45% 0px -45% 0px" });
+      }, { rootMargin: band });
       edge.observe($("ch-intro")); edge.observe($("ch-outro"));
       city(null);
       drawGlobe(performance.now());
