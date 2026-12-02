@@ -479,7 +479,7 @@ body { overflow-x: clip; }
 /* 01 · Simulator: the hero's water continues into a dark workbench. Quiet panels, hairlines, one lit state.
    Like the hero it keeps one dark look in both themes, so its colours are local to it. */
 .bench {
-  --b-ink: #eef5f5; --b-muted: #8fa5aa; --b-faint: #55696f; --b-hair: rgba(255, 255, 255, 0.08);
+  --b-ink: #eef5f5; --b-muted: #8fa5aa; --b-faint: #698189; --b-hair: rgba(255, 255, 255, 0.08);
   --b-cyan: #5ee7f0; --b-teal: #4fd1c5; --b-coral: #ff7a59; --b-panel: rgba(255, 255, 255, 0.025);
   width: 100vw; margin-left: calc(50% - 50vw); margin-top: -3rem; color: var(--b-ink);
   background: linear-gradient(#061a20, #0a1013 18rem);
@@ -849,7 +849,7 @@ body { overflow-x: clip; }
 
 /* 06 · Under the hood (js/hood.js): a blueprint band. One look in both themes, so its colours are local. */
 .hood {
-  --h-ink: #e8f0f7; --h-muted: #93a9bf; --h-faint: #5f7891; --h-line: rgba(180, 210, 240, 0.16); --h-cyan: #7fd8ff;
+  --h-ink: #e8f0f7; --h-muted: #93a9bf; --h-faint: #7492b1; --h-line: rgba(180, 210, 240, 0.16); --h-cyan: #7fd8ff;
   --h-pass: #6fe3a5; --h-fail: #ff8a7a; --h-box: rgba(10, 32, 56, 0.85);
   width: 100vw; margin-left: calc(50% - 50vw); margin-top: -3rem; color: var(--h-ink);  /* closes the page's gap to the dark solver above */
   background:
@@ -1113,7 +1113,7 @@ body { overflow-x: clip; }
 /* 05 · Chronicle (js/chronicle.js): a night band; the globe and the city stay put while the cards scroll.
    Colours: storm surge blue, tsunami orange (the validated pair), on its own dark in both themes. */
 .chron {
-  --c-ink: #eef2f5; --c-muted: #9aa8b3; --c-faint: #5d6b76; --c-hair: rgba(255, 255, 255, 0.09);
+  --c-ink: #eef2f5; --c-muted: #9aa8b3; --c-faint: #6c7c89; --c-hair: rgba(255, 255, 255, 0.09);
   --k-surge: #4f93ea; --k-tsu: #e26c3c;
   --g-sea0: #06121c; --g-sea1: #0f2a3d; --g-grid: rgba(150, 190, 220, 0.09); --g-land: #1f2f38; --g-coast: rgba(190, 215, 230, 0.35);
   --g-city: #ffffff; --g-rim: rgba(150, 200, 235, 0.35);
@@ -1173,12 +1173,15 @@ body { overflow-x: clip; }
 .ch-note { font-size: 0.8rem; color: var(--c-muted); line-height: 1.6; max-width: 36rem; }
 @media (max-width: 900px) {
   .ch-in { grid-template-columns: minmax(0, 1fr); }
-  .ch-stage { height: 52vh; height: 52svh; z-index: 0; }
+  /* the map band sits over the text, on its own night ground with a soft lower edge: the text slides up under it
+     and fades out there, so no line is ever drawn over the globe or the city, and no line needs a box of its own */
+  .ch-stage { height: 52vh; height: 52svh; z-index: 2; pointer-events: none; }
+  .ch-stage::before, .ch-stage::after { content: ""; position: absolute; left: calc(50% - 50vw); width: 100vw; pointer-events: none; }
+  .ch-stage::before { top: 0; bottom: 0; z-index: -1; background: #05090d; }
+  .ch-stage::after { top: 100%; height: 5rem; background: linear-gradient(#05090d, rgba(5, 9, 13, 0.85) 35%, rgba(5, 9, 13, 0)); }
   .ch-flow { margin-top: -52vh; margin-top: -52svh; }
   .ch-intro { min-height: 80vh; padding-top: 54vh; }
-  .ch-card { min-height: 62vh; padding: 50vh 0 1.5rem; opacity: 1; }
-  .ch-card > * { background: rgba(5, 9, 13, 0.82); }
-  .ch-card { background: linear-gradient(transparent 52vh, rgba(5, 9, 13, 0.92) 54vh); }
+  .ch-card { min-height: 0; padding: 16vh 0 4vh; opacity: 1; }  /* the map band covers the top half: no half-screen of padding needed to clear it */
   .ch-inset { width: 6.5rem; bottom: 1rem; }
   .rk { grid-template-columns: 7.5rem minmax(0, 1fr) 4.6rem; }
 }
@@ -1257,12 +1260,14 @@ body { overflow-x: clip; }
   .hood-btn { min-height: 36px; }
   .bench .pin::before, .sv-vp .pin::before { content: ""; position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; transform: translate(-50%, -50%); border-radius: 50%; }
 }
-@media (max-width: 900px) {
-  .ch-intro { position: relative; background: linear-gradient(transparent 52vh, #05090d 54vh); }
-}
 
 /* a phone: the compare frame goes square, so the 3D town is not a thin band (js/scene.js widens the lens to match) */
 @media (max-width: 560px) {
   .cmp { aspect-ratio: 1 / 1; }
   .cmp .knob { top: 86%; }  /* below the landmarks, which crowd the middle of the square frame */
 }
+
+/* keyboard: the first Tab offers a jump past the hero to the sections; out of sight until focused */
+.skip { position: absolute; z-index: 100; left: 12px; top: -60px; padding: 0.6rem 0.9rem; border-radius: 8px; background: #fff; color: #061a20;
+  font: 600 0.9rem var(--font-body); text-decoration: none; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3); transition: top 0.15s; }
+.skip:focus { top: 12px; outline: 2px solid var(--focus); outline-offset: 2px; }
