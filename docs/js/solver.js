@@ -93,6 +93,7 @@
     hmax = st.res[0]; inflow += st.res[1]; clip += st.res[2];
     return dt;
   }
+  var lastRead = 0;
   function frame(now) {
     raf = 0;
     if (!running) return;
@@ -107,7 +108,9 @@
     }
     var last = series[series.length - 1];
     if (simT - last[0] >= 60) series.push([simT, area()]);
-    draw(); readouts();
+    draw();
+    // the numbers (and the mass balance, a pass over every cell) four times a second; the map every frame
+    if (now - lastRead > 250 || simT >= HOURS * 3600) { lastRead = now; readouts(); }
     if (simT >= HOURS * 3600) { stop(); runBtn.querySelector("span").textContent = "Run again"; return; }
     raf = requestAnimationFrame(frame);
   }
@@ -152,6 +155,7 @@
   }
   // proxy connectivity vs NOAA's at the chosen surge, on the native 10 m grid
   function drawCheck() {
+    if (!check || !check[opt.conn]) return;
     var W = grid.W, H = grid.H, mine = check[opt.conn].mine, noaa = grid.noaa0, kind = grid.kind0, lvl = grid.lvl0;
     if (map.width !== W) { map.width = W; map.height = H; }
     var im = map.getContext("2d").createImageData(W, H), p = new Uint32Array(im.data.buffer);
@@ -349,6 +353,7 @@
   $("sv-bench").addEventListener("click", benchmark);
 
   function showCheck() {
+    if (!check || !check[opt.conn]) { $("sv-agree").innerHTML = "…"; return; }
     var v = check[opt.conn];
     $("sv-agree").innerHTML = (v.agree * 100).toFixed(1) + "<small>%</small>";
     $("sv-later").textContent = (v.later * 100).toFixed(1) + "%";
@@ -357,6 +362,9 @@
   }
 
   // ---- start: the data from the hero's model, the kernel from wasm/flood.wasm (JS alone if it can't load) ----
+  // nothing is built until the reader nears the section: the grid, the kernel and the checks cost a few hundred
+  // milliseconds on a slow phone, and the section sits well below the fold
+  window.slrNear(root, function () {
   window.slrDots.ready.then(function (m) {
     model = m;
     memory = new WebAssembly.Memory({ initial: 17 });
@@ -372,8 +380,12 @@
   }).then(function () {
     buildPins();
     setup();
-    check = { 4: F.validate(grid, 4), 8: F.validate(grid, 8) };  // on the native 10 m arrays that build() keeps
+    // the NOAA comparison (two priority floods over the native 10 m grid) runs as two later tasks, after the
+    // first frame, so building the section never blocks the page in one long task
+    check = {};
     showCheck();
+    setTimeout(function () { check[8] = F.validate(grid, 8); showCheck(); if (opt.view === "check") draw(); }, 60);
+    setTimeout(function () { check[4] = F.validate(grid, 4); showCheck(); }, 160);
     buildChart();
     fit();
     draw(); readouts();
@@ -385,6 +397,7 @@
       }, { threshold: 0.45 });
       io.observe(stage);
     }
+  });
   });
 
   if ("ResizeObserver" in window) new ResizeObserver(function () { if (grid) fit(); }).observe(stage);

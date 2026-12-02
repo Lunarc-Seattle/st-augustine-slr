@@ -32,17 +32,26 @@
   function draw() { if (model) model.draw(dry, level, { copyTo: wet }); }
 
   // the waterline: low at 0 ft (just above the instrument), high at +9 ft (below the copy)
-  function lineFor(ft) {
+  // the layout the waterline moves between, measured once and again on resize: reading it every frame, right
+  // after the frame before moved --wl, forced a layout per frame
+  var geo = null;
+  function measure() {
     var low = inst.offsetTop - 36;
     var high = Math.max(copy.offsetTop + copy.offsetHeight + 40, hero.clientHeight * 0.34);
-    return low - (ft / 9) * (low - high);
+    var tagLeft = null;
+    if (title) {
+      var r = title.getBoundingClientRect(), h = hero.getBoundingClientRect();
+      tagLeft = Math.min(r.right - h.left + 24, h.width - 220);
+    }
+    geo = { low: low, high: high, tagLeft: tagLeft };
+  }
+  function lineFor(ft) {
+    if (!geo) measure();
+    return geo.low - (ft / 9) * (geo.low - geo.high);
   }
   function place(ft) {
     hero.style.setProperty("--wl", lineFor(ft).toFixed(1) + "px");
-    if (title) {
-      var r = title.getBoundingClientRect(), h = hero.getBoundingClientRect();
-      tag.style.left = Math.min(r.right - h.left + 24, h.width - 220) + "px";
-    }
+    if (geo.tagLeft != null) tag.style.left = geo.tagLeft + "px";
   }
   function animate() {
     raf = 0;
@@ -75,6 +84,7 @@
     });
   }, { passive: true });
 
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measure(); place(shown); });  // the title's width
   window.slrDots.ready.then(function (m) {
     model = m;
     hero.classList.add("ready");
@@ -87,6 +97,6 @@
   }).catch(function () { readouts(level); });
 
   if ("ResizeObserver" in window) {
-    new ResizeObserver(function () { draw(); shown = target; place(target); }).observe(hero);
+    new ResizeObserver(function () { measure(); draw(); shown = target; place(target); }).observe(hero);
   }
 })();

@@ -193,13 +193,15 @@
   function reach(lvl, seaMask, W, H, conn) {
     var n = W * H, out = new Int8Array(n).fill(NONE);
     var nb = conn === 8 ? [1, 0, -1, 0, 0, 1, 0, -1, 1, 1, 1, -1, -1, 1, -1, -1] : [1, 0, -1, 0, 0, 1, 0, -1];
-    var buckets = [], top = [];
-    for (var L = 0; L <= 11; L++) { buckets.push(new Int32Array(n)); top.push(0); }  // bucket L+1 holds level L
-    for (var c = 0; c < n; c++) if (seaMask[c]) { out[c] = -1; buckets[0][top[0]++] = c; }
+    // bucket L+1 holds the cells whose best level is L. Growable arrays, not twelve grid-sized buffers: only a
+    // small share of the grid ever enters each bucket, and allocating 12 x N int32s cost more than the search
+    var buckets = [];
+    for (var L = 0; L <= 11; L++) buckets.push([]);
+    for (var c = 0; c < n; c++) if (seaMask[c]) { out[c] = -1; buckets[0].push(c); }
     for (var b = 0; b <= 10; b++) {
       var q = buckets[b], lev = b - 1;
-      while (top[b]) {
-        var k = q[--top[b]];
+      while (q.length) {
+        var k = q.pop();
         if (out[k] !== lev) continue;
         var x = k % W, y = (k - x) / W;
         for (var d = 0; d < nb.length; d += 2) {
@@ -208,7 +210,7 @@
           var m = yy * W + xx, l = lvl[m];
           if (l === NONE || l === 99) continue;
           var v = l > lev ? l : lev;
-          if (v < out[m]) { out[m] = v; buckets[v + 1][top[v + 1]++] = m; }
+          if (v < out[m]) { out[m] = v; buckets[v + 1].push(m); }
         }
       }
     }
