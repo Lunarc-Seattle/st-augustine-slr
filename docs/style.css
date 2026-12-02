@@ -256,9 +256,10 @@ code { font-family: var(--font-mono); font-size: 0.9em; }
 .cmp .tag-before { left: 0; }
 .cmp .tag-after { right: 0; color: var(--c-cyan); box-shadow: inset 0 0 0 1px rgba(94, 231, 240, 0.4); }
 .cmp input[type="range"] {
-  position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize;
-  pointer-events: auto;
+  position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; margin: 0; opacity: 0;
+  pointer-events: none;  /* js/compare.js drags the divider (a range on iOS only moves from its thumb); the range keeps the keyboard */
 }
+.cmp { touch-action: pan-y; cursor: ew-resize; }
 .cmp:has(input:focus-visible) .knob { outline: 2px solid #fff; outline-offset: 4px; }
 /* readouts under the stage: today on the left, the chosen level on the right, the sentence between */
 .cmp-read { width: 100%; max-width: 60rem; justify-self: center; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; border-top: 1px solid var(--c-hair); padding-top: 1.1rem; }

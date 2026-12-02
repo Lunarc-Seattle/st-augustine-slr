@@ -78,6 +78,34 @@
   range.addEventListener("input", move);
   box.style.setProperty("--pos", range.value + "%");
 
+  // dragging the divider is handled here, not by the invisible range over the frame: on iOS a range only moves
+  // when the drag starts on its thumb, and that thumb cannot be seen, so a phone could tap the frame but not drag
+  // it. A sideways drag moves the divider; an up-and-down one scrolls the page (the frame is touch-action: pan-y);
+  // a mouse click jumps it there, as before. The range stays, for the keyboard and screen readers.
+  (function () {
+    var drag = null;
+    function at(e) { var r = box.getBoundingClientRect(); return Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)); }
+    function set(e) { range.value = at(e); range.dispatchEvent(new Event("input", { bubbles: true })); }
+    box.addEventListener("pointerdown", function (e) {
+      if (e.button || (e.target.closest && e.target.closest(".scene-lab, .hot"))) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, on: e.pointerType === "mouse" };
+      if (drag.on) { box.setPointerCapture(e.pointerId); set(e); e.preventDefault(); range.focus({ preventScroll: true }); }
+    });
+    box.addEventListener("pointermove", function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.on) {
+        var dx = Math.abs(e.clientX - drag.x), dy = Math.abs(e.clientY - drag.y);
+        if (dx < 6 || dx < dy) return;
+        drag.on = true;
+        box.setPointerCapture(e.pointerId);
+      }
+      set(e);
+    });
+    function end(e) { if (drag && e.pointerId === drag.id) drag = null; }
+    box.addEventListener("pointerup", end);
+    box.addEventListener("pointercancel", end);
+  })();
+
   function show(level) {
     fadeTo(stills, cut(level.ft), altFor(level.ft));
     if (window.slrScene) window.slrScene.setRight(level.ft);
