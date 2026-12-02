@@ -12,6 +12,9 @@
   // camera, in metres east / north of the grid's south-west corner and height: over the Matanzas south of the
   // old town, looking up the bayfront, so the town and the coast beyond it run away into the haze
   var CAM = [4050, 1500, 940], LOOK = [3250, 7400], FOV = 27;                       // heights and water exaggerated five times, as in the stills
+  // a frame taller than the wide one (a phone): DESIGN is the canvas aspect the shot is framed for (#cmp-scene is
+  // 120% x 112% of a 12:7 frame), KEEP the share of its width still in view, DROP how far the view looks down
+  var DESIGN = (12 / 7) * (1.2 / 1.12), KEEP = 1, DROP = 0.35;
   var FOG = new THREE.Color("#062a35");          // the section's water colour: far things dissolve into it
   // the scene may load after the reader has moved the compare: start from what it shows now
   var range0 = document.getElementById("cmp-range"), tag0 = document.getElementById("cmp-tag");
@@ -207,6 +210,14 @@
   function declutter() {
     var lr = layer.getBoundingClientRect(), br = box.getBoundingClientRect();
     var left = br.left - lr.left + 6, right = br.right - lr.left - 6, placed = [];
+    // the divider's handle counts as a placed box, so no label covers it (its height is set in CSS: lower on a phone)
+    var kn = box.querySelector(".knob");
+    if (kn) {
+      var kh = kn.getBoundingClientRect(), kx = br.left - lr.left + state.split * br.width, ky = kh.top + kh.height / 2 - lr.top, kr = kh.width / 2 + 6;
+      placed.push({ x0: kx - kr, y0: ky - kr, x1: kx + kr, y1: ky + kr });
+    }
+    // a dot outside the picture sits in the canvas's faded edge: hide it rather than leave a label nobody can tap
+    labels.forEach(function (l) { if (!l.el.hidden && (l.sx < left || l.sx > right)) l.el.hidden = true; });
     labels.slice().filter(function (l) { return !l.el.hidden; }).sort(function (a, b) { return b.sy - a.sy; }).forEach(function (l) {
       var t = l.el.querySelector(".t");
       if (!l.bw) { l.el.classList.remove("dot", "flip"); l.bw = t.offsetWidth; l.bh = t.offsetHeight; }
@@ -267,7 +278,19 @@
     if (!w || !h) return;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
+    var a = w / h;
+    if (a < DESIGN * 0.75) {  // only a clearly taller frame (the phone's square one), so the wide frame keeps its exact shot
+      // a taller lens over a frame DROP taller than the canvas, and the canvas shows its lower part: the town moves
+      // up into the frame and the near shore fills the bottom, instead of an empty sky over a thin town
+      var H2 = h * (1 + DROP), a2 = w / H2, k = Math.tan(FOV * Math.PI / 360) * DESIGN * KEEP;
+      camera.aspect = a2;
+      camera.fov = Math.min(75, 360 / Math.PI * Math.atan(k / a2));
+      camera.setViewOffset(w, H2, 0, H2 - h, w, h);
+    } else {
+      camera.clearViewOffset();
+      camera.aspect = a;
+      camera.fov = FOV;
+    }
     camera.updateProjectionMatrix();
     dirty = true;
   }

@@ -1259,3 +1259,9 @@ body { overflow-x: clip; }
 @media (max-width: 900px) {
   .ch-intro { position: relative; background: linear-gradient(transparent 52vh, #05090d 54vh); }
 }
+
+/* a phone: the compare frame goes square, so the 3D town is not a thin band (js/scene.js widens the lens to match) */
+@media (max-width: 560px) {
+  .cmp { aspect-ratio: 1 / 1; }
+  .cmp .knob { top: 86%; }  /* below the landmarks, which crowd the middle of the square frame */
+}
