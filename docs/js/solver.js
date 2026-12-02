@@ -75,8 +75,8 @@
       if (!root.classList.contains("ready")) firstReady();
     } else if (m.type === "stats") {
       last = m; readouts();
-      if (!m.running && runBtn.getAttribute("aria-pressed") === "true" && m.simT >= HOURS * 3600) idle("Run again");
-    } else if (m.type === "done") idle("Run again");
+      if (!m.running && runBtn.getAttribute("aria-pressed") === "true" && m.simT >= HOURS * 3600) finished();
+    } else if (m.type === "done") finished();
     else if (m.type === "check") { check[m.conn] = m; showCheck(); }
     else if (m.type === "bench") benched(m);
     else if (m.type === "probe") showProbe(m.probe);
@@ -92,7 +92,32 @@
     runBtn.setAttribute("aria-pressed", "false");
     runBtn.querySelector("span").textContent = label || (last && last.simT > 0 ? "Resume" : "Run storm");
   }
-  function stop() { send({ type: "pause" }); idle(); }
+  function stop() { clearTimeout(again); again = 0; restartOnReturn = false; send({ type: "pause" }); idle(); }
+
+  // the storm loops: at the end of its four hours it holds the last frame, then runs again, until the reader
+  // pauses it (or asks for less motion). Off screen it waits, so nothing is computed while nobody watches, and it
+  // picks up again on return
+  var again = 0, away = false, restartOnReturn = false;
+  function finished() {
+    if (reduce || runBtn.getAttribute("aria-pressed") !== "true") { idle("Run again"); return; }
+    if (again) return;
+    again = setTimeout(function () {
+      again = 0;
+      if (runBtn.getAttribute("aria-pressed") !== "true") return;
+      if (away) { restartOnReturn = true; return; }
+      send({ type: "reset" }); send({ type: "run" });
+    }, 1800);
+  }
+  if ("IntersectionObserver" in window) new IntersectionObserver(function (es) {
+    var on = es[0].isIntersecting, playing = runBtn.getAttribute("aria-pressed") === "true";
+    if (!on && playing && !away) { away = true; send({ type: "pause" }); }
+    else if (on && away) {
+      away = false;
+      if (!playing) return;
+      if (restartOnReturn) { restartOnReturn = false; send({ type: "reset" }); }
+      send({ type: "run" });
+    }
+  }).observe(stage);
 
   // ---- readouts ----
   var chart = $("sv-chart"), cw = 300, ch = 120, gx = function (t) { return 8 + t / (HOURS * 3600) * (cw - 16); };
@@ -249,7 +274,7 @@
     });
   });
   runBtn.addEventListener("click", function () { if (runBtn.getAttribute("aria-pressed") === "true") stop(); else start(); });
-  $("sv-reset").addEventListener("click", function () { send({ type: "reset" }); idle("Run storm"); });
+  $("sv-reset").addEventListener("click", function () { clearTimeout(again); again = 0; restartOnReturn = false; send({ type: "reset" }); idle("Run storm"); });
   surgeIn.addEventListener("input", function () {
     surge = Number(surgeIn.value);
     $("sv-surge-out").textContent = ft(surge);

@@ -31,7 +31,9 @@
       }
       return out;
     }
-    var DEPTH = ramp(["#7af3f7", "#2fc2d6", "#1782a8", "#0d4a7c", "#0a2e5c"]);   // 0 → 1.5 m
+    // 0 → 1.5 m, on the dark band: deeper water reads brighter, so the flood glows as it fills (dark for deep
+    // vanished into the background exactly where the water mattered most)
+    var DEPTH = ramp(["#174c7c", "#1c72b4", "#22a0da", "#58d0f0", "#c6f6ff"]);
     var TODAY = ramp(["#2f5f69", "#285a68", "#1f4c62", "#173d58", "#10304d"]);  // wet before the storm: muted
     var ARRIVE = ramp(["#ffe08a", "#ff9a5c", "#e8546a", "#a43d8f", "#5b3a8c"]); // 0 → 4 h
     var C = { today: hex("#3a6e78"), pond: hex("#10303b"), dry: hex("#1d2426"), both: hex("#2a8f96"), noaa: hex("#ffb547"), mine: hex("#ff5ea8"), land: [] };
@@ -136,7 +138,9 @@
       if (opt.view === "depth") {
         for (c = 0; c < N; c++) {
           var d = h[c];
-          px32[c] = ar[c] === 0 ? TODAY[Math.min(255, (d / 1.5 * 255) | 0)] : d > F.WET || (fl[c] & F.SEA) ? DEPTH[Math.min(255, (d / 1.5 * 255) | 0)] : base[c];
+          // the ramp is for new water on land; the open sea and the river keep one quiet colour, as in the arrival
+          // view, or their metres of depth would take the brightest end of the ramp and outshine the flood
+          px32[c] = ar[c] === 0 ? TODAY[Math.min(255, (d / 1.5 * 255) | 0)] : d > F.WET && !(fl[c] & F.WATER) ? DEPTH[Math.min(255, (d / 1.5 * 255) | 0)] : (fl[c] & F.SEA) ? C.pond : base[c];
         }
       } else {
         for (c = 0; c < N; c++) px32[c] = ar[c] === 0 ? C.today : ar[c] > 0 && !(fl[c] & F.WATER) ? ARRIVE[Math.min(255, (ar[c] / (HOURS * 3600) * 255) | 0)] : (fl[c] & F.SEA) ? C.pond : base[c];

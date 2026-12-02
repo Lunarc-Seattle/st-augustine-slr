@@ -727,7 +727,7 @@ body { overflow-x: clip; }
 .sv-legend i { width: 8rem; height: 6px; border-radius: 3px; }
 .sv-legend b { font-weight: 400; color: var(--b-faint); text-transform: uppercase; letter-spacing: 0.14em; margin-right: 0.4rem; }
 .sv-legend .gap { width: 0.6rem; }
-.lg-depth i { background: linear-gradient(90deg, #7af3f7, #2fc2d6, #1782a8, #0d4a7c, #0a2e5c); }
+.lg-depth i { background: linear-gradient(90deg, #174c7c, #1c72b4, #22a0da, #58d0f0, #c6f6ff); }
 .lg-arrive i { background: linear-gradient(90deg, #ffe08a, #ff9a5c, #e8546a, #a43d8f, #5b3a8c); }
 .sv-legend em { width: 9px; height: 9px; border-radius: 2px; background: var(--c); margin-left: 0.7rem; }
 .sv-vp .pin { width: 12px; height: 12px; margin: -6px 0 0 -6px; padding: 0; cursor: pointer; }
